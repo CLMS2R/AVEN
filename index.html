@@ -148,61 +148,160 @@
     .secoue { animation: secoue .4s; }
     @keyframes secoue { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
 
-    /* ---------- Lecteur intégré ---------- */
-    .voile { position: fixed; inset: 0; z-index: 10; background: rgba(5,10,20,.8); backdrop-filter: blur(4px); }
+    /* ---------- Lecteur maison ---------- */
+    .voile { position: fixed; inset: 0; z-index: 10; background: rgba(5,10,20,.78); backdrop-filter: blur(6px); }
     .lecteur {
+      --p: 0%;
       position: fixed; z-index: 15; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: min(760px, 94vw); padding: 1.1rem; border-radius: 18px;
-      background: var(--nuit-2); border: 2px solid var(--or); box-shadow: 0 20px 60px rgba(0,0,0,.6);
-      display: grid; gap: .8rem; grid-template-columns: 1fr;
-      grid-template-areas: "entete" "video" "controles";
-      transition: width .35s, padding .35s;
+      width: min(780px, 94vw); max-height: 96vh; overflow: hidden; border-radius: 26px;
+      background: #10192a; color: var(--creme);
+      box-shadow: 0 0 0 1px rgba(255,209,102,.35), 0 30px 80px rgba(0,0,0,.65), 0 0 60px rgba(255,209,102,.12);
+      display: grid; grid-template-columns: 1fr; gap: 1rem; padding: 1.1rem 1.3rem 1.3rem;
+      grid-template-areas: "barre-haut" "ecran" "titre" "progression" "commandes";
     }
-    .lecteur.reduit {
-      top: auto; bottom: 12px; transform: translateX(-50%);
-      width: min(640px, 96vw); padding: .6rem .8rem; gap: .3rem .8rem;
-      grid-template-columns: 128px minmax(0, 1fr); grid-template-areas: "video entete" "video controles";
-      align-items: center;
+    /* fond d'ambiance : la pochette, très floutée */
+    .ambiance {
+      position: absolute; inset: -40px; z-index: -1; background-size: cover; background-position: center;
+      filter: blur(38px) saturate(1.5) brightness(.45); transform: scale(1.1);
+      transition: background-image .6s;
     }
-    .entete { grid-area: entete; display: flex; align-items: flex-start; gap: .6rem; min-width: 0; }
-    .entete .infos { flex: 1; min-width: 0; }
-    .entete h2 { font-family: 'Mountains of Christmas', cursive; color: var(--or); font-size: 1.9rem; line-height: 1; }
-    .entete .morceau { margin-top: .2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .entete .morceau strong { color: #fff; }
-    .lecteur.reduit h2 { font-size: 1rem; font-family: inherit; font-weight: 900; }
-    .lecteur.reduit .morceau { font-size: .85rem; margin: 0; }
-    .bouton-rond {
-      flex: none; width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer;
-      background: rgba(255,255,255,.12); color: #fff; font-size: 1rem;
+    .ambiance::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at top, transparent 30%, rgba(13,27,42,.85) 100%);
     }
-    .bouton-rond.rouge { background: var(--rouge); }
+    .lecteur > * { position: relative; }
+    .lecteur .ambiance { position: absolute; }
 
-    .video { grid-area: video; position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; }
-    .video > div, .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-    .erreur-video {
-      position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
-      padding: 1rem; background: rgba(0,0,0,.85); font-size: .92rem;
+    .barre-haut { grid-area: barre-haut; display: flex; align-items: center; gap: .5rem; }
+    .pastille {
+      font-family: 'Mountains of Christmas', cursive; font-size: 1.35rem; color: var(--or);
+      padding: .1rem .9rem; border-radius: 999px; background: rgba(0,0,0,.25);
+      border: 1px solid rgba(255,209,102,.35); margin-right: auto; line-height: 1.4;
     }
-    .lecteur.reduit .erreur-video { font-size: .6rem; padding: .3rem; }
+    .icone {
+      flex: none; width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer;
+      display: grid; place-items: center; color: var(--creme); background: rgba(255,255,255,.08);
+      transition: background .2s, transform .15s;
+    }
+    .icone:hover { background: rgba(255,255,255,.18); }
+    .icone:active { transform: scale(.92); }
+    .icone:disabled { opacity: .3; cursor: default; }
+    .icone svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* l'écran : cadre doré autour du clip, sans l'interface YouTube */
+    .ecran {
+      grid-area: ecran; position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden;
+      background: #000; box-shadow: 0 0 0 2px rgba(255,209,102,.7), 0 0 0 7px rgba(255,209,102,.12), 0 18px 40px rgba(0,0,0,.55);
+    }
+    .ecran > #yt-lecteur, .ecran iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .ecran .coin { position: absolute; width: 26px; height: 26px; z-index: 2; pointer-events: none; }
+    .ecran .coin::before { content: '✦'; position: absolute; color: var(--or); font-size: 15px; text-shadow: 0 0 8px var(--or); }
+    .coin.hg { top: 4px; left: 6px; } .coin.hd { top: 4px; right: 0; } .coin.bg { bottom: 8px; left: 6px; } .coin.bd { bottom: 8px; right: 0; }
+    .erreur-video {
+      position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; text-align: center;
+      padding: 1rem; background: rgba(13,27,42,.92); font-size: .92rem;
+    }
     .erreur-video a { color: var(--or); }
 
-    .controles { grid-area: controles; display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
-    .controles .jouer {
-      width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer; flex: none;
-      background: var(--or); color: var(--nuit); font-size: 1.2rem; font-weight: 900;
+    /* titre + vinyle */
+    .titre-bloc { grid-area: titre; display: flex; align-items: center; gap: 1rem; min-width: 0; }
+    .vinyle {
+      flex: none; width: 78px; height: 78px; border-radius: 50%; position: relative;
+      background:
+        radial-gradient(circle, transparent 0 34%, rgba(255,255,255,.06) 35%, transparent 36%,
+                        transparent 44%, rgba(255,255,255,.05) 45%, transparent 46%,
+                        transparent 55%, rgba(255,255,255,.05) 56%, transparent 57%,
+                        transparent 66%, rgba(255,255,255,.04) 67%, transparent 68%),
+        conic-gradient(from 30deg, #111, #2b2b2b, #111, #2b2b2b, #111);
+      box-shadow: 0 6px 18px rgba(0,0,0,.6), inset 0 0 0 2px #000;
+      animation: tourner 3.2s linear infinite; animation-play-state: paused;
     }
-    .lecteur.reduit .controles .jouer { width: 38px; height: 38px; font-size: 1rem; }
-    .controles .saut { background: none; border: none; color: var(--creme); font-size: 1.15rem; cursor: pointer; padding: .2rem; }
-    .controles .saut:disabled { opacity: .3; cursor: default; }
-    .progression { flex: 1; min-width: 120px; display: flex; align-items: center; gap: .45rem; font-size: .8rem; font-variant-numeric: tabular-nums; }
-    .progression input { flex: 1; }
-    .volume { display: flex; align-items: center; gap: .3rem; }
-    .volume input { width: 80px; }
-    .lecteur.reduit .volume { display: none; }
-    .lecteur.reduit .controles { flex-wrap: nowrap; min-width: 0; gap: .35rem; }
-    .lecteur.reduit .progression { min-width: 0; }
-    .lecteur.reduit .progression input { min-width: 0; width: 100%; }
-    input[type=range] { accent-color: var(--or); cursor: pointer; }
+    .vinyle.tourne { animation-play-state: running; }
+    .vinyle img {
+      position: absolute; inset: 31%; width: 38%; height: 38%; border-radius: 50%; object-fit: cover;
+      box-shadow: 0 0 0 2px var(--or);
+    }
+    .vinyle::after {
+      content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px;
+      border-radius: 50%; background: #10192a;
+    }
+    @keyframes tourner { to { transform: rotate(360deg); } }
+    .titre-texte { flex: 1; min-width: 0; }
+    .titre-texte h2 {
+      font-family: 'Mountains of Christmas', cursive; font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.05;
+      color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.5);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .titre-texte p { opacity: .8; font-weight: 700; margin-top: .15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .aimer {
+      flex: none; display: inline-flex; align-items: center; gap: .35rem; cursor: pointer;
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); color: var(--creme);
+      border-radius: 999px; padding: .45rem .85rem; font-weight: 900; font-size: .95rem; transition: all .2s;
+    }
+    .aimer svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .25s; }
+    .aimer.actif { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+    .aimer.actif svg { fill: currentColor; transform: scale(1.15); }
+
+    /* barre de progression façon guirlande */
+    .progression { grid-area: progression; }
+    .glissiere {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 999px; cursor: pointer;
+      background: linear-gradient(90deg, var(--rouge), var(--or)) 0 / var(--p) 100% no-repeat, rgba(255,255,255,.14);
+      outline: none;
+    }
+    .glissiere::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+      box-shadow: 0 0 0 4px rgba(255,209,102,.45), 0 0 14px var(--or); border: none;
+    }
+    .glissiere::-moz-range-thumb {
+      width: 18px; height: 18px; border-radius: 50%; background: #fff; border: none;
+      box-shadow: 0 0 0 4px rgba(255,209,102,.45), 0 0 14px var(--or);
+    }
+    .glissiere:focus-visible { box-shadow: 0 0 0 3px rgba(255,209,102,.5); }
+    .temps { display: flex; justify-content: space-between; font-size: .78rem; opacity: .7; margin-top: .35rem; font-variant-numeric: tabular-nums; }
+
+    .commandes { grid-area: commandes; display: flex; align-items: center; justify-content: center; gap: 1.1rem; }
+    .commandes .icone { width: 48px; height: 48px; background: transparent; }
+    .commandes .icone svg { width: 24px; height: 24px; }
+    .jouer {
+      width: 70px; height: 70px; border-radius: 50%; border: none; cursor: pointer; display: grid; place-items: center;
+      background: radial-gradient(circle at 35% 30%, #ffe8a3, var(--or) 55%, #d49a1c);
+      color: var(--rouge-fonce); box-shadow: 0 8px 24px rgba(255,209,102,.35), inset 0 -3px 0 rgba(0,0,0,.15);
+      transition: transform .15s, box-shadow .2s;
+    }
+    .jouer:hover { box-shadow: 0 8px 34px rgba(255,209,102,.6), inset 0 -3px 0 rgba(0,0,0,.15); }
+    .jouer:active { transform: scale(.94); }
+    .jouer svg { width: 30px; height: 30px; fill: currentColor; }
+    .volume { position: absolute; right: 0; display: flex; align-items: center; gap: .3rem; }
+    .volume .glissiere { width: 90px; height: 6px; }
+    .volume .icone { width: 36px; height: 36px; }
+    .volume .icone svg { width: 20px; height: 20px; }
+
+    /* ---------- Mode réduit : barre flottante en bas ---------- */
+    .lecteur.reduit {
+      top: auto; bottom: 14px; transform: translateX(-50%); width: min(680px, 96vw);
+      border-radius: 20px; padding: .65rem .8rem .65rem .65rem; gap: .2rem .8rem; align-items: center;
+      grid-template-columns: 120px minmax(0, 1fr) auto auto;
+      grid-template-areas: "ecran titre commandes barre-haut" "ecran progression commandes barre-haut";
+    }
+    .reduit .barre-haut { flex-direction: column; gap: .25rem; }
+    .reduit .barre-haut .icone { width: 28px; height: 28px; }
+    .reduit .barre-haut .icone svg { width: 15px; height: 15px; }
+    .reduit .pastille { display: none; }
+    .reduit .ecran { border-radius: 12px; box-shadow: 0 0 0 1px rgba(255,209,102,.6); }
+    .reduit .coin, .reduit .vinyle, .reduit .aimer, .reduit .volume, .reduit .temps,
+    .reduit .commandes .saut { display: none; }
+    .reduit .titre-texte h2 { font-size: 1.05rem; font-family: inherit; font-weight: 900; }
+    .reduit .titre-texte p { font-size: .8rem; margin: 0; }
+    .reduit .glissiere { height: 5px; }
+    .reduit .jouer { width: 46px; height: 46px; }
+    .reduit .jouer svg { width: 20px; height: 20px; }
+    .reduit .erreur-video { font-size: .55rem; padding: .2rem; }
+
+    .coeurs { font-size: .7rem; font-weight: 900; color: var(--rouge-fonce); margin-top: .15rem; }
+    .coeurs.moi { color: var(--rouge); }
+    .f-petit .coeurs { display: none; }
+    .chargement { text-align: center; opacity: .7; margin: 1rem 0; }
 
     .toast {
       position: fixed; top: 1.2rem; left: 50%; transform: translateX(-50%); z-index: 30;
@@ -221,8 +320,12 @@
     @media (max-width: 640px) {
       .grille { gap: 7px; }
       .cadre { padding: 9px; }
-      .lecteur.reduit { grid-template-columns: 96px minmax(0, 1fr); }
-      .lecteur.reduit .progression span { display: none; }
+      .lecteur { padding: .9rem; gap: .8rem; border-radius: 20px; }
+      .commandes { gap: .5rem; justify-content: flex-start; }
+      .jouer { width: 60px; height: 60px; }
+      .volume .glissiere { width: 64px; }
+      .vinyle { width: 58px; height: 58px; }
+      .lecteur.reduit { grid-template-columns: 84px minmax(0, 1fr) auto auto; gap: .2rem .55rem; }
     }
   </style>
 </head>
@@ -243,6 +346,7 @@
           Publiez-la sur GitHub Pages, ou lancez <code>python3 -m http.server</code> dans le dossier puis ouvrez
           <code>http://localhost:8000</code>.
         </p>
+        <p v-if="probleme" class="alerte" v-html="probleme"></p>
       </header>
 
       <div class="cadre">
@@ -261,49 +365,79 @@
             <div class="dedans">
               <span v-if="jour === jourEnCours && enLecture" class="egaliseur" aria-hidden="true"><i></i><i></i><i></i></span>
               <span v-else class="note">🎵</span>
-              <span class="titre-mini">{{ musiques[jour - 1].titre }}</span>
-              <span class="artiste-mini">{{ musiques[jour - 1].artiste }}</span>
+              <span class="titre-mini">{{ infos(jour).titre }}</span>
+              <span class="artiste-mini">{{ infos(jour).artiste }}</span>
+              <span v-if="likes[jour]" class="coeurs" :class="{ moi: mesLikes.includes(jour) }">♥ {{ likes[jour] }}</span>
             </div>
           </button>
         </main>
       </div>
 
       <footer>
-        Fait avec Vue.js et beaucoup de vin chaud.<br />
-        <button @click="reinitialiser">Refermer toutes les cases</button>
+        Fait avec Vue.js et beaucoup de vin chaud.
       </footer>
     </div>
 
-    <!-- Lecteur : toujours présent dans la page pour que la musique continue quand on le réduit -->
+    <!-- Lecteur maison : toujours présent dans la page pour que la musique continue quand on le réduit -->
     <div v-if="lecteurVisible && !reduit" class="voile" @click="reduit = true"></div>
-    <section v-show="lecteurVisible" class="lecteur" :class="{ reduit }" role="dialog" aria-label="Lecteur de musique">
-      <div class="entete">
-        <div class="infos">
-          <h2>{{ jourEnCours }} décembre</h2>
-          <p class="morceau" v-if="morceau"><strong>{{ morceau.titre }}</strong> — {{ morceau.artiste }}</p>
-        </div>
-        <button class="bouton-rond" @click="reduit = !reduit" :aria-label="reduit ? 'Agrandir' : 'Réduire'">{{ reduit ? '⤢' : '▾' }}</button>
-        <button class="bouton-rond rouge" @click="fermerLecteur" aria-label="Arrêter et fermer">✕</button>
+    <section v-show="lecteurVisible" class="lecteur" :class="{ reduit }" :style="{ '--p': pourcentage + '%' }"
+             role="dialog" aria-label="Lecteur de musique">
+      <div class="ambiance" :style="{ backgroundImage: pochette ? `url(${pochette})` : 'none' }"></div>
+
+      <div class="barre-haut">
+        <span class="pastille">Case du {{ jourEnCours }} décembre</span>
+        <button class="icone" @click="reduit = !reduit" :aria-label="reduit ? 'Agrandir' : 'Réduire'">
+          <svg v-if="reduit" viewBox="0 0 24 24"><path d="M12 8l-6 6 1.4 1.4L12 10.8l4.6 4.6L18 14z"/></svg>
+          <svg v-else viewBox="0 0 24 24"><path d="M16.6 8.6L12 13.2 7.4 8.6 6 10l6 6 6-6z"/></svg>
+        </button>
+        <button class="icone" @click="fermerLecteur" aria-label="Arrêter et fermer">
+          <svg viewBox="0 0 24 24"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
+        </button>
       </div>
 
-      <div class="video">
+      <div class="ecran">
         <div id="yt-lecteur"></div>
+        <span class="coin hg"></span><span class="coin hd"></span><span class="coin bg"></span><span class="coin bd"></span>
         <div v-if="erreur" class="erreur-video"><p v-html="erreur"></p></div>
       </div>
 
-      <div class="controles">
-        <button class="saut" :disabled="!jourPrecedent" @click="lancer(jourPrecedent)" aria-label="Jour précédent">⏮</button>
-        <button class="jouer" @click="basculerLecture" :aria-label="enLecture ? 'Pause' : 'Lecture'">{{ enLecture ? '❚❚' : '▶' }}</button>
-        <button class="saut" :disabled="!jourSuivant" @click="lancer(jourSuivant)" aria-label="Jour suivant">⏭</button>
-        <div class="progression">
-          <span>{{ formater(temps) }}</span>
-          <input type="range" min="0" :max="duree || 1" step="1" :value="temps"
-                 @input="chercher($event.target.value)" aria-label="Position dans le morceau" />
-          <span>{{ formater(duree) }}</span>
+      <div class="titre-bloc" v-if="morceau">
+        <div class="vinyle" :class="{ tourne: enLecture }" aria-hidden="true"><img :src="pochette" alt="" /></div>
+        <div class="titre-texte">
+          <h2>{{ morceau.titre }}</h2>
+          <p>{{ morceau.artiste }}</p>
         </div>
+        <button class="aimer" :class="{ actif: mesLikes.includes(jourEnCours) }" @click="aimer"
+                :aria-label="mesLikes.includes(jourEnCours) ? 'Je n\'aime plus' : 'J\'aime'">
+          <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
+          {{ likes[jourEnCours] || 0 }}
+        </button>
+      </div>
+
+      <div class="progression">
+        <input class="glissiere" type="range" min="0" :max="duree || 1" step="1" :value="temps"
+               @input="chercher($event.target.value)" aria-label="Position dans le morceau" />
+        <div class="temps"><span>{{ formater(temps) }}</span><span>{{ formater(duree) }}</span></div>
+      </div>
+
+      <div class="commandes">
+        <button class="icone saut" :disabled="!jourPrecedent" @click="lancer(jourPrecedent)" aria-label="Jour précédent">
+          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button class="jouer" @click="basculerLecture" :aria-label="enLecture ? 'Pause' : 'Lecture'">
+          <svg v-if="enLecture" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          <svg v-else viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="icone saut" :disabled="!jourSuivant" @click="lancer(jourSuivant)" aria-label="Jour suivant">
+          <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+        </button>
         <div class="volume">
-          <span aria-hidden="true">{{ volume === 0 ? '🔇' : '🔊' }}</span>
-          <input type="range" min="0" max="100" :value="volume" @input="changerVolume($event.target.value)" aria-label="Volume" />
+          <button class="icone" @click="changerVolume(volume ? 0 : 80)" :aria-label="volume ? 'Couper le son' : 'Remettre le son'">
+            <svg v-if="volume" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 8v8a4.5 4.5 0 002.5-4zM14 3.2v2.1a7 7 0 010 13.4v2.1a9 9 0 000-17.6z"/></svg>
+            <svg v-else viewBox="0 0 24 24"><path d="M16.5 12A4.5 4.5 0 0014 8v2.2l2.5 2.5V12zM19 12c0 .9-.2 1.8-.5 2.6l1.5 1.5A8.8 8.8 0 0021 12a9 9 0 00-7-8.8v2.1a7 7 0 015 6.7zM4.3 3L3 4.3 7.7 9H3v6h4l5 5v-6.7l4.3 4.3c-.7.5-1.4.9-2.3 1.2v2.1a9 9 0 003.7-1.8l2 2 1.3-1.3L4.3 3zM12 4L9.9 6.1 12 8.2V4z"/></svg>
+          </button>
+          <input class="glissiere" type="range" min="0" max="100" :value="volume" :style="{ '--p': volume + '%' }"
+                 @input="changerVolume($event.target.value)" aria-label="Volume" />
         </div>
       </div>
     </section>
@@ -314,35 +448,15 @@
   </div>
 
   <script>
-    const { createApp } = Vue;
+    // ================== CONFIGURATION SUPABASE ==================
+    // Supabase → Project Settings → API Keys (ou Data API).
+    // La clé « publishable » (ou « anon ») est faite pour être publique :
+    // la base n'autorise que ce que les fonctions SQL permettent.
+    const SUPABASE_URL = 'https://afjsuteewelfwgbnwulf.supabase.co';   // ex. 'https://abcdefgh.supabase.co'
+    const SUPABASE_CLE = 'sb_publishable_7lRVkjpplLE1uOHksgG-Lg_RADgwyVS';   // ex. 'sb_publishable_…' ou la clé anon 'eyJ…'
+    // =============================================================
 
-    // ✏️ Une musique par jour. Pour en changer, remplacez l'id YouTube (la partie après "v=" dans l'URL).
-    const MUSIQUES = [
-      { titre: "Last Christmas", artiste: "Wham!", id: "E8gmARGvPlI" },
-      { titre: "Rockin' Around the Christmas Tree", artiste: "Brenda Lee", id: "1qYz7rfgLWE" },
-      { titre: "Jingle Bell Rock", artiste: "Bobby Helms", id: "itcMLwMEeMQ" },
-      { titre: "Do They Know It's Christmas?", artiste: "Band Aid", id: "bjQzJAKxTrE" },
-      { titre: "Santa Tell Me", artiste: "Ariana Grande", id: "nlR0MkrRklg" },
-      { titre: "Mistletoe", artiste: "Justin Bieber", id: "LUjn3RpkcKY" },
-      { titre: "Feliz Navidad", artiste: "José Feliciano", id: "N8NcQzMQN_U" },
-      { titre: "Driving Home for Christmas", artiste: "Chris Rea", id: "DDt3u2Ev1cI" },
-      { titre: "Hallelujah", artiste: "Pentatonix", id: "LRP8d7hhpoQ" },
-      { titre: "Let It Snow!", artiste: "Dean Martin", id: "mN7LW0Y00kE" },
-      { titre: "Happy Xmas (War Is Over)", artiste: "John Lennon & Yoko Ono", id: "z8Vfp48laS8" },
-      { titre: "Wonderful Christmastime", artiste: "Paul McCartney", id: "V9BZDpni56Y" },
-      { titre: "Fairytale of New York", artiste: "The Pogues", id: "j9jbdgZidu8" },
-      { titre: "Snowman", artiste: "Sia", id: "gset79KMmt0" },
-      { titre: "It's the Most Wonderful Time of the Year", artiste: "Andy Williams", id: "AN_R4pR1hck" },
-      { titre: "Merry Christmas Everyone", artiste: "Shakin' Stevens", id: "N-PyWfVkjZc" },
-      { titre: "A Holly Jolly Christmas", artiste: "Burl Ives", id: "nVMCUtsmWmQ" },
-      { titre: "White Christmas", artiste: "Bing Crosby", id: "PnD5PrK4RGk" },
-      { titre: "Merry Christmas", artiste: "Ed Sheeran & Elton John", id: "Q_yuO8UNGmY" },
-      { titre: "Underneath the Tree", artiste: "Kelly Clarkson", id: "EM2Fnp_qnE8" },
-      { titre: "Let It Snow! (version Abbey Road)", artiste: "Michael Bublé", id: "Mk6ZzzWWJ1A" },
-      { titre: "Petit Papa Noël", artiste: "Tino Rossi", id: "WQushjP2Wqk" },
-      { titre: "Christmas Lights", artiste: "Coldplay", id: "z1rYmzQ8C9Q" },
-      { titre: "All I Want for Christmas Is You", artiste: "Mariah Carey", id: "aAkMkVFwAoo" }
-    ];
+    const { createApp } = Vue;
 
     // Pavages vérifiés : chaque jour => [colonne, ligne, largeur, hauteur].
     // Ensemble, les cases remplissent exactement le rectangle (6×8 sur grand écran, 4×12 sur mobile).
@@ -352,25 +466,50 @@
     };
     const TEINTES = ['t-rouge', 't-vert', 't-bleu', 't-or'];
 
-    const CLE_STOCKAGE = 'clement-avent-cases-ouvertes';
-    function lireStockage() { try { return JSON.parse(localStorage.getItem(CLE_STOCKAGE)) || []; } catch (e) { return []; } }
-    function ecrireStockage(v) { try { localStorage.setItem(CLE_STOCKAGE, JSON.stringify(v)); } catch (e) {} }
+    // ----- Appels à la base (fonctions SQL exposées par Supabase) -----
+    async function api(fonction, params, keepalive = false) {
+      const rep = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/rpc/${fonction}`, {
+        method: 'POST',
+        keepalive,
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_CLE,
+          Authorization: `Bearer ${SUPABASE_CLE}`
+        },
+        body: JSON.stringify(params)
+      });
+      if (!rep.ok) throw new Error(`${fonction} : ${rep.status} ${await rep.text()}`);
+      const texte = await rep.text();
+      return texte ? JSON.parse(texte) : null;
+    }
+
+    // Identifiant anonyme du visiteur, gardé dans ce navigateur
+    function identifiantVisiteur() {
+      const nouveau = () => (crypto.randomUUID ? crypto.randomUUID()
+        : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c =>
+            (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
+      try {
+        let id = localStorage.getItem('clement-avent-visiteur');
+        if (!id) { id = nouveau(); localStorage.setItem('clement-avent-visiteur', id); }
+        return id;
+      } catch (e) { return nouveau(); }
+    }
 
     let lecteurYT = null;            // instance YT.Player, gardée hors de Vue
     const ecranEtroit = window.matchMedia('(max-width: 640px)');
 
     createApp({
       data() {
-        // Astuce de test : ajouter ?jour=15 à l'URL pour simuler le 15 décembre
-        const forcer = parseInt(new URLSearchParams(location.search).get('jour'), 10);
-        const simule = forcer >= 1 && forcer <= 31;
-        const maintenant = new Date();
         return {
-          musiques: MUSIQUES,
-          ouvertes: lireStockage(),
+          visiteur: identifiantVisiteur(),
+          charge: false,
+          probleme: '',
+          musiques: {},          // jour -> { titre, artiste, id } (seulement les jours arrivés)
+          ouvertes: [],
+          likes: {},             // jour -> nombre de likes
+          mesLikes: [],
+          jourServeur: 0,        // 0 : avant décembre · 1..24 · 25 : Noël passé
           etroit: ecranEtroit.matches,
-          jourCourant: simule ? forcer : maintenant.getDate(),
-          estDecembre: simule || maintenant.getMonth() === 11,
           enLocal: location.protocol === 'file:',
           caseSecouee: null,
           toast: '',
@@ -383,6 +522,7 @@
           duree: 0,
           volume: 80,
           erreur: '',
+          ecoute: 0,             // secondes écoutées sur le morceau en cours, pas encore envoyées
           flocons: Array.from({ length: 45 }, (_, id) => ({
             id, x: Math.random() * 100, taille: 8 + Math.random() * 14,
             duree: 8 + Math.random() * 12, delai: -Math.random() * 20
@@ -391,7 +531,10 @@
       },
       computed: {
         disposition() { return this.etroit ? DISPOSITIONS.etroit : DISPOSITIONS.large; },
-        morceau() { return this.jourEnCours ? this.musiques[this.jourEnCours - 1] : null; },
+        jourCourant() { return Math.min(this.jourServeur, 24); },
+        morceau() { return this.jourEnCours ? this.musiques[this.jourEnCours] || null : null; },
+        pochette() { return this.morceau ? `https://i.ytimg.com/vi/${this.morceau.id}/hqdefault.jpg` : ''; },
+        pourcentage() { return this.duree ? Math.min(100, (this.temps / this.duree) * 100) : 0; },
         jourPrecedent() {
           for (let j = (this.jourEnCours || 1) - 1; j >= 1; j--) if (this.estDisponible(j)) return j;
           return null;
@@ -401,14 +544,35 @@
           return null;
         },
         messageStatut() {
-          if (!this.estDecembre) return "⏳ Patience… le calendrier s'ouvre le 1er décembre !";
-          if (this.jourCourant > 24) return "🎅 Joyeux Noël ! Toutes les cases sont ouvertes.";
-          const reste = 24 - this.jourCourant;
-          return `📅 Nous sommes le ${this.jourCourant} décembre — ` +
-            (reste === 0 ? "dernière case ce soir !" : `encore ${reste} case${reste > 1 ? 's' : ''} avant Noël`);
+          if (!this.charge) return '⏳ Chargement du calendrier…';
+          if (this.jourServeur === 0) return "⏳ Patience… le calendrier s'ouvre le 1er décembre !";
+          if (this.jourServeur > 24) return '🎅 Joyeux Noël ! Toutes les cases sont ouvertes.';
+          const reste = 24 - this.jourServeur;
+          return `📅 Nous sommes le ${this.jourServeur} décembre — ` +
+            (reste === 0 ? 'dernière case ce soir !' : `encore ${reste} case${reste > 1 ? 's' : ''} avant Noël`);
         }
       },
       methods: {
+        // ----- chargement -----
+        async charger() {
+          if (!SUPABASE_URL || !SUPABASE_CLE) {
+            this.probleme = '⚙️ Base de données non configurée : renseignez <code>SUPABASE_URL</code> et <code>SUPABASE_CLE</code> en haut du script de <code>index.html</code>.';
+            return;
+          }
+          try {
+            const etat = await api('calendrier', { p_visiteur: this.visiteur });
+            this.jourServeur = etat.jour;
+            this.musiques = Object.fromEntries(etat.musiques.map(m => [m.jour, m]));
+            this.ouvertes = etat.ouvertes;
+            this.mesLikes = etat.mes_likes;
+            this.likes = etat.likes;
+            this.charge = true;
+          } catch (e) {
+            console.error(e);
+            this.probleme = '❄️ Impossible de joindre la base de données. Vérifiez la configuration Supabase, puis rechargez la page.';
+          }
+        },
+
         // ----- grille -----
         placement(jour) {
           const [c, r, w, h] = this.disposition.cases[jour];
@@ -420,43 +584,51 @@
           return [forme, TEINTES[(jour * 7) % 4], {
             ouverte: this.estOuverte(jour),
             verrouillee: !this.estDisponible(jour),
-            aujourdhui: this.estDecembre && jour === this.jourCourant,
+            aujourdhui: jour === this.jourServeur,
             secoue: this.caseSecouee === jour,
             'en-lecture': this.lecteurVisible && jour === this.jourEnCours
           }];
         },
-        estDisponible(jour) { return this.estDecembre && jour <= this.jourCourant; },
+        infos(jour) { return this.musiques[jour] || { titre: '', artiste: '' }; },
+        estDisponible(jour) { return this.charge && jour <= this.jourCourant && !!this.musiques[jour]; },
         estOuverte(jour) { return this.ouvertes.includes(jour); },
         cliquer(jour) {
           if (!this.estDisponible(jour)) {
             this.caseSecouee = jour;
             setTimeout(() => (this.caseSecouee = null), 400);
-            const attente = this.estDecembre ? jour - this.jourCourant : null;
-            this.afficherToast(attente ? `🔒 Encore ${attente} jour${attente > 1 ? 's' : ''} à attendre pour cette case !` : "🔒 Revenez en décembre !");
+            let msg = '🔒 Revenez en décembre !';
+            if (!this.charge) msg = '⏳ Le calendrier se charge…';
+            else if (this.jourServeur > 0 && jour > this.jourCourant) {
+              const n = jour - this.jourCourant;
+              msg = `🔒 Encore ${n} jour${n > 1 ? 's' : ''} à attendre pour cette case !`;
+            } else if (this.jourServeur > 0) msg = '🎁 Cette case est encore vide.';
+            this.afficherToast(msg);
             return;
           }
-          const dejaOuverte = this.estOuverte(jour);
-          if (!dejaOuverte) { this.ouvertes.push(jour); ecrireStockage(this.ouvertes); }
-          // on lance tout de suite (le clic autorise la lecture audio), la porte s'ouvre en même temps
           this.lancer(jour);
         },
-        reinitialiser() { this.ouvertes = []; ecrireStockage([]); },
 
         // ----- lecteur -----
         lancer(jour) {
-          if (!jour) return;
-          if (!this.estOuverte(jour)) { this.ouvertes.push(jour); ecrireStockage(this.ouvertes); }
+          if (!jour || !this.musiques[jour]) return;
+          this.envoyerEcoute();
+          if (!this.estOuverte(jour)) {
+            this.ouvertes.push(jour);
+            api('ouvrir', { p_visiteur: this.visiteur, p_jour: jour }).catch(console.error);
+          }
           this.jourEnCours = jour;
           this.lecteurVisible = true;
           this.reduit = false;
           this.erreur = '';
           this.temps = 0; this.duree = 0;
-          const id = this.musiques[jour - 1].id;
+          const id = this.musiques[jour].id;
           if (lecteurYT && lecteurYT.loadVideoById) { lecteurYT.loadVideoById(id); return; }
           this.$nextTick(() => {
             window.ytPret.then(() => {
               if (lecteurYT) { lecteurYT.loadVideoById(id); return; }
-              const vars = { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 };
+              // interface YouTube masquée : nos propres commandes la remplacent
+              const vars = { autoplay: 1, playsinline: 1, controls: 0, disablekb: 1, fs: 0,
+                             iv_load_policy: 3, rel: 0, modestbranding: 1, cc_load_policy: 0 };
               if (location.protocol.startsWith('http')) vars.origin = location.origin;
               lecteurYT = new YT.Player('yt-lecteur', {
                 videoId: id,
@@ -483,8 +655,25 @@
           if (lecteurYT && lecteurYT.setVolume) { lecteurYT.setVolume(this.volume); this.volume ? lecteurYT.unMute() : lecteurYT.mute(); }
         },
         fermerLecteur() {
+          this.envoyerEcoute();
           if (lecteurYT && lecteurYT.stopVideo) lecteurYT.stopVideo();
           this.lecteurVisible = false; this.enLecture = false; this.jourEnCours = null;
+        },
+        async aimer() {
+          const jour = this.jourEnCours;
+          if (!jour) return;
+          try {
+            const r = await api('aimer', { p_visiteur: this.visiteur, p_jour: jour });
+            this.likes = { ...this.likes, [jour]: r.total };
+            this.mesLikes = r.aime ? [...this.mesLikes, jour] : this.mesLikes.filter(j => j !== jour);
+          } catch (e) { console.error(e); this.afficherToast("😕 Le like n'a pas pu être enregistré."); }
+        },
+        envoyerEcoute(quitter = false) {
+          const secondes = Math.round(this.ecoute);
+          this.ecoute = 0;
+          if (!this.jourEnCours || secondes < 3) return;
+          api('ecouter', { p_visiteur: this.visiteur, p_jour: this.jourEnCours, p_secondes: secondes }, quitter)
+            .catch(console.error);
         },
         messageErreur(code) {
           const lien = `https://www.youtube.com/watch?v=${this.morceau.id}`;
@@ -505,16 +694,20 @@
         }
       },
       mounted() {
+        this.charger();
         ecranEtroit.addEventListener('change', e => (this.etroit = e.matches));
         window.addEventListener('keydown', e => {
           if (e.key === 'Escape' && this.lecteurVisible) this.reduit = true;
           if (e.key === ' ' && this.lecteurVisible && e.target === document.body) { e.preventDefault(); this.basculerLecture(); }
         });
-        // suivi de la progression
+        // l'écoute en cours est envoyée si on quitte la page
+        window.addEventListener('pagehide', () => this.envoyerEcoute(true));
+        // progression et temps d'écoute
         setInterval(() => {
           if (lecteurYT && lecteurYT.getCurrentTime && this.lecteurVisible) {
             this.temps = lecteurYT.getCurrentTime() || 0;
             this.duree = lecteurYT.getDuration() || 0;
+            if (this.enLecture) this.ecoute += 0.5;
           }
         }, 500);
       }
