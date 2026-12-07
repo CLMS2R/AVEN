@@ -2,7 +2,11 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1b2a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Le Clément de l'Avent de Calendrier</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,11 +26,18 @@
       --creme: #fdf0d5;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* iPhone : le fond couvre aussi les zones sous l'encoche, la barre d'accueil et le rebond du défilement */
+    html { background: var(--nuit); min-height: 100%; }
+    body::before {
+      content: ''; position: fixed; z-index: -1; pointer-events: none;
+      top: -50vh; bottom: -50vh; left: 0; right: 0;
+      background: radial-gradient(ellipse at 50% 33%, var(--nuit-2), var(--nuit) 45%);
+    }
     body {
-      min-height: 100vh;
+      min-height: 100vh; min-height: 100dvh;
       font-family: 'Nunito', system-ui, sans-serif;
       color: var(--creme);
-      background: radial-gradient(ellipse at top, var(--nuit-2), var(--nuit) 70%);
+      background: transparent;
       overflow-x: hidden;
     }
     [v-cloak] { display: none; }
@@ -37,7 +48,8 @@
     .flocon { position: absolute; top: -10px; color: #fff; opacity: .8; animation: tomber linear infinite; }
     @keyframes tomber { to { transform: translateY(110vh) translateX(40px) rotate(360deg); } }
 
-    .app { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 2rem 1rem 9rem; }
+    .app { position: relative; z-index: 1; max-width: 860px; margin: 0 auto;
+      padding: calc(2rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) calc(9rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left)); }
 
     header { text-align: center; margin-bottom: 1.8rem; }
     h1 {
@@ -177,7 +189,7 @@
     .lecteur {
       --p: 0%;
       position: fixed; z-index: 15; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: min(780px, 94vw); max-height: 96vh; overflow: hidden; border-radius: 26px;
+      width: min(780px, 94vw); max-height: 96vh; max-height: 96dvh; overflow: hidden; border-radius: 26px;
       background: #10192a; color: var(--creme);
       box-shadow: 0 0 0 1px rgba(255,209,102,.35), 0 30px 80px rgba(0,0,0,.65), 0 0 60px rgba(255,209,102,.12);
       display: grid; grid-template-columns: 1fr; gap: 1rem; padding: 1.1rem 1.3rem 1.3rem;
@@ -323,7 +335,7 @@
 
     /* ---------- Mode réduit : barre flottante en bas ---------- */
     .lecteur.reduit {
-      top: auto; bottom: 14px; transform: translateX(-50%); width: min(680px, 96vw);
+      top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(680px, 96vw);
       border-radius: 20px; padding: .65rem .8rem .65rem .65rem; gap: .2rem .8rem; align-items: center;
       grid-template-columns: 58px minmax(0, 1fr) auto auto;
       grid-template-areas: "platine titre commandes barre-haut" "platine progression commandes barre-haut";
@@ -350,7 +362,7 @@
     .chargement { text-align: center; opacity: .7; margin: 1rem 0; }
 
     .toast {
-      position: fixed; top: 1.2rem; left: 50%; transform: translateX(-50%); z-index: 30;
+      position: fixed; top: calc(1.2rem + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 30;
       background: var(--rouge); color: #fff; padding: .7rem 1.2rem; border-radius: 10px;
       font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.4);
     }
@@ -390,7 +402,7 @@
     .voile-fenetre { position: fixed; inset: 0; z-index: 40; background: rgba(5,10,20,.82); backdrop-filter: blur(8px); }
     .fenetre {
       position: fixed; z-index: 41; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: min(560px, 94vw); max-height: 92vh; overflow: auto; border-radius: 24px; padding: 1.6rem;
+      width: min(560px, 94vw); max-height: 92vh; max-height: 92dvh; overflow: auto; border-radius: 24px; padding: 1.6rem;
       background: radial-gradient(ellipse at top, #22324d, #10192a 70%);
       box-shadow: 0 0 0 1px rgba(255,209,102,.4), 0 30px 80px rgba(0,0,0,.65);
     }
@@ -455,7 +467,7 @@
 
     /* annonce d'un badge débloqué */
     .annonce-badge {
-      position: fixed; z-index: 60; top: 1.2rem; left: 50%; transform: translateX(-50%);
+      position: fixed; z-index: 60; top: calc(1.2rem + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
       display: flex; align-items: center; gap: .9rem; padding: .8rem 1.3rem .8rem .9rem; border-radius: 18px;
       background: linear-gradient(135deg, #2a1a0a, #4a0d12); border: 2px solid var(--or); color: #fff;
       box-shadow: 0 0 0 6px rgba(255,209,102,.15), 0 18px 50px rgba(0,0,0,.6), 0 0 40px rgba(255,209,102,.35);
@@ -750,7 +762,7 @@
     .lecteur.reduit.noel { padding-top: 1.35rem; }
     .neige-noel-page { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
     .neige-noel-page span { font-size: var(--t); opacity: .9; text-shadow: 0 0 6px rgba(255,255,255,.7); }
-    .guirlande-page { position: fixed; top: 0; left: 0; right: 0; height: 34px; z-index: 9; pointer-events: none; display: flex; justify-content: space-around; }
+    .guirlande-page { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; height: 34px; z-index: 9; pointer-events: none; display: flex; justify-content: space-around; }
     .guirlande-page i { top: 10px; width: 12px; height: 18px; }
     @media (prefers-reduced-motion: reduce) {
       .confetti, .neige-lecteur, .neige-noel-page, .rayons { display: none; }
@@ -853,7 +865,7 @@
     .pastille.malice { animation: malice .5s ease; }
     @keyframes malice { 30% { transform: rotate(-3deg) scale(1.04); } 60% { transform: rotate(2deg); } }
     /* lutins sur la page quand le lecteur est réduit */
-    .lutins-page { position: fixed; left: 0; right: 0; bottom: 104px; height: 60px; z-index: 14; pointer-events: none; overflow: hidden; }
+    .lutins-page { position: fixed; left: 0; right: 0; bottom: calc(104px + env(safe-area-inset-bottom)); height: 60px; z-index: 14; pointer-events: none; overflow: hidden; }
     .lutins-page .coureur { width: 38px; animation-duration: 16s; }
     @media (max-width: 640px) {
       .balancoire { width: 34px; right: auto; left: 7%; top: 64px; }
