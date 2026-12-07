@@ -8,11 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
-  <script>
-    // L'API YouTube appelle cette fonction quand elle est prête
-    window.ytPret = new Promise(r => { window.onYouTubeIframeAPIReady = r; });
-  </script>
-  <script src="https://www.youtube.com/iframe_api" async></script>
   <style>
     :root {
       --nuit: #0d1b2a;
@@ -132,7 +127,36 @@
     .f-grand .cadenas {
       position: absolute; right: 8px; bottom: 6px; font-size: 1.1rem;
     }
-    .case.en-lecture .dedans { background: var(--or); }
+    .case.en-lecture .dedans:not(.illustree) { background: var(--or); }
+
+    /* case ouverte : miniature YouTube de la musique */
+    .dedans .jour-badge { display: none; }
+    .dedans.illustree {
+      background-color: #000; background-size: cover; background-position: center;
+      color: #fff; justify-content: flex-end; align-items: flex-start; text-align: left; padding: .45rem .55rem;
+    }
+    .dedans.illustree::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.88), rgba(0,0,0,.25) 55%, rgba(0,0,0,.05));
+    }
+    .dedans.illustree > * { position: relative; }
+    .dedans.illustree .titre-mini { font-size: clamp(.62rem, 1.7vw, .85rem); text-shadow: 0 1px 4px #000; }
+    .f-grand .dedans.illustree .titre-mini { font-size: clamp(.8rem, 2.4vw, 1.15rem); }
+    .dedans.illustree .artiste-mini { opacity: .85; text-shadow: 0 1px 4px #000; }
+    .dedans.illustree .jour-badge {
+      display: block; position: absolute; top: 5px; left: 5px; z-index: 1;
+      font-family: 'Mountains of Christmas', cursive; font-weight: 700; font-size: .85rem; line-height: 1.45;
+      min-width: 1.6em; padding: 0 .35em; text-align: center; border-radius: 999px;
+      background: var(--or); color: var(--rouge-fonce); box-shadow: 0 2px 6px rgba(0,0,0,.5);
+    }
+    .dedans.illustree .coeurs {
+      position: absolute; top: 5px; right: 5px; margin: 0; color: #fff;
+      background: rgba(120,0,0,.85); border-radius: 999px; padding: 0 .45em; line-height: 1.6;
+    }
+    .dedans.illustree .coeurs.moi { background: var(--rouge); }
+    .dedans.illustree .egaliseur { position: absolute; top: 7px; right: 7px; height: 14px; }
+    .dedans.illustree .egaliseur i { background: var(--or); }
+    .case.en-lecture .dedans.illustree { box-shadow: 0 0 0 3px var(--or), 0 0 20px rgba(255,209,102,.75); }
     .egaliseur { display: inline-flex; gap: 2px; align-items: flex-end; height: 1.1em; }
     .egaliseur i { width: 4px; background: var(--rouge); animation: barre .8s ease-in-out infinite; }
     .egaliseur i:nth-child(2) { animation-delay: .2s; } .egaliseur i:nth-child(3) { animation-delay: .4s; }
@@ -157,7 +181,7 @@
       background: #10192a; color: var(--creme);
       box-shadow: 0 0 0 1px rgba(255,209,102,.35), 0 30px 80px rgba(0,0,0,.65), 0 0 60px rgba(255,209,102,.12);
       display: grid; grid-template-columns: 1fr; gap: 1rem; padding: 1.1rem 1.3rem 1.3rem;
-      grid-template-areas: "barre-haut" "ecran" "titre" "progression" "commandes";
+      grid-template-areas: "barre-haut" "platine" "titre" "progression" "commandes";
     }
     /* fond d'ambiance : la pochette, très floutée */
     .ambiance {
@@ -188,45 +212,56 @@
     .icone:disabled { opacity: .3; cursor: default; }
     .icone svg { width: 18px; height: 18px; fill: currentColor; }
 
-    /* l'écran : cadre doré autour du clip, sans l'interface YouTube */
-    .ecran {
-      grid-area: ecran; position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden;
-      background: #000; box-shadow: 0 0 0 2px rgba(255,209,102,.7), 0 0 0 7px rgba(255,209,102,.12), 0 18px 40px rgba(0,0,0,.55);
+    /* la platine : grand vinyle + bras de lecture */
+    .platine { grid-area: platine; display: grid; place-items: center; padding: .4rem 0 .2rem; }
+    .socle { position: relative; width: min(290px, 60vw); aspect-ratio: 1; }
+    .socle::before {
+      content: ''; position: absolute; inset: 6%; border-radius: 50%;
+      box-shadow: 0 0 70px 10px rgba(255,209,102,0); transition: box-shadow .8s;
     }
-    .ecran > #yt-lecteur, .ecran iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-    .ecran .coin { position: absolute; width: 26px; height: 26px; z-index: 2; pointer-events: none; }
-    .ecran .coin::before { content: '✦'; position: absolute; color: var(--or); font-size: 15px; text-shadow: 0 0 8px var(--or); }
-    .coin.hg { top: 4px; left: 6px; } .coin.hd { top: 4px; right: 0; } .coin.bg { bottom: 8px; left: 6px; } .coin.bd { bottom: 8px; right: 0; }
-    .erreur-video {
-      position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; text-align: center;
-      padding: 1rem; background: rgba(13,27,42,.92); font-size: .92rem;
-    }
-    .erreur-video a { color: var(--or); }
-
-    /* titre + vinyle */
-    .titre-bloc { grid-area: titre; display: flex; align-items: center; gap: 1rem; min-width: 0; }
+    .socle.lecture::before { box-shadow: 0 0 70px 10px rgba(255,209,102,.28); }
     .vinyle {
-      flex: none; width: 78px; height: 78px; border-radius: 50%; position: relative;
+      position: absolute; inset: 0; border-radius: 50%;
       background:
-        radial-gradient(circle, transparent 0 34%, rgba(255,255,255,.06) 35%, transparent 36%,
-                        transparent 44%, rgba(255,255,255,.05) 45%, transparent 46%,
-                        transparent 55%, rgba(255,255,255,.05) 56%, transparent 57%,
-                        transparent 66%, rgba(255,255,255,.04) 67%, transparent 68%),
-        conic-gradient(from 30deg, #111, #2b2b2b, #111, #2b2b2b, #111);
-      box-shadow: 0 6px 18px rgba(0,0,0,.6), inset 0 0 0 2px #000;
-      animation: tourner 3.2s linear infinite; animation-play-state: paused;
+        repeating-radial-gradient(circle, rgba(255,255,255,.045) 0 1px, transparent 1px 4px),
+        conic-gradient(from 30deg, #0c0c0c, #2a2a2a, #0c0c0c, #262626, #0c0c0c);
+      box-shadow: 0 18px 40px rgba(0,0,0,.65), inset 0 0 0 3px #000, inset 0 0 0 9px #161616;
+      animation: tourner 2.4s linear infinite; animation-play-state: paused;
     }
-    .vinyle.tourne { animation-play-state: running; }
+    .socle.lecture .vinyle { animation-play-state: running; }
     .vinyle img {
-      position: absolute; inset: 31%; width: 38%; height: 38%; border-radius: 50%; object-fit: cover;
-      box-shadow: 0 0 0 2px var(--or);
+      position: absolute; inset: 32%; width: 36%; height: 36%; border-radius: 50%; object-fit: cover;
+      box-shadow: 0 0 0 3px var(--or), 0 0 0 5px rgba(0,0,0,.5);
     }
     .vinyle::after {
-      content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px;
-      border-radius: 50%; background: #10192a;
+      content: ''; position: absolute; left: 50%; top: 50%; width: 3%; height: 3%;
+      transform: translate(-50%, -50%); border-radius: 50%; background: #0d1b2a; box-shadow: 0 0 0 2px #888;
+    }
+    .reflet {
+      position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+      background: conic-gradient(from 200deg, transparent 0 10%, rgba(255,255,255,.10) 15%, transparent 22%,
+                                 transparent 60%, rgba(255,255,255,.07) 65%, transparent 72%);
     }
     @keyframes tourner { to { transform: rotate(360deg); } }
+    .bras {
+      position: absolute; top: -6%; right: -14%; height: 80%; width: auto; z-index: 2;
+      transform-origin: 70% 9%; transform: rotate(-4deg); transition: transform .9s cubic-bezier(.5,.1,.2,1);
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,.55));
+    }
+    .socle.lecture .bras { transform: rotate(22deg); }
+    .erreur-audio {
+      position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); z-index: 3;
+      width: max-content; max-width: 92%; text-align: center; font-size: .85rem;
+      background: rgba(13,27,42,.92); border: 1px solid var(--rouge); border-radius: 12px; padding: .5rem .8rem;
+    }
+    .erreur-audio code { background: rgba(0,0,0,.35); padding: 0 .3rem; border-radius: 4px; }
+    .attente .jouer { animation: battre 1s ease-in-out infinite; }
+    @keyframes battre { 50% { box-shadow: 0 0 0 10px rgba(255,209,102,.15), 0 8px 24px rgba(255,209,102,.35); } }
+
     .titre-texte { flex: 1; min-width: 0; }
+    .titre-bloc { grid-area: titre; display: flex; align-items: center; gap: 1rem; min-width: 0; }
+    .titre-bloc::before { content: ''; width: 64px; flex: none; }
+    .titre-texte { text-align: center; }
     .titre-texte h2 {
       font-family: 'Mountains of Christmas', cursive; font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.05;
       color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.5);
@@ -281,22 +316,24 @@
     .lecteur.reduit {
       top: auto; bottom: 14px; transform: translateX(-50%); width: min(680px, 96vw);
       border-radius: 20px; padding: .65rem .8rem .65rem .65rem; gap: .2rem .8rem; align-items: center;
-      grid-template-columns: 120px minmax(0, 1fr) auto auto;
-      grid-template-areas: "ecran titre commandes barre-haut" "ecran progression commandes barre-haut";
+      grid-template-columns: 58px minmax(0, 1fr) auto auto;
+      grid-template-areas: "platine titre commandes barre-haut" "platine progression commandes barre-haut";
     }
     .reduit .barre-haut { flex-direction: column; gap: .25rem; }
     .reduit .barre-haut .icone { width: 28px; height: 28px; }
     .reduit .barre-haut .icone svg { width: 15px; height: 15px; }
     .reduit .pastille { display: none; }
-    .reduit .ecran { border-radius: 12px; box-shadow: 0 0 0 1px rgba(255,209,102,.6); }
-    .reduit .coin, .reduit .vinyle, .reduit .aimer, .reduit .volume, .reduit .temps,
-    .reduit .commandes .saut { display: none; }
+    .reduit .platine { padding: 0; }
+    .reduit .socle { width: 58px; }
+    .reduit .socle::before { display: none; }
+    .reduit .bras, .reduit .aimer, .reduit .volume, .reduit .temps, .reduit .erreur-audio,
+    .reduit .commandes .saut, .reduit .titre-bloc::before { display: none; }
+    .reduit .titre-texte { text-align: left; }
     .reduit .titre-texte h2 { font-size: 1.05rem; font-family: inherit; font-weight: 900; }
     .reduit .titre-texte p { font-size: .8rem; margin: 0; }
     .reduit .glissiere { height: 5px; }
     .reduit .jouer { width: 46px; height: 46px; }
     .reduit .jouer svg { width: 20px; height: 20px; }
-    .reduit .erreur-video { font-size: .55rem; padding: .2rem; }
 
     .coeurs { font-size: .7rem; font-weight: 900; color: var(--rouge-fonce); margin-top: .15rem; }
     .coeurs.moi { color: var(--rouge); }
@@ -324,8 +361,11 @@
       .commandes { gap: .5rem; justify-content: flex-start; }
       .jouer { width: 60px; height: 60px; }
       .volume .glissiere { width: 64px; }
-      .vinyle { width: 58px; height: 58px; }
-      .lecteur.reduit { grid-template-columns: 84px minmax(0, 1fr) auto auto; gap: .2rem .55rem; }
+      .socle { width: min(230px, 58vw); }
+      .titre-bloc::before { width: 0; }
+      .titre-texte { text-align: left; }
+      .lecteur.reduit { grid-template-columns: 52px minmax(0, 1fr) auto auto; gap: .2rem .55rem; }
+      .reduit .socle { width: 52px; }
     }
   </style>
 </head>
@@ -341,11 +381,6 @@
         <h1>Le Clément de l'Avent<br />de Calendrier</h1>
         <p class="sous-titre">Une case par jour, une musique par case. Pas de triche ! 🎄</p>
         <p class="statut">{{ messageStatut }}</p>
-        <p v-if="enLocal" class="alerte">
-          ⚠️ La page est ouverte directement depuis un fichier : YouTube refuse alors de lire les vidéos intégrées.
-          Publiez-la sur GitHub Pages, ou lancez <code>python3 -m http.server</code> dans le dossier puis ouvrez
-          <code>http://localhost:8000</code>.
-        </p>
         <p v-if="probleme" class="alerte" v-html="probleme"></p>
       </header>
 
@@ -362,12 +397,13 @@
               <span class="numero">{{ jour }}</span>
               <span v-if="!estDisponible(jour)" class="cadenas">🔒</span>
             </div>
-            <div class="dedans">
+            <div class="dedans" :class="{ illustree: !!infos(jour).image }" :style="vignette(jour)">
+              <span class="jour-badge">{{ jour }}</span>
               <span v-if="jour === jourEnCours && enLecture" class="egaliseur" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span v-else class="note">🎵</span>
+              <span v-else-if="likes[jour]" class="coeurs" :class="{ moi: mesLikes.includes(jour) }">♥ {{ likes[jour] }}</span>
+              <span v-if="!infos(jour).image" class="note">🎵</span>
               <span class="titre-mini">{{ infos(jour).titre }}</span>
               <span class="artiste-mini">{{ infos(jour).artiste }}</span>
-              <span v-if="likes[jour]" class="coeurs" :class="{ moi: mesLikes.includes(jour) }">♥ {{ likes[jour] }}</span>
             </div>
           </button>
         </main>
@@ -380,7 +416,7 @@
 
     <!-- Lecteur maison : toujours présent dans la page pour que la musique continue quand on le réduit -->
     <div v-if="lecteurVisible && !reduit" class="voile" @click="reduit = true"></div>
-    <section v-show="lecteurVisible" class="lecteur" :class="{ reduit }" :style="{ '--p': pourcentage + '%' }"
+    <section v-show="lecteurVisible" class="lecteur" :class="{ reduit, attente }" :style="{ '--p': pourcentage + '%' }"
              role="dialog" aria-label="Lecteur de musique">
       <div class="ambiance" :style="{ backgroundImage: pochette ? `url(${pochette})` : 'none' }"></div>
 
@@ -395,14 +431,24 @@
         </button>
       </div>
 
-      <div class="ecran">
-        <div id="yt-lecteur"></div>
-        <span class="coin hg"></span><span class="coin hd"></span><span class="coin bg"></span><span class="coin bd"></span>
-        <div v-if="erreur" class="erreur-video"><p v-html="erreur"></p></div>
+      <div class="platine">
+        <div class="socle" :class="{ lecture: enLecture }">
+          <div class="vinyle"><img v-if="pochette" :src="pochette" alt="" /></div>
+          <div class="reflet"></div>
+          <svg class="bras" viewBox="0 0 70 220" aria-hidden="true">
+            <defs>
+              <linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#9aa3ad"/><stop offset=".5" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8a929b"/></linearGradient>
+            </defs>
+            <circle cx="49" cy="20" r="17" fill="#1b263b" stroke="#ffd166" stroke-width="3"/>
+            <circle cx="49" cy="20" r="7" fill="url(#metal)"/>
+            <path d="M49 20 L49 160 L30 196" fill="none" stroke="url(#metal)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="17" y="188" width="24" height="16" rx="3" fill="#c1121f" stroke="#ffd166" stroke-width="2" transform="rotate(32 29 196)"/>
+          </svg>
+          <p v-if="erreur" class="erreur-audio" v-html="erreur"></p>
+        </div>
       </div>
 
       <div class="titre-bloc" v-if="morceau">
-        <div class="vinyle" :class="{ tourne: enLecture }" aria-hidden="true"><img :src="pochette" alt="" /></div>
         <div class="titre-texte">
           <h2>{{ morceau.titre }}</h2>
           <p>{{ morceau.artiste }}</p>
@@ -452,8 +498,8 @@
     // Supabase → Project Settings → API Keys (ou Data API).
     // La clé « publishable » (ou « anon ») est faite pour être publique :
     // la base n'autorise que ce que les fonctions SQL permettent.
-    const SUPABASE_URL = 'https://afjsuteewelfwgbnwulf.supabase.co';   // ex. 'https://abcdefgh.supabase.co'
-    const SUPABASE_CLE = 'sb_publishable_7lRVkjpplLE1uOHksgG-Lg_RADgwyVS';   // ex. 'sb_publishable_…' ou la clé anon 'eyJ…'
+    const SUPABASE_URL = '';   // ex. 'https://abcdefgh.supabase.co'
+    const SUPABASE_CLE = '';   // ex. 'sb_publishable_…' ou la clé anon 'eyJ…'
     // =============================================================
 
     const { createApp } = Vue;
@@ -495,7 +541,9 @@
       } catch (e) { return nouveau(); }
     }
 
-    let lecteurYT = null;            // instance YT.Player, gardée hors de Vue
+    const audio = new Audio();       // lecteur MP3, gardé hors de Vue
+    audio.preload = 'auto';
+    const liensAudio = {};           // jour -> { url, expire } (liens temporaires Supabase)
     const ecranEtroit = window.matchMedia('(max-width: 640px)');
 
     createApp({
@@ -510,7 +558,6 @@
           mesLikes: [],
           jourServeur: 0,        // 0 : avant décembre · 1..24 · 25 : Noël passé
           etroit: ecranEtroit.matches,
-          enLocal: location.protocol === 'file:',
           caseSecouee: null,
           toast: '',
           // lecteur
@@ -522,6 +569,7 @@
           duree: 0,
           volume: 80,
           erreur: '',
+          attente: false,
           ecoute: 0,             // secondes écoutées sur le morceau en cours, pas encore envoyées
           flocons: Array.from({ length: 45 }, (_, id) => ({
             id, x: Math.random() * 100, taille: 8 + Math.random() * 14,
@@ -533,7 +581,7 @@
         disposition() { return this.etroit ? DISPOSITIONS.etroit : DISPOSITIONS.large; },
         jourCourant() { return Math.min(this.jourServeur, 24); },
         morceau() { return this.jourEnCours ? this.musiques[this.jourEnCours] || null : null; },
-        pochette() { return this.morceau ? `https://i.ytimg.com/vi/${this.morceau.id}/hqdefault.jpg` : ''; },
+        pochette() { return this.morceau && this.morceau.image ? `https://i.ytimg.com/vi/${this.morceau.image}/hqdefault.jpg` : ''; },
         pourcentage() { return this.duree ? Math.min(100, (this.temps / this.duree) * 100) : 0; },
         jourPrecedent() {
           for (let j = (this.jourEnCours || 1) - 1; j >= 1; j--) if (this.estDisponible(j)) return j;
@@ -590,6 +638,11 @@
           }];
         },
         infos(jour) { return this.musiques[jour] || { titre: '', artiste: '' }; },
+        // miniature 16:9 (sans bandes noires) affichée dans la case ouverte
+        vignette(jour) {
+          const img = this.musiques[jour] && this.musiques[jour].image;
+          return img ? { backgroundImage: `url(https://i.ytimg.com/vi/${img}/mqdefault.jpg)` } : {};
+        },
         estDisponible(jour) { return this.charge && jour <= this.jourCourant && !!this.musiques[jour]; },
         estOuverte(jour) { return this.ouvertes.includes(jour); },
         cliquer(jour) {
@@ -609,55 +662,81 @@
         },
 
         // ----- lecteur -----
-        lancer(jour) {
+        async lancer(jour) {
           if (!jour || !this.musiques[jour]) return;
           this.envoyerEcoute();
           if (!this.estOuverte(jour)) {
             this.ouvertes.push(jour);
             api('ouvrir', { p_visiteur: this.visiteur, p_jour: jour }).catch(console.error);
           }
+          audio.pause();
           this.jourEnCours = jour;
           this.lecteurVisible = true;
           this.reduit = false;
           this.erreur = '';
           this.temps = 0; this.duree = 0;
-          const id = this.musiques[jour].id;
-          if (lecteurYT && lecteurYT.loadVideoById) { lecteurYT.loadVideoById(id); return; }
-          this.$nextTick(() => {
-            window.ytPret.then(() => {
-              if (lecteurYT) { lecteurYT.loadVideoById(id); return; }
-              // interface YouTube masquée : nos propres commandes la remplacent
-              const vars = { autoplay: 1, playsinline: 1, controls: 0, disablekb: 1, fs: 0,
-                             iv_load_policy: 3, rel: 0, modestbranding: 1, cc_load_policy: 0 };
-              if (location.protocol.startsWith('http')) vars.origin = location.origin;
-              lecteurYT = new YT.Player('yt-lecteur', {
-                videoId: id,
-                playerVars: vars,
-                events: {
-                  onReady: e => { e.target.setVolume(this.volume); e.target.playVideo(); },
-                  onStateChange: e => {
-                    this.enLecture = e.data === YT.PlayerState.PLAYING;
-                    if (e.data === YT.PlayerState.PLAYING) this.erreur = '';
-                  },
-                  onError: e => { this.enLecture = false; this.erreur = this.messageErreur(e.data); }
-                }
-              });
+          this.attente = true;
+          this.majSessionMedia();
+          try {
+            const url = await this.lienAudio(jour);
+            if (this.jourEnCours !== jour) return;            // on a changé de case entre-temps
+            audio.src = url;
+            audio.volume = this.volume / 100;
+            await audio.play().catch(e => {
+              // lecture automatique refusée par le navigateur : il suffit d'appuyer sur ▶
+              if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') throw e;
             });
+          } catch (e) {
+            console.error(e);
+            if (this.jourEnCours === jour) this.erreur = this.messageErreur(e);
+          } finally {
+            if (this.jourEnCours === jour && audio.readyState >= 3) this.attente = false;
+            if (this.erreur) this.attente = false;
+          }
+        },
+        // Lien temporaire vers le MP3 (refusé par Supabase si le jour n'est pas arrivé)
+        async lienAudio(jour) {
+          const fichier = this.musiques[jour].fichier;
+          if (!fichier) throw new Error('sans-fichier');
+          const cache = liensAudio[jour];
+          if (cache && cache.expire > Date.now()) return cache.url;
+          const base = SUPABASE_URL.replace(/\/$/, '');
+          const chemin = fichier.split('/').map(encodeURIComponent).join('/');
+          const rep = await fetch(`${base}/storage/v1/object/sign/musiques/${chemin}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: SUPABASE_CLE, Authorization: `Bearer ${SUPABASE_CLE}` },
+            body: JSON.stringify({ expiresIn: 6 * 3600 })
           });
+          if (!rep.ok) throw new Error('lien-refuse ' + rep.status);
+          const { signedURL } = await rep.json();
+          const url = /^https?:/.test(signedURL) ? signedURL : `${base}/storage/v1${signedURL}`;
+          liensAudio[jour] = { url, expire: Date.now() + 5.5 * 3600 * 1000 };
+          return url;
         },
         basculerLecture() {
-          if (!lecteurYT || !lecteurYT.getPlayerState) return;
-          this.enLecture ? lecteurYT.pauseVideo() : lecteurYT.playVideo();
+          if (!audio.getAttribute('src')) { if (this.jourEnCours) this.lancer(this.jourEnCours); return; }
+          audio.paused ? audio.play().catch(console.error) : audio.pause();
         },
-        chercher(v) { if (lecteurYT && lecteurYT.seekTo) { lecteurYT.seekTo(Number(v), true); this.temps = Number(v); } },
+        chercher(v) { if (isFinite(audio.duration)) { audio.currentTime = Number(v); this.temps = Number(v); } },
         changerVolume(v) {
           this.volume = Number(v);
-          if (lecteurYT && lecteurYT.setVolume) { lecteurYT.setVolume(this.volume); this.volume ? lecteurYT.unMute() : lecteurYT.mute(); }
+          audio.volume = this.volume / 100;
         },
         fermerLecteur() {
           this.envoyerEcoute();
-          if (lecteurYT && lecteurYT.stopVideo) lecteurYT.stopVideo();
-          this.lecteurVisible = false; this.enLecture = false; this.jourEnCours = null;
+          audio.pause();
+          this.lecteurVisible = false; this.enLecture = false; this.attente = false; this.jourEnCours = null;
+        },
+        // Titre et pochette sur l'écran verrouillé du téléphone et les touches multimédia
+        majSessionMedia() {
+          if (!('mediaSession' in navigator) || !this.morceau) return;
+          try {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: this.morceau.titre, artist: this.morceau.artiste,
+              album: `Le Clément de l'Avent — ${this.jourEnCours} décembre`,
+              artwork: this.pochette ? [{ src: this.pochette, sizes: '480x360', type: 'image/jpeg' }] : []
+            });
+          } catch (e) {}
         },
         async aimer() {
           const jour = this.jourEnCours;
@@ -675,13 +754,13 @@
           api('ecouter', { p_visiteur: this.visiteur, p_jour: this.jourEnCours, p_secondes: secondes }, quitter)
             .catch(console.error);
         },
-        messageErreur(code) {
-          const lien = `https://www.youtube.com/watch?v=${this.morceau.id}`;
-          if (code === 153 || this.enLocal)
-            return "YouTube refuse la lecture quand la page est ouverte depuis un fichier.<br>Publiez-la sur GitHub Pages ou servez-la via <code>python3 -m http.server</code>.";
-          if (code === 101 || code === 150)
-            return `L'auteur de cette vidéo interdit sa lecture hors de YouTube.<br><a href="${lien}" target="_blank" rel="noopener">L'écouter sur YouTube</a>`;
-          return `Cette vidéo n'est plus disponible (code ${code}).<br><a href="${lien}" target="_blank" rel="noopener">Vérifier sur YouTube</a>`;
+        messageErreur(e) {
+          const nom = this.morceau && this.morceau.fichier;
+          if (e && e.message === 'sans-fichier')
+            return "🎻 Aucun fichier MP3 n'est encore associé à ce jour (colonne <code>fichier</code> de la table musiques).";
+          if (e && String(e.message).startsWith('lien-refuse'))
+            return `🎻 Fichier « ${nom} » introuvable dans le stockage <code>musiques</code> de Supabase.`;
+          return `🎻 Impossible de lire « ${nom || 'ce fichier'} ». Vérifiez qu'il s'agit bien d'un MP3.`;
         },
         formater(s) {
           s = Math.floor(s || 0);
@@ -702,14 +781,28 @@
         });
         // l'écoute en cours est envoyée si on quitte la page
         window.addEventListener('pagehide', () => this.envoyerEcoute(true));
-        // progression et temps d'écoute
-        setInterval(() => {
-          if (lecteurYT && lecteurYT.getCurrentTime && this.lecteurVisible) {
-            this.temps = lecteurYT.getCurrentTime() || 0;
-            this.duree = lecteurYT.getDuration() || 0;
-            if (this.enLecture) this.ecoute += 0.5;
-          }
-        }, 500);
+        // lecteur MP3
+        audio.addEventListener('timeupdate', () => (this.temps = audio.currentTime || 0));
+        audio.addEventListener('durationchange', () => (this.duree = isFinite(audio.duration) ? audio.duration : 0));
+        audio.addEventListener('playing', () => { this.enLecture = true; this.attente = false; this.erreur = ''; });
+        audio.addEventListener('pause', () => (this.enLecture = false));
+        audio.addEventListener('ended', () => { this.enLecture = false; this.envoyerEcoute(); });
+        audio.addEventListener('waiting', () => (this.attente = true));
+        audio.addEventListener('canplay', () => (this.attente = false));
+        audio.addEventListener('error', () => {
+          if (!audio.getAttribute('src')) return;
+          this.enLecture = false; this.attente = false;
+          this.erreur = this.messageErreur(null);
+        });
+        if ('mediaSession' in navigator) {
+          const ms = navigator.mediaSession;
+          ms.setActionHandler('play', () => audio.play());
+          ms.setActionHandler('pause', () => audio.pause());
+          ms.setActionHandler('previoustrack', () => this.lancer(this.jourPrecedent));
+          ms.setActionHandler('nexttrack', () => this.lancer(this.jourSuivant));
+        }
+        // temps d'écoute
+        setInterval(() => { if (!audio.paused) this.ecoute += 0.5; }, 500);
       }
     }).mount('#app');
   </script>

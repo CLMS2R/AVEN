@@ -2,7 +2,8 @@
 
 Calendrier de l'Avent en Vue.js 3 (un seul fichier `index.html`, sans compilation), hébergé sur GitHub Pages et relié à une base de données Supabase.
 
-- **Musiques cachées** : elles sont rangées dans la base, pas dans le code. Le serveur ne donne un jour qu'à partir de sa date (heure de Paris). Même en fouillant le site, il est impossible de les voir à l'avance.
+- **Musiques cachées** : les MP3 sont dans un stockage privé Supabase, les titres dans la base. Le serveur ne donne un jour (titre et lien temporaire vers le MP3) qu'à partir de sa date, à l'heure de Paris. Même en fouillant le site, il est impossible de les voir ou de les écouter à l'avance.
+- **Lecteur vinyle** : le MP3 tourne sur une platine, avec la pochette YouTube de la chanson au centre du disque.
 - **Gestion des musiques** : modifiez-les dans Supabase, sans toucher au code.
 - **Suivi des visiteurs** : cases ouvertes (retrouvées d'une visite à l'autre), likes, temps d'écoute et statistiques.
 
@@ -10,8 +11,10 @@ Calendrier de l'Avent en Vue.js 3 (un seul fichier `index.html`, sans compilatio
 
 1. Créez un compte et un projet gratuits sur [supabase.com](https://supabase.com).
 2. Ouvrez **SQL Editor → New query**, collez le contenu de `supabase/schema.sql`, puis cliquez sur **Run**.
+   Le script crée aussi l'espace de stockage privé **musiques**. Il peut être relancé sans risque, par exemple après une mise à jour.
 3. Faites de même avec le fichier privé `musiques-prive.sql` pour remplir les 24 musiques.
    **Ne mettez jamais ce fichier sur GitHub** : il contient la liste en clair.
+4. Ouvrez **Storage → musiques** et déposez-y vos 24 MP3, nommés exactement comme dans la colonne `fichier` (par défaut `01.mp3` à `24.mp3`). Des noms neutres ne trahissent rien. Chaque fichier doit faire moins de 50 Mo.
 
 ## 2. Relier le site à la base
 
@@ -30,11 +33,24 @@ Calendrier de l'Avent en Vue.js 3 (un seul fichier `index.html`, sans compilatio
 
 Déposez `index.html` (et si vous voulez ce README et le dossier `supabase/`) à la racine du dépôt, puis **Settings → Pages → Deploy from a branch → main / (root)**.
 
-> Si vous ouvrez `index.html` en double-cliquant dessus (adresse en `file://`), YouTube refuse de lire les vidéos dans la page. Pour tester sur votre ordinateur : `python3 -m http.server` dans le dossier, puis `http://localhost:8000`.
+
+## Ce qui ne doit jamais aller sur GitHub
+
+- **Les MP3** : ils vivent uniquement dans **Storage → musiques** sur Supabase. Dans le dépôt, n'importe qui pourrait les télécharger.
+- **`musiques-prive.sql`** : il contient la liste en clair.
+
+Le fichier `.gitignore` empêche `git add` de les prendre par erreur. Attention, il ne protège pas un dépôt fait par glisser-déposer sur le site GitHub : dans ce cas, ne déposez que `index.html` (et si vous voulez `README.md`, `.gitignore` et `supabase/`).
+
+Si un MP3 ou la liste ont déjà été publiés, les supprimer ne suffit pas : ils restent visibles dans l'historique. Supprimez le dépôt (**Settings → General → Delete this repository**) et recréez-le avec les bons fichiers.
 
 ## Gérer les musiques
 
-Dans Supabase, ouvrez **Table Editor → musiques** et modifiez directement le titre, l'artiste ou `youtube_id` (les 11 caractères après `v=` dans l'adresse YouTube). Le changement est visible dès le prochain chargement de la page.
+Dans Supabase, ouvrez **Table Editor → musiques**. Pour chaque jour :
+- `titre` et `artiste` : ce qui s'affiche ;
+- `fichier` : le nom du MP3 déposé dans **Storage → musiques** ;
+- `youtube_id` : sert **uniquement à l'image** (la pochette sur le vinyle et le fond d'ambiance). Ce sont les 11 caractères après `v=` dans l'adresse d'une vidéo YouTube de la chanson. Aucune vidéo n'est lue.
+
+Pour changer une musique, remplacez son MP3 dans le stockage (même nom) ou déposez-en un nouveau et mettez à jour `fichier`. Le changement est visible dès le prochain chargement de la page.
 
 ## Tester avant décembre
 
