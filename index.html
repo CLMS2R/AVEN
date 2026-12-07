@@ -864,6 +864,39 @@
       .balancoire, .coucou, .lutin .oeil-d { animation: none; }
       .coucou { bottom: -8px; }
     }
+
+    /* ---------- Chaos de la 24e musique (à partir de 52 s) ---------- */
+    .screamer {
+      position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; overflow: hidden; cursor: pointer;
+      background: radial-gradient(circle at 50% 50%, rgba(90,0,0,.9) 0%, rgba(20,0,0,.97) 55%, #000 80%);
+    }
+    .screamer svg { width: min(96vmin, 960px); height: auto; animation: surgit .11s cubic-bezier(.2,2.2,.4,1) both, tremble .09s linear .11s infinite; }
+    .screamer.boule svg { animation: fonce .32s cubic-bezier(.5,0,.8,.4) both, tremble .09s linear .32s infinite; }
+    @keyframes surgit { from { transform: scale(.25); } to { transform: scale(1.12); } }
+    @keyframes fonce { from { transform: scale(.04) translate(40vw, 30vh); } to { transform: scale(1.15); } }
+    @keyframes tremble { 25% { translate: -7px 4px; } 50% { translate: 6px -5px; } 75% { translate: -4px -6px; } }
+    .screamer .yeux-luisants { filter: drop-shadow(0 0 10px #ff1a1a) drop-shadow(0 0 26px #ff0000); }
+    .seisme { animation: seisme .6s linear; }
+    @keyframes seisme {
+      10% { translate: -9px 4px; rotate: -.6deg; } 25% { translate: 8px -6px; rotate: .7deg; } 40% { translate: -6px -4px; rotate: -.4deg; }
+      55% { translate: 7px 5px; rotate: .5deg; } 70% { translate: -5px 3px; } 85% { translate: 3px -2px; } 100% { translate: 0 0; rotate: 0deg; }
+    }
+    .chaos-page .app { animation: derive 7s ease-in-out infinite alternate; }
+    @keyframes derive { from { filter: hue-rotate(0deg) saturate(1); } to { filter: hue-rotate(-50deg) saturate(1.5); } }
+    .chaos-page .app.seisme { animation: seisme .6s linear, derive 7s ease-in-out infinite alternate; }
+    .lecteur.chaos .socle.lecture .vinyle { animation: tourner-fou 2.6s cubic-bezier(.7,-0.5,.3,1.5) infinite; }
+    @keyframes tourner-fou { 0% { transform: rotate(0); } 40% { transform: rotate(900deg); } 55% { transform: rotate(700deg); } 100% { transform: rotate(1440deg); } }
+    .lecteur.chaos .titre-texte h2 { animation: sp-defile 4s linear infinite, bug-titre 3.2s steps(1) infinite; }
+    @keyframes bug-titre {
+      0%, 100% { transform: none; } 12% { transform: skewX(-18deg) translateX(6px); } 14% { transform: none; }
+      47% { transform: scaleY(-1); } 50% { transform: none; } 78% { transform: translateX(-10px) skewX(14deg); } 80% { transform: none; }
+    }
+    .icone.fuyant { transition: translate .18s cubic-bezier(.3,1.6,.5,1); }
+    @media (prefers-reduced-motion: reduce) {
+      .screamer svg, .screamer.boule svg { animation: apparait .2s ease both; }
+      .seisme, .chaos-page .app, .lecteur.chaos .titre-texte h2 { animation: none; }
+      .lecteur.chaos .socle.lecture .vinyle { animation-duration: 1.2s; animation-timing-function: linear; }
+    }
   </style>
 </head>
 <body>
@@ -876,7 +909,7 @@
     <div v-if="admin && modeTest" class="bandeau-test">🔧 Mode test : 24 cases ouvertes pour vous · aucune récompense ni statistique
       <button @click="basculerModeTest(false)">Désactiver</button></div>
 
-    <div class="app">
+    <div class="app" :class="{ seisme: secousse }">
       <header>
         <h1>Le Clément de l'Avent<br />de Calendrier</h1>
         <p class="sous-titre">Une case par jour, une musique par case. Pas de triche ! 🎄</p>
@@ -946,7 +979,7 @@
 
       <footer>
         Fait avec Vue.js et beaucoup de vin chaud.<br />
-        <small style="opacity:.6">version du 7 décembre · lutins malicieux</small><br />
+        <small style="opacity:.6">version du 7 décembre · chaos de la 24 (52 s)</small><br />
         <button v-if="admin" class="lien-admin" @click="fenetreAdmin = true">🔧 Administration</button>
       </footer>
     </div>
@@ -960,13 +993,13 @@
               :style="{ left: f.x + '%', '--t': f.taille + 'px', animationDuration: f.duree + 's', animationDelay: f.delai + 's' }">❄</span>
       </div>
       <div v-if="reduit" class="guirlande guirlande-page" aria-hidden="true"><i v-for="n in 22" :key="n" :style="{ '--d': (n % 5) * .3 + 's' }"></i></div>
-      <div v-if="reduit" class="lutins-page" :class="{ 'en-pause': !enLecture }">
+      <div v-if="reduit && chaos" class="lutins-page" :class="{ 'en-pause': !enLecture }">
         <span class="farceur coureur" @click="taquiner($event, 'voleur')"><span class="corps-course"><lutin-noel couleur="#2d6a4f"></lutin-noel></span><span class="cadeau">🎁</span></span>
         <span class="farceur coureur chasseur" @click="taquiner($event, 'chasseur')"><span class="corps-course"><lutin-noel couleur="#c1121f" bras-leves></lutin-noel></span><span class="colere">💢</span></span>
       </div>
     </template>
 
-    <section v-show="lecteurVisible" class="lecteur" :class="{ reduit, attente, noel }" :style="{ '--p': pourcentage + '%' }"
+    <section v-show="lecteurVisible" class="lecteur" :class="{ reduit, attente, noel, chaos, seisme: secousse }" :style="{ '--p': pourcentage + '%' }"
              role="dialog" aria-label="Lecteur de musique">
       <div class="ambiance" :style="{ backgroundImage: pochette ? `url(${pochette})` : 'none' }"></div>
       <template v-if="noel">
@@ -975,7 +1008,7 @@
           <span v-for="f in floconsNoel" :key="f.id"
                 :style="{ left: f.x + '%', fontSize: (f.taille * .8) + 'px', animationDuration: (f.duree * .7) + 's', animationDelay: f.delai + 's' }">❄</span>
         </div>
-        <div v-if="!reduit" class="lutins" :class="{ 'en-pause': !enLecture }">
+        <div v-if="!reduit && chaos" class="lutins" :class="{ 'en-pause': !enLecture }">
           <span v-for="b in boules" :key="b.id" class="boule" :style="{ left: b.x + '%', top: b.y + '%' }"></span>
           <div class="balancoire"><span class="farceur" @click="taquiner($event, 'balancoire')" title="Un lutin pendu à la guirlande"><lutin-noel couleur="#c1121f"></lutin-noel></span></div>
           <span class="farceur coucou" @click="taquiner($event, 'coucou')" title="Coucou !"><lutin-noel couleur="#2d6a4f" bras-leves></lutin-noel></span>
@@ -986,13 +1019,14 @@
 
       <div class="barre-haut">
         <span v-if="radio" class="pastille radio">📻 Radio 2 l'Avent{{ filtreRadio === 'aimes' ? ' · ♥ coups de cœur' : '' }} · {{ indexRadio + 1 }}/{{ playlist.length }}</span>
-        <span v-else-if="jourEnCours === 24" class="pastille" :class="{ malice: indexMalice % MALICES.length !== 0 }" :key="'m' + indexMalice">{{ MALICES[indexMalice % MALICES.length] }}</span>
+        <span v-else-if="jourEnCours === 24" class="pastille" :class="{ malice: chaos && indexMalice % MALICES.length !== 0 }" :key="'m' + indexMalice">{{ MALICES[indexMalice % MALICES.length] }}</span>
         <span v-else class="pastille">Case du {{ jourEnCours }} décembre</span>
         <button class="icone" @click="reduit = !reduit" :aria-label="reduit ? 'Agrandir' : 'Réduire'">
           <svg v-if="reduit" viewBox="0 0 24 24"><path d="M12 8l-6 6 1.4 1.4L12 10.8l4.6 4.6L18 14z"/></svg>
           <svg v-else viewBox="0 0 24 24"><path d="M16.6 8.6L12 13.2 7.4 8.6 6 10l6 6 6-6z"/></svg>
         </button>
-        <button class="icone" @click="fermerLecteur" aria-label="Arrêter et fermer">
+        <button class="icone" :class="{ fuyant: chaos }" :style="{ translate: fuiteFermer }" @click="tenterFermer($event)"
+                @pointerenter="esquiver($event)" aria-label="Arrêter et fermer">
           <svg viewBox="0 0 24 24"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
         </button>
       </div>
@@ -1000,7 +1034,7 @@
       <div class="platine">
         <div class="socle" :class="{ lecture: enLecture }">
           <div class="vinyle"><div class="etiquette" :style="pochette ? { backgroundImage: `url(${pochette})` } : {}"></div>
-            <span v-if="noel" class="cavalier" @click.stop="taquiner($event, 'cavalier')" title="Un lutin fait du manège !"><lutin-noel couleur="#2d6a4f" bras-leves></lutin-noel></span>
+            <span v-if="noel && chaos" class="cavalier" @click.stop="taquiner($event, 'cavalier')" title="Un lutin fait du manège !"><lutin-noel couleur="#2d6a4f" bras-leves></lutin-noel></span>
           </div>
           <div class="reflet"></div>
           <svg class="bras" :class="{ leve: brasLeve }" :style="{ transform: `rotate(${angleBras}deg)` }" viewBox="0 0 70 220" aria-hidden="true">
@@ -1340,6 +1374,12 @@
 
     <div v-if="bulle" class="bulle-lutin" :style="{ left: bulle.x + 'px', top: bulle.y + 'px' }">{{ bulle.texte }}</div>
 
+    <!-- Screamers de la 24e case -->
+    <div v-if="screamer" class="screamer" :class="screamer" @click="screamer = null" aria-hidden="true">
+      <lutin-effrayant v-if="screamer === 'lutin'"></lutin-effrayant>
+      <boule-monstre v-else></boule-monstre>
+    </div>
+
     <!-- Case 24 : célébration d'ouverture -->
     <transition name="fade">
       <div v-if="introNoel" class="intro-noel" @click="introNoel = false" role="dialog" aria-label="Joyeux Noël !">
@@ -1474,6 +1514,11 @@
           // lutins
           MALICES,
           indexMalice: 0,
+          chaos: false,           // à partir de 52 s de la 24e musique
+          screamer: null,         // 'lutin' | 'boule'
+          secousse: false,
+          fuites: 0,              // le bouton ✕ s'enfuit 3 fois
+          fuiteFermer: '0px 0px',
           boules: [],
           bulle: null,
           radio: false,
@@ -1812,8 +1857,129 @@
               api('toquer', { p_visiteur: this.visiteur, p_jour: jour }).then(r => this.celebrer(r.nouveaux)).catch(console.error);
             return;
           }
-          if (jour === 24) this.lancerIntroNoel();
+          if (jour === 24) { this.lancerIntroNoel(); this.preparerSon(); }
           this.lancer(jour);
+        },
+
+        // ----- chaos de la 24e musique -----
+        verifierChaos() {
+          if (!this.noel) { if (this.chaos) this.arreterChaos(); return; }
+          const t = audio.currentTime || 0;
+          if (!this.chaos && t >= 52 && !audio.paused) this.demarrerChaos();
+          else if (this.chaos && t < 51) this.arreterChaos();         // retour en arrière : tout se calme
+        },
+        demarrerChaos() {
+          this.chaos = true; this.fuites = 0; this.fuiteFermer = '0px 0px';
+          this.introNoel = false;
+          document.documentElement.classList.add('chaos-page');
+          this.frayeur('lutin');
+          this.planifierFrayeur();
+          clearInterval(this._seismes);
+          this._seismes = setInterval(() => { if (this.chaos && this.enLecture && Math.random() < .55) this.secouer(); }, 3500);
+        },
+        arreterChaos() {
+          this.chaos = false; this.screamer = null; this.secousse = false; this.fuiteFermer = '0px 0px';
+          clearTimeout(this._frayeur); clearInterval(this._seismes);
+          document.documentElement.classList.remove('chaos-page');
+        },
+        planifierFrayeur() {
+          clearTimeout(this._frayeur);
+          this._frayeur = setTimeout(() => {
+            if (!this.chaos) return;
+            if (this.enLecture && !this.screamer) this.frayeur(this._dernier === 'lutin' ? 'boule' : 'lutin');
+            this.planifierFrayeur();
+          }, 9000 + Math.random() * 6000);
+        },
+        frayeur(type) {
+          this._dernier = type;
+          const lancer = () => {
+            if (!this.chaos) return;
+            this.screamer = type;
+            this.crier(type);
+            this.secouer();
+            const v = audio.volume; audio.volume = v * .3;                 // la musique s'efface sous le cri
+            clearTimeout(this._finCri);
+            this._finCri = setTimeout(() => { this.screamer = null; audio.volume = this.volume / 100; }, 1500);
+          };
+          if (type === 'boule') { this.lancerBoule(); setTimeout(lancer, 420); } else lancer();
+        },
+        secouer() {
+          this.secousse = false;
+          requestAnimationFrame(() => { this.secousse = true; clearTimeout(this._sec); this._sec = setTimeout(() => (this.secousse = false), 650); });
+        },
+        // Son : préparé lors d'un clic (règles des navigateurs), puis cri synthétisé
+        preparerSon() {
+          try {
+            this._ctx = this._ctx || new (window.AudioContext || window.webkitAudioContext)();
+            if (this._ctx.state === 'suspended') this._ctx.resume();
+          } catch (e) { /* pas de Web Audio : screamers muets */ }
+        },
+        crier(type) {
+          const ctx = this._ctx;
+          if (!ctx) return;
+          try {
+            if (ctx.state === 'suspended') ctx.resume();
+            const t = ctx.currentTime;
+            // volume plafonné et proportionnel au réglage du lecteur
+            const max = Math.min(.55, .08 + (this.volume / 100) * .47);
+            const limite = ctx.createDynamicsCompressor();
+            limite.threshold.value = -16; limite.ratio.value = 10; limite.connect(ctx.destination);
+            const env = ctx.createGain();
+            env.gain.setValueAtTime(.0001, t);
+            env.gain.exponentialRampToValueAtTime(max, t + .025);
+            env.gain.setValueAtTime(max, t + .75);
+            env.gain.exponentialRampToValueAtTime(.0001, t + 1.35);
+            env.connect(limite);
+            const base = type === 'boule' ? 330 : 520;
+            for (const desaccord of [0, 23, -17]) {
+              const o = ctx.createOscillator(); o.type = 'sawtooth'; o.detune.value = desaccord;
+              o.frequency.setValueAtTime(base, t);
+              o.frequency.exponentialRampToValueAtTime(base * 2.7, t + .16);
+              o.frequency.exponentialRampToValueAtTime(base * 1.5, t + 1.3);
+              const lfo = ctx.createOscillator(), prof = ctx.createGain();
+              lfo.frequency.value = 34; prof.gain.value = base * .12; lfo.connect(prof); prof.connect(o.frequency);
+              const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = .7;
+              o.connect(f); f.connect(env); o.start(t); o.stop(t + 1.4); lfo.start(t); lfo.stop(t + 1.4);
+            }
+            const tampon = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 1.4), ctx.sampleRate), d = tampon.getChannelData(0);
+            for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+            const bruit = ctx.createBufferSource(); bruit.buffer = tampon;
+            const fb = ctx.createBiquadFilter(); fb.type = 'highpass'; fb.frequency.value = type === 'boule' ? 900 : 2600;
+            const gb = ctx.createGain(); gb.gain.value = type === 'boule' ? .5 : .3;
+            bruit.connect(fb); fb.connect(gb); gb.connect(env); bruit.start(t);
+          } catch (e) { /* tant pis pour le cri */ }
+        },
+        ricaner() {
+          const ctx = this._ctx; if (!ctx) return;
+          try {
+            const t = ctx.currentTime, g = ctx.createGain(); g.connect(ctx.destination);
+            const max = Math.min(.18, .03 + (this.volume / 100) * .15);
+            for (let i = 0; i < 5; i++) {
+              const o = ctx.createOscillator(); o.type = 'square';
+              o.frequency.setValueAtTime(1150 - i * 60, t + i * .11); o.frequency.exponentialRampToValueAtTime(700, t + i * .11 + .08);
+              const e = ctx.createGain(); e.gain.setValueAtTime(.0001, t + i * .11);
+              e.gain.exponentialRampToValueAtTime(max, t + i * .11 + .01); e.gain.exponentialRampToValueAtTime(.0001, t + i * .11 + .09);
+              o.connect(e); e.connect(g); o.start(t + i * .11); o.stop(t + i * .11 + .1);
+            }
+          } catch (e) {}
+        },
+        // le bouton ✕ s'enfuit (3 fois au plus : on n'est jamais bloqué)
+        esquiver(e) {
+          if (!this.chaos || this.fuites >= 3) return false;
+          this.fuites++;
+          // il fuit vers l'intérieur du lecteur (à gauche, vers le bas) : il reste toujours visible et cliquable
+          const dx = -(50 + Math.random() * 110), dy = 15 + Math.random() * 45;
+          this.fuiteFermer = `${Math.round(dx)}px ${Math.round(dy)}px`;
+          const r = e.currentTarget.getBoundingClientRect();
+          this.bulle = { x: r.left + r.width / 2 + dx, y: r.top + dy - 6,
+                         texte: ['Hi hi, pas si vite !', 'Raté !', 'Encore raté !'][this.fuites - 1] };
+          clearTimeout(this._bulle); this._bulle = setTimeout(() => (this.bulle = null), 1600);
+          this.ricaner();
+          return true;
+        },
+        tenterFermer(e) {
+          if (this.esquiver(e)) return;
+          this.fermerLecteur();
         },
 
         // ----- lutins : un clic, une réplique -----
@@ -1822,6 +1988,7 @@
           const choix = REPLIQUES[qui] || REPLIQUES.coucou;
           this.bulle = { x: r.left + r.width / 2, y: r.top - 6, texte: choix[Math.floor(Math.random() * choix.length)] };
           el.classList.remove('saute'); void el.offsetWidth; el.classList.add('saute');
+          if (this.chaos) this.ricaner();
           clearTimeout(this._bulle);
           this._bulle = setTimeout(() => (this.bulle = null), 2200);
         },
@@ -1914,6 +2081,7 @@
           else this.lancer(this.jourPrecedent);
         },
         suivant() {
+          this.preparerSon();
           if (this.radio) this.radioSuivante();
           else this.lancer(this.jourSuivant);
         },
@@ -1980,6 +2148,7 @@
           return d.url;
         },
         basculerLecture() {
+          if (this.jourEnCours === 24) this.preparerSon();
           if (!audio.getAttribute('src')) { if (this.jourEnCours) this.lancer(this.jourEnCours); return; }
           audio.paused ? audio.play().catch(console.error) : audio.pause();
         },
@@ -1992,6 +2161,7 @@
           this.envoyerEcoute();
           audio.pause();
           this.radio = false;
+          this.arreterChaos();
           this.lecteurVisible = false; this.enLecture = false; this.attente = false; this.jourEnCours = null;
         },
         // Titre et pochette sur l'écran verrouillé du téléphone et les touches multimédia
@@ -2069,7 +2239,7 @@
         // l'écoute en cours est envoyée si on quitte la page
         window.addEventListener('pagehide', () => this.envoyerEcoute(true));
         // lecteur MP3
-        audio.addEventListener('timeupdate', () => (this.temps = audio.currentTime || 0));
+        audio.addEventListener('timeupdate', () => { this.temps = audio.currentTime || 0; this.verifierChaos(); });
         audio.addEventListener('durationchange', () => (this.duree = isFinite(audio.duration) ? audio.duration : 0));
         audio.addEventListener('playing', () => { this.fini = false; this.enLecture = true; this.attente = false; this.erreur = ''; });
         audio.addEventListener('pause', () => (this.enLecture = false));
@@ -2094,9 +2264,56 @@
         // temps d'écoute
         setInterval(() => { if (!audio.paused) this.ecoute += 0.5; }, 500);
         // malice des lutins pendant la 24e musique
-        setInterval(() => { if (this.noel && this.enLecture && !this.reduit && !this.introNoel) this.lancerBoule(); }, 6500);
-        setInterval(() => { if (this.noel && this.enLecture) this.indexMalice++; else this.indexMalice = 0; }, 6000);
+        setInterval(() => { if (this.chaos && this.enLecture && !this.reduit && !this.screamer) this.lancerBoule(); }, 5200);
+        setInterval(() => { if (this.chaos && this.enLecture) this.indexMalice++; else if (!this.chaos) this.indexMalice = 0; }, 4000);
+        setInterval(() => this.verifierChaos(), 1000);    // change de morceau, fin, etc.
       }
+    })
+    // Screamer : lutin monstrueux (dessin original)
+    .component('lutin-effrayant', {
+      template: `
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <radialGradient id="peau-morte" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#c9d6a0"/><stop offset=".7" stop-color="#7d8f55"/><stop offset="1" stop-color="#2f3a1c"/></radialGradient>
+            <radialGradient id="oeil-rouge" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6a8"/><stop offset=".25" stop-color="#ff2a00"/><stop offset="1" stop-color="#4a0000"/></radialGradient>
+          </defs>
+          <path d="M36 62 C42 16 112 -6 170 18 C150 26 142 40 150 60 L158 50 L150 70 L160 64 Z" fill="#5c0a10"/>
+          <path d="M34 60 L44 52 L52 63 L62 50 L72 62 L84 49 L96 61 L108 48 L120 60 L134 47 L146 60 L160 52 L164 66 L30 72 Z" fill="#e8e0d0"/>
+          <path d="M40 100 L-2 52 L30 118 Z" fill="#7d8f55"/><path d="M160 100 L202 52 L170 118 Z" fill="#7d8f55"/>
+          <ellipse cx="100" cy="118" rx="66" ry="70" fill="url(#peau-morte)"/>
+          <path d="M52 82 L88 98" stroke="#1a1a0a" stroke-width="7" stroke-linecap="round"/>
+          <path d="M148 82 L112 98" stroke="#1a1a0a" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="72" cy="108" rx="20" ry="15" fill="#0b0b04"/><ellipse cx="128" cy="108" rx="20" ry="15" fill="#0b0b04"/>
+          <g class="yeux-luisants"><circle cx="74" cy="108" r="9" fill="url(#oeil-rouge)"/><circle cx="126" cy="108" r="9" fill="url(#oeil-rouge)"/>
+            <ellipse cx="74" cy="108" rx="1.8" ry="7" fill="#000"/><ellipse cx="126" cy="108" rx="1.8" ry="7" fill="#000"/></g>
+          <path d="M94 122 L100 134 L106 122" fill="none" stroke="#2f3a1c" stroke-width="3"/>
+          <path d="M48 146 Q100 132 152 146 Q146 196 100 198 Q54 196 48 146 Z" fill="#2a0004"/>
+          <path d="M52 147 L60 166 L68 145 L76 168 L84 143 L92 170 L100 142 L108 170 L116 143 L124 168 L132 145 L140 166 L148 147 Z" fill="#f4f0e0"/>
+          <path d="M60 190 L68 172 L76 192 L86 174 L96 196 L104 174 L114 196 L124 174 L132 190 L140 176 L146 186 Q120 199 100 199 Q76 199 60 190 Z" fill="#e8e2cc"/>
+          <path d="M62 150 Q60 175 66 182" stroke="#7a0010" stroke-width="2" fill="none" opacity=".8"/>
+          <path d="M138 150 Q141 172 135 184" stroke="#7a0010" stroke-width="2" fill="none" opacity=".8"/>
+        </svg>`
+    })
+    // Screamer : boule de neige monstrueuse (dessin original)
+    .component('boule-monstre', {
+      template: `
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <radialGradient id="neige-sale" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cfdcec"/><stop offset="1" stop-color="#5d7593"/></radialGradient>
+            <radialGradient id="braise" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ff3b1f"/><stop offset="1" stop-color="#3a0000"/></radialGradient>
+          </defs>
+          <g fill="#dfe9f5">
+            <path d="M100 2 L108 26 L92 26 Z"/><path d="M168 30 L156 52 L146 40 Z"/><path d="M198 100 L174 108 L174 92 Z"/>
+            <path d="M32 30 L54 40 L44 52 Z"/><path d="M2 100 L26 92 L26 108 Z"/><path d="M168 170 L146 160 L156 148 Z"/><path d="M32 170 L44 148 L54 160 Z"/>
+          </g>
+          <circle cx="100" cy="100" r="80" fill="url(#neige-sale)"/>
+          <path d="M60 46 L74 66 L66 80 M140 40 L128 62 L138 72 M150 120 L134 128" stroke="#8aa0bc" stroke-width="2.5" fill="none"/>
+          <path d="M46 76 L90 92 L50 98 Z" fill="#101820"/><path d="M154 76 L110 92 L150 98 Z" fill="#101820"/>
+          <g class="yeux-luisants"><ellipse cx="66" cy="89" rx="12" ry="5" fill="url(#braise)"/><ellipse cx="134" cy="89" rx="12" ry="5" fill="url(#braise)"/></g>
+          <path d="M40 118 Q100 96 160 118 Q154 176 100 182 Q46 176 40 118 Z" fill="#1b0006"/>
+          <path d="M44 119 L52 146 L60 117 L68 152 L78 113 L88 158 L100 111 L112 158 L122 113 L132 152 L140 117 L148 146 L156 119 Z" fill="#e9f6ff" stroke="#9fc4e8" stroke-width="1.5"/>
+          <path d="M60 172 L68 150 L78 176 L90 152 L100 180 L110 152 L122 176 L132 150 L140 172 Q120 182 100 182 Q80 182 60 172 Z" fill="#d7ecff" stroke="#9fc4e8" stroke-width="1.5"/>
+        </svg>`
     })
     // Lutin de Noël : dessin original en SVG (couleur de la tunique au choix)
     .component('lutin-noel', {
