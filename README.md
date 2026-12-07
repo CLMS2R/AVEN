@@ -82,6 +82,12 @@ update visiteurs
  where lower(pseudo) = lower('Pseudo');
 ```
 
+## La 24ᵉ case et la Radio 2 l'Avent
+
+- **Ouverture de la case 24** : une célébration plein écran (étoile dorée, « Joyeux Noël ! », pluie de confettis, traîneau qui traverse le ciel). La musique démarre en même temps, et un clic ou la touche Échap passe l'animation.
+- **Pendant la 24ᵉ musique** : une guirlande lumineuse clignote autour du lecteur, la neige tombe dans le lecteur et sur la page, l'étiquette du vinyle scintille et le titre se pare d'or. En lecteur réduit, la guirlande court en haut de l'écran.
+- **📻 Radio 2 l'Avent** (bouton en haut de page) : un menu propose **🎲 Toutes mes découvertes** (cases ouvertes) ou **♥ Mes coups de cœur** (seulement les musiques aimées), dans un ordre aléatoire. Pendant l'écoute, le bouton ♥ du lecteur passe d'un mode à l'autre sans couper la chanson si elle fait partie de la nouvelle sélection. Un morceau dont on retire le ♥ sort de la radio coups de cœur. Les morceaux s'enchaînent tout seuls, le lecteur affiche « À suivre », le bouton 🔀 remélange, et ⏮ ⏭ naviguent dans la liste. À la fin, la radio remélange et continue, avec les nouvelles découvertes et sans répéter le dernier morceau. Cliquer sur une case du calendrier quitte la radio.
+
 ## Styles de pseudo et classement
 
 - **Chaque badge débloque un style** pour écrire son pseudo (givre, néon, or massif, arc-en-ciel animé, couronne…). Le joueur le choisit dans sa vitrine, onglet **Mon style**, parmi ceux qu'il a débloqués. Le style s'affiche en haut de la page, dans le classement et dans le suivi admin. Le serveur vérifie qu'il possède bien le badge correspondant : si un badge lui est retiré, son style redevient classique.

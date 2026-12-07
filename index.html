@@ -765,6 +765,31 @@
     .a-suivre strong { color: var(--or); font-weight: 700; }
     .reduit .a-suivre, .reduit .commandes .melange { display: none; }
     .commandes .melange svg { width: 20px; height: 20px; }
+
+    /* ---------- Radio : menu et filtre coups de cœur ---------- */
+    .radio-zone { position: relative; display: inline-block; }
+    .fond-menu { position: fixed; inset: 0; z-index: 19; }
+    .menu-radio {
+      position: absolute; z-index: 20; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: 270px;
+      background: #16233a; border: 1px solid rgba(255,209,102,.45); border-radius: 16px; padding: .45rem;
+      box-shadow: 0 18px 40px rgba(0,0,0,.6); text-align: left;
+    }
+    .menu-radio button {
+      width: 100%; display: flex; align-items: center; gap: .7rem; padding: .65rem .7rem; border-radius: 11px;
+      background: none; border: none; color: var(--creme); font: inherit; cursor: pointer; text-align: left;
+    }
+    .menu-radio button:hover:not(:disabled) { background: rgba(255,255,255,.08); }
+    .menu-radio button:disabled { opacity: .45; cursor: default; }
+    .menu-radio .ico { font-size: 1.35rem; width: 1.6rem; text-align: center; }
+    .menu-radio strong { display: block; font-size: .92rem; }
+    .menu-radio small { display: block; font-size: .75rem; opacity: .7; }
+    .menu-radio button.courant { background: rgba(82,224,143,.15); }
+    .menu-radio hr { border: none; border-top: 1px solid rgba(255,255,255,.1); margin: .3rem .4rem; }
+    .commandes .filtre-coeur svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+    .commandes .filtre-coeur.actif { color: #ff6b81; }
+    .commandes .filtre-coeur.actif svg { fill: currentColor; }
+    .reduit .commandes .filtre-coeur { display: none; }
+    @media (max-width: 640px) { .menu-radio { left: auto; right: 0; transform: none; width: min(270px, 92vw); } }
   </style>
 </head>
 <body>
@@ -788,11 +813,35 @@
             <span>🎅 <span :class="classeStyle(style)">{{ pseudo }}</span></span><span v-if="admin" class="etiquette-admin">🔧 admin</span><span class="compteur">🏅 {{ nbBadges }}/{{ catalogue.length }}</span>
           </button>
           <button class="bouton-classement" @click="ouvrirVitrine('classement')">🏆 Classement</button>
-          <button class="bouton-classement bouton-radio" :class="{ active: radio }" @click="radio ? (reduit = false) : demarrerRadio()"
-                  :title="`${nbDecouvertes} musique${nbDecouvertes > 1 ? 's' : ''} découverte${nbDecouvertes > 1 ? 's' : ''}`">
-            <span v-if="radio && enLecture" class="onde" aria-hidden="true"><i></i><i></i><i></i></span><span v-else>📻</span>
-            Radio 2 l'Avent
-          </button>
+          <div class="radio-zone">
+            <button class="bouton-classement bouton-radio" :class="{ active: radio }" @click="menuRadio = !menuRadio"
+                    :aria-expanded="menuRadio" aria-haspopup="menu">
+              <span v-if="radio && enLecture" class="onde" aria-hidden="true"><i></i><i></i><i></i></span><span v-else>📻</span>
+              Radio 2 l'Avent <span aria-hidden="true">▾</span>
+            </button>
+            <template v-if="menuRadio">
+              <div class="fond-menu" @click="menuRadio = false"></div>
+              <div class="menu-radio" role="menu">
+                <button role="menuitem" :class="{ courant: radio && filtreRadio === 'tout' }" :disabled="!nbDecouvertes"
+                        @click="demarrerRadio('tout')">
+                  <span class="ico">🎲</span>
+                  <span><strong>Toutes mes découvertes</strong>
+                    <small>{{ nbDecouvertes }} musique{{ nbDecouvertes > 1 ? 's' : '' }} au hasard</small></span>
+                </button>
+                <button role="menuitem" :class="{ courant: radio && filtreRadio === 'aimes' }" :disabled="!nbAimesRadio"
+                        @click="demarrerRadio('aimes')">
+                  <span class="ico">♥</span>
+                  <span><strong>Mes coups de cœur</strong>
+                    <small>{{ nbAimesRadio ? nbAimesRadio + ' musique' + (nbAimesRadio > 1 ? 's aimées' : ' aimée') : 'Aime des musiques avec ♥ pour la remplir' }}</small></span>
+                </button>
+                <template v-if="radio">
+                  <hr />
+                  <button role="menuitem" @click="menuRadio = false; reduit = false"><span class="ico">🎧</span>
+                    <span><strong>Afficher le lecteur</strong></span></button>
+                </template>
+              </div>
+            </template>
+          </div>
         </div>
       </header>
 
@@ -823,7 +872,7 @@
 
       <footer>
         Fait avec Vue.js et beaucoup de vin chaud.<br />
-        <small style="opacity:.6">version du 7 décembre · case 24 + Radio 2 l'Avent</small><br />
+        <small style="opacity:.6">version du 7 décembre · radio coups de cœur</small><br />
         <button v-if="admin" class="lien-admin" @click="fenetreAdmin = true">🔧 Administration</button>
       </footer>
     </div>
@@ -851,7 +900,7 @@
       </template>
 
       <div class="barre-haut">
-        <span v-if="radio" class="pastille radio">📻 Radio 2 l'Avent · {{ indexRadio + 1 }}/{{ playlist.length }}</span>
+        <span v-if="radio" class="pastille radio">📻 Radio 2 l'Avent{{ filtreRadio === 'aimes' ? ' · ♥ coups de cœur' : '' }} · {{ indexRadio + 1 }}/{{ playlist.length }}</span>
         <span v-else-if="jourEnCours === 24" class="pastille">🎄 Joyeux Noël ! · Case du 24 décembre</span>
         <span v-else class="pastille">Case du {{ jourEnCours }} décembre</span>
         <button class="icone" @click="reduit = !reduit" :aria-label="reduit ? 'Agrandir' : 'Réduire'">
@@ -905,6 +954,12 @@
       </div>
 
       <div class="commandes">
+        <button v-if="radio" class="icone filtre-coeur" :class="{ actif: filtreRadio === 'aimes' }"
+                @click="changerFiltreRadio(filtreRadio === 'aimes' ? 'tout' : 'aimes')"
+                :title="filtreRadio === 'aimes' ? 'Écouter toutes mes découvertes' : 'N\'écouter que mes coups de cœur'"
+                :aria-label="filtreRadio === 'aimes' ? 'Écouter toutes mes découvertes' : 'N\'écouter que mes coups de cœur'">
+          <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
+        </button>
         <button v-if="radio" class="icone melange" @click="remelanger" aria-label="Remélanger la radio" title="Remélanger">
           <svg viewBox="0 0 24 24"><path d="M10.6 9.2L5.4 4 4 5.4l5.2 5.2 1.4-1.4zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4h-5.5zm.3 9.4l-1.4 1.4 3.1 3.1-2 2H20v-5.5l-2 2-3.2-3z"/></svg>
         </button>
@@ -1317,6 +1372,8 @@
             id, x: Math.random() * 100, taille: 10 + Math.random() * 16, duree: 5 + Math.random() * 6, delai: -Math.random() * 8
           })),
           radio: false,
+          filtreRadio: 'tout',    // 'tout' : toutes les découvertes · 'aimes' : coups de cœur
+          menuRadio: false,
           playlist: [],
           indexRadio: 0,
 
@@ -1385,8 +1442,9 @@
         pourcentage() { return this.duree ? Math.min(100, (this.temps / this.duree) * 100) : 0; },
         noel() { return this.lecteurVisible && this.jourEnCours === 24; },
         nbDecouvertes() { return this.ouvertes.filter(j => this.musiques[j]).length; },
+        nbAimesRadio() { return this.mesLikes.filter(j => this.musiques[j]).length; },
         aPrecedent() { return this.radio ? this.indexRadio > 0 : !!this.jourPrecedent; },
-        aSuivant() { return this.radio ? this.playlist.length > 1 : !!this.jourSuivant; },
+        aSuivant() { return this.radio ? this.playlist.length > 1 || this.sourceRadio().length > 1 : !!this.jourSuivant; },
         aSuivre() {
           if (!this.radio) return '';
           const j = this.playlist[this.indexRadio + 1];
@@ -1676,25 +1734,58 @@
           }
           return t;
         },
-        demarrerRadio() {
-          const decouvertes = this.ouvertes.filter(j => this.musiques[j]);
-          if (!decouvertes.length) { this.afficherToast("📻 Ouvre d'abord une case pour remplir la radio !"); return; }
-          this.playlist = this.melanger(decouvertes);
+        // musiques que la radio peut jouer selon le filtre
+        sourceRadio(filtre = this.filtreRadio) {
+          const base = filtre === 'aimes' ? this.mesLikes : this.ouvertes;
+          return [...new Set(base)].filter(j => this.musiques[j]);
+        },
+        demarrerRadio(filtre = 'tout') {
+          this.menuRadio = false;
+          const liste = this.sourceRadio(filtre);
+          if (!liste.length) {
+            this.afficherToast(filtre === 'aimes' ? '♥ Aime d\'abord des musiques pour remplir tes coups de cœur !'
+                                                  : "📻 Ouvre d'abord une case pour remplir la radio !");
+            return;
+          }
+          this.filtreRadio = filtre;
+          this.playlist = this.melanger(liste);
           this.radio = true;
           this.jouerRadio(0);
-          this.afficherToast(`📻 Radio 2 l'Avent : ${decouvertes.length} musique${decouvertes.length > 1 ? 's' : ''} au hasard`);
+          const n = liste.length, s = n > 1 ? 's' : '';
+          this.afficherToast(filtre === 'aimes' ? `📻 Radio coups de cœur : ${n} musique${s} aimée${s}`
+                                                : `📻 Radio 2 l'Avent : ${n} musique${s} au hasard`);
+        },
+        changerFiltreRadio(filtre) {
+          const liste = this.sourceRadio(filtre);
+          if (!liste.length) { this.afficherToast('♥ Aime d\'abord des musiques pour remplir tes coups de cœur !'); return; }
+          this.filtreRadio = filtre;
+          const actuel = this.jourEnCours;
+          if (liste.includes(actuel)) {
+            // le morceau en cours fait partie de la sélection : on le garde et on mélange la suite
+            this.playlist = [actuel, ...this.melanger(liste.filter(j => j !== actuel))];
+            this.indexRadio = 0;
+          } else {
+            this.playlist = this.melanger(liste);
+            this.jouerRadio(0);
+          }
+          this.afficherToast(filtre === 'aimes' ? `♥ Coups de cœur seulement (${liste.length})` : `🎲 Toutes mes découvertes (${liste.length})`);
         },
         jouerRadio(i) { this.indexRadio = i; this.lancer(this.playlist[i], true); },
         radioSuivante() {
-          if (this.indexRadio + 1 < this.playlist.length) return this.jouerRadio(this.indexRadio + 1);
-          // fin de la liste : nouveau mélange (avec les nouvelles découvertes), sans répéter le dernier morceau
+          // saute les morceaux sortis de la sélection entre-temps (ex. : un « je n'aime plus »)
+          const source = this.sourceRadio();
+          for (let i = this.indexRadio + 1; i < this.playlist.length; i++) {
+            if (source.includes(this.playlist[i])) return this.jouerRadio(i);
+          }
+          // fin de la liste : nouveau mélange (avec les nouveautés), sans répéter le dernier morceau
+          if (!source.length) { this.afficherToast('📻 Plus aucune musique dans cette sélection.'); return; }
           const dernier = this.playlist[this.indexRadio];
-          this.playlist = this.melanger(this.ouvertes.filter(j => this.musiques[j]), dernier);
+          this.playlist = this.melanger(source, dernier);
           this.jouerRadio(0);
         },
         remelanger() {
           const actuel = this.jourEnCours;
-          this.playlist = [actuel, ...this.melanger(this.ouvertes.filter(j => this.musiques[j] && j !== actuel))];
+          this.playlist = [actuel, ...this.melanger(this.sourceRadio().filter(j => j !== actuel))];
           this.indexRadio = 0;
           this.afficherToast('🔀 Radio remélangée');
         },
@@ -1789,7 +1880,8 @@
           try {
             navigator.mediaSession.metadata = new MediaMetadata({
               title: this.morceau.titre, artist: this.morceau.artiste,
-              album: this.radio ? "Radio 2 l'Avent" : `Le Clément de l'Avent — ${this.jourEnCours} décembre`,
+              album: this.radio ? (this.filtreRadio === 'aimes' ? "Radio 2 l'Avent — coups de cœur" : "Radio 2 l'Avent")
+                                : `Le Clément de l'Avent — ${this.jourEnCours} décembre`,
               artwork: this.pochette ? [{ src: this.pochette, sizes: '480x360', type: 'image/jpeg' }] : []
             });
           } catch (e) {}
@@ -1848,6 +1940,7 @@
         ecranEtroit.addEventListener('change', e => (this.etroit = e.matches));
         window.addEventListener('keydown', e => {
           if (e.key === 'Escape' && this.introNoel) { this.introNoel = false; return; }
+          if (e.key === 'Escape' && this.menuRadio) { this.menuRadio = false; return; }
           if (e.key === 'Escape' && this.fenetreAdmin) { this.fenetreAdmin = false; return; }
           if (e.key === 'Escape' && this.vitrine) { this.vitrine = false; return; }
           if (e.key === 'Escape' && this.lecteurVisible) this.reduit = true;
