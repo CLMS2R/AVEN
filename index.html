@@ -790,6 +790,80 @@
     .commandes .filtre-coeur.actif svg { fill: currentColor; }
     .reduit .commandes .filtre-coeur { display: none; }
     @media (max-width: 640px) { .menu-radio { left: auto; right: 0; transform: none; width: min(270px, 92vw); } }
+
+    /* ---------- Lutins malicieux (24e musique) ---------- */
+    .lutin { display: block; width: 100%; height: auto; overflow: visible; }
+    .lutin .oeil-d { transform-box: fill-box; transform-origin: center; animation: clin 3.4s infinite; }
+    @keyframes clin { 0%, 90%, 100% { transform: scaleY(1); } 93%, 96% { transform: scaleY(.1); } }
+    .lecteur > .lutins { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; border-radius: inherit; }
+    .lutins.en-pause *, .lutins-page.en-pause * { animation-play-state: paused !important; }
+    .lutins .farceur, .lutins-page .farceur, .cavalier { pointer-events: auto; cursor: pointer; position: absolute; }
+    .farceur.saute { animation: saute .5s ease !important; }
+    @keyframes saute { 30% { transform: translateY(-14px) rotate(-8deg); } 60% { transform: translateY(0) rotate(6deg); } }
+
+    /* pendu tête en bas à la guirlande */
+    .balancoire { position: absolute; top: 14px; right: 25%; width: 46px; transform-origin: 50% 0; animation: balance 2.3s ease-in-out infinite alternate; }
+    .balancoire .farceur { position: relative; transform: rotate(180deg); }
+    @keyframes balance { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+    /* coucou depuis le bas du lecteur */
+    .coucou { left: 7%; bottom: -78px; width: 58px; animation: coucou 9s ease-in-out infinite; }
+    @keyframes coucou { 0%, 18%, 100% { transform: translateY(0); } 26%, 46% { transform: translateY(-70px) rotate(-4deg); } 36% { transform: translateY(-74px) rotate(5deg); } 56% { transform: translateY(0); } }
+    /* course-poursuite en bas du lecteur */
+    .coureur { bottom: 4px; left: -90px; width: 40px; animation: course 13s linear infinite; }
+    .coureur.chasseur { animation-delay: 1.05s; width: 44px; }
+    .coureur .corps-course { animation: trottine .3s ease-in-out infinite alternate; }
+    .coureur .cadeau { position: absolute; top: 30%; right: -14px; font-size: 18px; }
+    .coureur .colere { position: absolute; top: -12px; left: 8px; font-size: 13px; }
+    @keyframes course { 0% { left: -90px; } 38%, 100% { left: calc(100% + 90px); } }
+    @keyframes trottine { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-5px) rotate(6deg); } }
+    /* manège sur le vinyle (tourne avec le disque) */
+    .cavalier { top: -9%; left: 50%; width: 15%; transform: translateX(-50%); z-index: 2; }
+    .reduit .cavalier { display: none; }
+    /* boules de neige sur la vitre */
+    .boule { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; pointer-events: none; }
+    .boule::before {
+      content: ''; position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff, #dfe9f5 60%, #b9cbe0);
+      animation: lancer-boule .45s ease-in forwards;
+    }
+    .boule::after {
+      content: ''; position: absolute; inset: -22px; opacity: 0;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.95) 0 26%, transparent 27%),
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,.9) 0 8%, transparent 9%),
+        radial-gradient(circle at 78% 26%, rgba(255,255,255,.9) 0 7%, transparent 8%),
+        radial-gradient(circle at 82% 70%, rgba(255,255,255,.9) 0 9%, transparent 10%),
+        radial-gradient(circle at 24% 78%, rgba(255,255,255,.85) 0 6%, transparent 7%),
+        radial-gradient(circle at 50% 8%, rgba(255,255,255,.85) 0 5%, transparent 6%);
+      animation: tache 3.6s ease-out .45s forwards;
+    }
+    @keyframes lancer-boule { from { transform: scale(.15) translate(-280px, 260px); } to { transform: scale(1.25); opacity: 0; } }
+    @keyframes tache { 0% { opacity: 0; transform: scale(.4); } 8% { opacity: .95; transform: scale(1.05); } 70% { opacity: .8; } 100% { opacity: 0; transform: scale(1.05) translateY(14px); } }
+    /* bulle de lutin */
+    .bulle-lutin {
+      position: fixed; z-index: 70; transform: translate(-50%, -100%); pointer-events: none;
+      background: #fff; color: #7a0010; font-weight: 900; font-size: .85rem; padding: .45rem .75rem; border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.4); white-space: nowrap; animation: bulle .25s cubic-bezier(.3,1.6,.5,1);
+    }
+    .bulle-lutin::after { content: ''; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fff; }
+    @keyframes bulle { from { transform: translate(-50%, -80%) scale(.5); opacity: 0; } }
+    .pastille.malice { animation: malice .5s ease; }
+    @keyframes malice { 30% { transform: rotate(-3deg) scale(1.04); } 60% { transform: rotate(2deg); } }
+    /* lutins sur la page quand le lecteur est réduit */
+    .lutins-page { position: fixed; left: 0; right: 0; bottom: 104px; height: 60px; z-index: 14; pointer-events: none; overflow: hidden; }
+    .lutins-page .coureur { width: 38px; animation-duration: 16s; }
+    @media (max-width: 640px) {
+      .balancoire { width: 34px; right: auto; left: 7%; top: 64px; }
+      .balancoire::before { content: ''; position: absolute; left: 50%; top: -50px; height: 52px; border-left: 1.5px dashed rgba(255,255,255,.55); }
+      .coucou { width: 46px; } .coureur { width: 32px; } .coureur.chasseur { width: 35px; }
+      .noel .barre-haut .pastille { font-size: 1rem; line-height: 1.25; }
+      .lutins-page { bottom: 92px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .coureur, .boule, .lutins-page { display: none; }
+      .balancoire, .coucou, .lutin .oeil-d { animation: none; }
+      .coucou { bottom: -8px; }
+    }
   </style>
 </head>
 <body>
@@ -872,7 +946,7 @@
 
       <footer>
         Fait avec Vue.js et beaucoup de vin chaud.<br />
-        <small style="opacity:.6">version du 7 décembre · radio coups de cœur</small><br />
+        <small style="opacity:.6">version du 7 décembre · lutins malicieux</small><br />
         <button v-if="admin" class="lien-admin" @click="fenetreAdmin = true">🔧 Administration</button>
       </footer>
     </div>
@@ -886,6 +960,10 @@
               :style="{ left: f.x + '%', '--t': f.taille + 'px', animationDuration: f.duree + 's', animationDelay: f.delai + 's' }">❄</span>
       </div>
       <div v-if="reduit" class="guirlande guirlande-page" aria-hidden="true"><i v-for="n in 22" :key="n" :style="{ '--d': (n % 5) * .3 + 's' }"></i></div>
+      <div v-if="reduit" class="lutins-page" :class="{ 'en-pause': !enLecture }">
+        <span class="farceur coureur" @click="taquiner($event, 'voleur')"><span class="corps-course"><lutin-noel couleur="#2d6a4f"></lutin-noel></span><span class="cadeau">🎁</span></span>
+        <span class="farceur coureur chasseur" @click="taquiner($event, 'chasseur')"><span class="corps-course"><lutin-noel couleur="#c1121f" bras-leves></lutin-noel></span><span class="colere">💢</span></span>
+      </div>
     </template>
 
     <section v-show="lecteurVisible" class="lecteur" :class="{ reduit, attente, noel }" :style="{ '--p': pourcentage + '%' }"
@@ -897,11 +975,18 @@
           <span v-for="f in floconsNoel" :key="f.id"
                 :style="{ left: f.x + '%', fontSize: (f.taille * .8) + 'px', animationDuration: (f.duree * .7) + 's', animationDelay: f.delai + 's' }">❄</span>
         </div>
+        <div v-if="!reduit" class="lutins" :class="{ 'en-pause': !enLecture }">
+          <span v-for="b in boules" :key="b.id" class="boule" :style="{ left: b.x + '%', top: b.y + '%' }"></span>
+          <div class="balancoire"><span class="farceur" @click="taquiner($event, 'balancoire')" title="Un lutin pendu à la guirlande"><lutin-noel couleur="#c1121f"></lutin-noel></span></div>
+          <span class="farceur coucou" @click="taquiner($event, 'coucou')" title="Coucou !"><lutin-noel couleur="#2d6a4f" bras-leves></lutin-noel></span>
+          <span class="farceur coureur" @click="taquiner($event, 'voleur')" title="Au voleur !"><span class="corps-course"><lutin-noel couleur="#2d6a4f"></lutin-noel></span><span class="cadeau">🎁</span></span>
+          <span class="farceur coureur chasseur" @click="taquiner($event, 'chasseur')" title="Rends ce cadeau !"><span class="corps-course"><lutin-noel couleur="#c1121f" bras-leves></lutin-noel></span><span class="colere">💢</span></span>
+        </div>
       </template>
 
       <div class="barre-haut">
         <span v-if="radio" class="pastille radio">📻 Radio 2 l'Avent{{ filtreRadio === 'aimes' ? ' · ♥ coups de cœur' : '' }} · {{ indexRadio + 1 }}/{{ playlist.length }}</span>
-        <span v-else-if="jourEnCours === 24" class="pastille">🎄 Joyeux Noël ! · Case du 24 décembre</span>
+        <span v-else-if="jourEnCours === 24" class="pastille" :class="{ malice: indexMalice % MALICES.length !== 0 }" :key="'m' + indexMalice">{{ MALICES[indexMalice % MALICES.length] }}</span>
         <span v-else class="pastille">Case du {{ jourEnCours }} décembre</span>
         <button class="icone" @click="reduit = !reduit" :aria-label="reduit ? 'Agrandir' : 'Réduire'">
           <svg v-if="reduit" viewBox="0 0 24 24"><path d="M12 8l-6 6 1.4 1.4L12 10.8l4.6 4.6L18 14z"/></svg>
@@ -914,7 +999,9 @@
 
       <div class="platine">
         <div class="socle" :class="{ lecture: enLecture }">
-          <div class="vinyle"><div class="etiquette" :style="pochette ? { backgroundImage: `url(${pochette})` } : {}"></div></div>
+          <div class="vinyle"><div class="etiquette" :style="pochette ? { backgroundImage: `url(${pochette})` } : {}"></div>
+            <span v-if="noel" class="cavalier" @click.stop="taquiner($event, 'cavalier')" title="Un lutin fait du manège !"><lutin-noel couleur="#2d6a4f" bras-leves></lutin-noel></span>
+          </div>
           <div class="reflet"></div>
           <svg class="bras" :class="{ leve: brasLeve }" :style="{ transform: `rotate(${angleBras}deg)` }" viewBox="0 0 70 220" aria-hidden="true">
             <defs>
@@ -1251,6 +1338,8 @@
       </section>
     </template>
 
+    <div v-if="bulle" class="bulle-lutin" :style="{ left: bulle.x + 'px', top: bulle.y + 'px' }">{{ bulle.texte }}</div>
+
     <!-- Case 24 : célébration d'ouverture -->
     <transition name="fade">
       <div v-if="introNoel" class="intro-noel" @click="introNoel = false" role="dialog" aria-label="Joyeux Noël !">
@@ -1330,6 +1419,17 @@
       try { return localStorage.getItem(CLE_ID) || memoriserId(nouvelId()); } catch (e) { return nouvelId(); }
     }
 
+    // ----- Lutins de Noël (dessin original) -----
+    const MALICES = ['🎄 Joyeux Noël ! · Case du 24 décembre', '🧝 Les lutins ont pris le contrôle du lecteur !',
+                     '🧝 Quelqu\'un a vu passer un cadeau ?', '🧝 Attention aux boules de neige !',
+                     '🧝 Chut… le Père Noël arrive !', '🧝 Hi hi hi, on a caché les rennes !'];
+    const REPLIQUES = {
+      balancoire: ['Wouhouuu !', 'Je suis une boule de Noël !', 'Ne dis rien au Père Noël !', 'Encore plus haut !'],
+      coucou: ['Coucou !', 'Hi hi hi !', 'Tu ne m\'as pas vu…', 'C\'est moi qui lance les boules de neige !'],
+      voleur: ['Pas vu, pas pris !', 'Ce cadeau est pour moi !', 'Attrape-moi si tu peux !'],
+      chasseur: ['Rends ce cadeau !', 'Reviens ici, garnement !', 'Au voleur !'],
+      cavalier: ['Ça tourne !', 'J\'ai le tournis…', '33 tours, c\'est trop lent !', 'Wheeee !']
+    };
     const audio = new Audio();       // lecteur MP3, gardé hors de Vue
     audio.preload = 'auto';
     const liensAudio = {};           // jour -> { url, expire } (liens temporaires Supabase)
@@ -1371,6 +1471,11 @@
           floconsNoel: Array.from({ length: 34 }, (_, id) => ({
             id, x: Math.random() * 100, taille: 10 + Math.random() * 16, duree: 5 + Math.random() * 6, delai: -Math.random() * 8
           })),
+          // lutins
+          MALICES,
+          indexMalice: 0,
+          boules: [],
+          bulle: null,
           radio: false,
           filtreRadio: 'tout',    // 'tout' : toutes les découvertes · 'aimes' : coups de cœur
           menuRadio: false,
@@ -1711,6 +1816,21 @@
           this.lancer(jour);
         },
 
+        // ----- lutins : un clic, une réplique -----
+        taquiner(e, qui) {
+          const el = e.currentTarget, r = el.getBoundingClientRect();
+          const choix = REPLIQUES[qui] || REPLIQUES.coucou;
+          this.bulle = { x: r.left + r.width / 2, y: r.top - 6, texte: choix[Math.floor(Math.random() * choix.length)] };
+          el.classList.remove('saute'); void el.offsetWidth; el.classList.add('saute');
+          clearTimeout(this._bulle);
+          this._bulle = setTimeout(() => (this.bulle = null), 2200);
+        },
+        lancerBoule() {
+          const id = Date.now();
+          this.boules = [...this.boules.slice(-3), { id, x: 15 + Math.random() * 70, y: 12 + Math.random() * 55 }];
+          setTimeout(() => (this.boules = this.boules.filter(b => b.id !== id)), 4300);
+        },
+
         // ----- case 24 : célébration -----
         lancerIntroNoel() {
           const couleurs = ['#ffd166', '#c1121f', '#52e08f', '#ffffff', '#4fb3ff', '#ff8ad8'];
@@ -1973,8 +2093,41 @@
         }
         // temps d'écoute
         setInterval(() => { if (!audio.paused) this.ecoute += 0.5; }, 500);
+        // malice des lutins pendant la 24e musique
+        setInterval(() => { if (this.noel && this.enLecture && !this.reduit && !this.introNoel) this.lancerBoule(); }, 6500);
+        setInterval(() => { if (this.noel && this.enLecture) this.indexMalice++; else this.indexMalice = 0; }, 6000);
       }
-    }).mount('#app');
+    })
+    // Lutin de Noël : dessin original en SVG (couleur de la tunique au choix)
+    .component('lutin-noel', {
+      props: { couleur: { type: String, default: '#2d6a4f' }, brasLeves: Boolean },
+      template: `
+        <svg class="lutin" viewBox="0 0 64 96" aria-hidden="true">
+          <path d="M14 31 C17 13 33 1 53 6 C44 10 40 17 41 31 Z" fill="#c1121f"/>
+          <path d="M49 4 C51 6 54 6 56 4" stroke="#8a0a16" stroke-width="1" fill="none"/>
+          <circle cx="54" cy="6" r="5" fill="#fff"/><circle cx="54" cy="6" r="2" fill="#ffd166"/>
+          <path d="M15 41 L2 32 L14 47 Z" fill="#efb991"/><path d="M43 41 L56 32 L44 47 Z" fill="#efb991"/>
+          <circle cx="29" cy="43" r="13" fill="#f6cfae"/>
+          <rect x="11" y="27" width="35" height="7" rx="3.5" fill="#fff"/>
+          <circle cx="21" cy="48" r="3" fill="#ff8f8f" opacity=".65"/><circle cx="37" cy="48" r="3" fill="#ff8f8f" opacity=".65"/>
+          <path d="M20 37 L26 39.5" stroke="#5a3a20" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M38 37 L32 39.5" stroke="#5a3a20" stroke-width="1.7" stroke-linecap="round"/>
+          <ellipse cx="24" cy="42.5" rx="1.9" ry="2.4" fill="#1b1b1b"/>
+          <ellipse class="oeil-d" cx="34" cy="42.5" rx="1.9" ry="2.4" fill="#1b1b1b"/>
+          <path d="M22.5 49 Q30 56.5 37 47.5" fill="none" stroke="#7a2020" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M17 55 L41 55 L46 77 L41 74 L36 78 L31 74 L26 78 L21 74 L16 78 L12 75 Z" :fill="couleur"/>
+          <path d="M23 55 L29 61 L35 55" fill="none" stroke="#ffd166" stroke-width="1.5"/>
+          <rect x="15" y="65" width="29" height="4" fill="#2b1a10"/><rect x="27" y="64" width="5" height="6" rx="1" fill="#ffd166"/>
+          <path :d="brasLeves ? 'M17 58 Q9 52 7 43' : 'M17 58 Q8 63 7 71'" :stroke="couleur" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M41 58 Q51 58 55 50" :stroke="couleur" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <circle :cx="7" :cy="brasLeves ? 42 : 72" r="3.2" fill="#f6cfae"/><circle cx="55.5" cy="49" r="3.2" fill="#f6cfae"/>
+          <rect x="21" y="77" width="5" height="11" fill="#c1121f"/><rect x="21" y="79.5" width="5" height="2" fill="#fff"/><rect x="21" y="84" width="5" height="2" fill="#fff"/>
+          <rect x="32" y="77" width="5" height="11" fill="#c1121f"/><rect x="32" y="79.5" width="5" height="2" fill="#fff"/><rect x="32" y="84" width="5" height="2" fill="#fff"/>
+          <path d="M27 88 h-10 q-6 0 -7 -5 q3 3 6 1 h11 z" fill="#2d4a22"/>
+          <path d="M31 88 h10 q6 0 7 -5 q-3 3 -6 1 h-11 z" fill="#2d4a22"/>
+        </svg>`
+    })
+    .mount('#app');
   </script>
 </body>
 </html>
