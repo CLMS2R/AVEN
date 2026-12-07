@@ -605,6 +605,7 @@
 
       <footer>
         Fait avec Vue.js et beaucoup de vin chaud.<br />
+        <small style="opacity:.6">version du 7 décembre · suivi admin + Kiffeur</small><br />
         <button v-if="admin" class="lien-admin" @click="fenetreAdmin = true">🔧 Administration</button>
       </footer>
     </div>
@@ -894,7 +895,7 @@
     // La clé « publishable » (ou « anon ») est faite pour être publique :
     // la base n'autorise que ce que les fonctions SQL permettent.
     const SUPABASE_URL = 'https://afjsuteewelfwgbnwulf.supabase.co';   // ex. 'https://abcdefgh.supabase.co'
-    const SUPABASE_CLE = 'sb_publishable_7lRVkjpplLE1uOHksgG-Lg_RADgwyVS';   // ex. 'sb_publishable_…' ou la clé anon 'eyJ…'
+    const SUPABASE_CLE = '';   // ex. 'sb_publishable_…' ou la clé anon 'eyJ…'
     // =============================================================
 
     const { createApp } = Vue;
@@ -1262,13 +1263,15 @@
               headers: { 'Content-Type': 'application/json', apikey: SUPABASE_CLE, Authorization: `Bearer ${SUPABASE_CLE}` },
               body: JSON.stringify({ visiteur: this.visiteur, jour })
             });
-          } catch (e) { throw new Error('fonction-injoignable'); }
+          } catch (e) { throw new Error('fonction-bloquee'); }   // souvent : « Verify JWT » encore activé
           const d = await rep.json().catch(() => ({}));
           if (!rep.ok || !d.url) {
             if (d.erreur === 'introuvable') throw new Error('introuvable');
             if (d.erreur === 'refuse') throw new Error('refuse');
+            if (d.erreur === 'base') throw new Error('fonction-base');
             if (rep.status === 401) throw new Error('verify-jwt');
-            throw new Error('fonction-injoignable');
+            if (rep.status === 404) throw new Error('fonction-absente');
+            throw new Error('fonction-erreur ' + rep.status);
           }
           liensAudio[jour] = { url: d.url, expire: Date.now() + 5.5 * 3600 * 1000 };
           return d.url;
@@ -1327,8 +1330,14 @@
             return '🔒 Cette musique n\'est pas encore disponible.';
           if (e && e.message === 'verify-jwt')
             return '⚙️ Edge Function « lien-musique » : désactivez « Verify JWT » dans ses réglages.';
-          if (e && e.message === 'fonction-injoignable')
-            return '⚙️ Edge Function « lien-musique » introuvable : déployez-la dans Supabase.';
+          if (e && e.message === 'fonction-bloquee')
+            return '⚙️ Appel à l\'Edge Function « lien-musique » bloqué : désactivez « Verify JWT » dans ses réglages, puis rechargez.';
+          if (e && e.message === 'fonction-absente')
+            return '⚙️ Aucune Edge Function nommée exactement « lien-musique » n\'est déployée dans Supabase.';
+          if (e && e.message === 'fonction-base')
+            return '⚙️ L\'Edge Function ne trouve pas <code>fichier_autorise</code> : relancez <code>prive/schema.sql</code>.';
+          if (e && String(e.message).startsWith('fonction-erreur'))
+            return `⚙️ L'Edge Function « lien-musique » a répondu une erreur (${e.message.split(' ')[1]}) : voir ses Logs dans Supabase.`;
           return `🎻 Impossible de lire « ${nom || 'ce fichier'} ». Vérifiez qu'il s'agit bien d'un MP3.`;
         },
         formater(s) {
