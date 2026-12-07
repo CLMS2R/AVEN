@@ -665,6 +665,106 @@
     .podium .separateur { justify-content: center; background: none; border: none; opacity: .5; padding: 0; }
     .podium li.top1 { background: linear-gradient(90deg, rgba(255,209,102,.18), rgba(255,255,255,.04)); }
     .annonce-badge .style-annonce { display: block; font-size: .78rem; margin-top: .15rem; }
+
+    /* ---------- Case 24 : célébration d'ouverture ---------- */
+    .intro-noel {
+      position: fixed; inset: 0; z-index: 80; overflow: hidden; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      background: radial-gradient(circle at 50% 42%, #4a0d18 0%, #1a0710 45%, #05080f 100%);
+    }
+    .intro-noel .rayons {
+      position: absolute; width: 180vmax; height: 180vmax; left: 50%; top: 42%; transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(from 0deg, rgba(255,209,102,.16) 0 6deg, transparent 6deg 18deg);
+      animation: rayons 24s linear infinite; mask-image: radial-gradient(circle, #000 0, transparent 55%);
+      -webkit-mask-image: radial-gradient(circle, #000 0, transparent 55%);
+    }
+    @keyframes rayons { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    .etoile-noel {
+      position: relative; width: min(150px, 34vw); fill: #ffd166; margin-bottom: .6rem;
+      filter: drop-shadow(0 0 18px rgba(255,209,102,.9)) drop-shadow(0 0 50px rgba(255,170,0,.6));
+      animation: etoile-pop 1.1s cubic-bezier(.3,1.6,.5,1) both, etoile-pulse 1.6s ease-in-out 1.1s infinite alternate;
+    }
+    @keyframes etoile-pop { from { transform: scale(0) rotate(-180deg); } to { transform: scale(1) rotate(0); } }
+    @keyframes etoile-pulse { to { transform: scale(1.08); filter: drop-shadow(0 0 28px rgba(255,209,102,1)) drop-shadow(0 0 70px rgba(255,170,0,.8)); } }
+    .titre-noel {
+      position: relative; font-family: 'Mountains of Christmas', cursive; font-size: clamp(2.8rem, 11vw, 6rem); line-height: 1;
+      color: #ffd166; text-shadow: 0 4px 0 #780000, 0 0 30px rgba(255,209,102,.7);
+    }
+    .titre-noel span { display: inline-block; animation: lettre .7s cubic-bezier(.3,1.5,.5,1) both; }
+    @keyframes lettre { from { opacity: 0; transform: translateY(60px) scale(.3) rotate(-25deg); } }
+    .sous-titre-noel { position: relative; margin-top: .9rem; font-size: clamp(1rem, 3.5vw, 1.3rem); color: #fff;
+                       animation: apparait 1s ease 1.8s both; padding: 0 1rem; }
+    .passer { position: absolute; bottom: 1.5rem; opacity: .55; font-size: .8rem; animation: apparait 1s ease 2.6s both; }
+    @keyframes apparait { from { opacity: 0; transform: translateY(10px); } }
+    .confetti {
+      position: absolute; left: 50%; top: 40%; width: var(--s); height: calc(var(--s) * .45); border-radius: 2px;
+      background: var(--c); opacity: 0; animation: eclat 3.2s cubic-bezier(.12,.75,.3,1) var(--delai) forwards;
+    }
+    .confetti.rond { border-radius: 50%; height: var(--s); }
+    @keyframes eclat {
+      0%   { opacity: 1; transform: translate(-50%, -50%) rotate(0); }
+      55%  { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx) * 1.15), calc(-50% + var(--dy) + 38vh)) rotate(calc(var(--r) * 2)); }
+    }
+    .traineau {
+      position: absolute; top: 9%; left: 0; font-size: clamp(1.8rem, 6vw, 2.8rem); white-space: nowrap;
+      filter: drop-shadow(0 0 10px rgba(255,255,255,.5)); animation: vol 5s linear .6s both;
+    }
+    .traineau .poussiere { font-size: .55em; letter-spacing: .2em; opacity: .85; }
+    @keyframes vol {
+      0%   { transform: translate(105vw, 30px); }
+      50%  { transform: translate(35vw, -10px); }
+      100% { transform: translate(-130%, 20px); }
+    }
+
+    /* ---------- Effets de Noël pendant la 24e musique ---------- */
+    .lecteur > .guirlande, .lecteur > .neige-lecteur { position: absolute; pointer-events: none; }
+    .guirlande { left: 0; right: 0; top: 0; height: 30px; z-index: 4; display: flex; justify-content: space-around; padding: 0 14px; }
+    .guirlande::before {
+      content: ''; position: absolute; left: 8px; right: 8px; top: -14px; height: 26px;
+      border-bottom: 2px solid rgba(20,40,20,.9); border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    }
+    .guirlande i {
+      position: relative; top: 7px; width: 10px; height: 15px; border-radius: 50% 50% 45% 45%;
+      background: var(--c); box-shadow: 0 0 10px 2px var(--c); animation: clignote 1.3s ease-in-out var(--d) infinite alternate;
+    }
+    .guirlande i::before { content: ''; position: absolute; top: -4px; left: 2px; width: 6px; height: 5px; background: #2d3a2d; border-radius: 2px; }
+    .guirlande i:nth-child(4n+1) { --c: #ff3b4e; } .guirlande i:nth-child(4n+2) { --c: #ffd166; }
+    .guirlande i:nth-child(4n+3) { --c: #52e08f; } .guirlande i:nth-child(4n)   { --c: #4fb3ff; }
+    @keyframes clignote { from { opacity: .35; box-shadow: 0 0 2px 0 var(--c); } to { opacity: 1; box-shadow: 0 0 14px 4px var(--c); } }
+    .neige-lecteur { inset: 0; z-index: 3; overflow: hidden; border-radius: inherit; }
+    .neige-lecteur span, .neige-noel-page span { position: absolute; top: -6%; color: #fff; animation: tomber-noel linear infinite; }
+    @keyframes tomber-noel { to { transform: translateY(var(--h, 110vh)) translateX(30px) rotate(300deg); } }
+    .neige-lecteur span { --h: 820px; opacity: .85; }
+    .lecteur.noel { box-shadow: 0 0 0 2px rgba(255,209,102,.6), 0 30px 80px rgba(0,0,0,.65), 0 0 70px rgba(255,59,78,.35); }
+    .noel .socle.lecture .etiquette { animation: lueur 1.6s ease-in-out infinite alternate; }
+    @keyframes lueur { to { box-shadow: 0 0 0 2px #ffd166, 0 0 22px 6px rgba(255,209,102,.8), inset 0 0 18px rgba(0,0,0,.35); } }
+    .noel .titre-texte h2 {
+      background: linear-gradient(90deg, #fff, #ffd166, #ff8a8a, #ffd166, #fff); background-size: 200% 100%;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: sp-defile 4s linear infinite;
+    }
+    .reduit.noel .guirlande { height: 22px; } .reduit.noel .guirlande i { top: 4px; width: 7px; height: 10px; }
+    .lecteur.reduit.noel { padding-top: 1.35rem; }
+    .neige-noel-page { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+    .neige-noel-page span { font-size: var(--t); opacity: .9; text-shadow: 0 0 6px rgba(255,255,255,.7); }
+    .guirlande-page { position: fixed; top: 0; left: 0; right: 0; height: 34px; z-index: 9; pointer-events: none; display: flex; justify-content: space-around; }
+    .guirlande-page i { top: 10px; width: 12px; height: 18px; }
+    @media (prefers-reduced-motion: reduce) {
+      .confetti, .neige-lecteur, .neige-noel-page, .rayons { display: none; }
+      .traineau, .titre-noel span, .guirlande i { animation-duration: .01s; }
+    }
+
+    /* ---------- Radio 2 l'Avent ---------- */
+    .bouton-radio { background: linear-gradient(135deg, rgba(82,183,136,.3), rgba(58,90,155,.3)); border-color: rgba(82,224,143,.5); }
+    .bouton-radio.active { background: var(--vert-clair); color: #0d1b2a; border-color: var(--vert-clair); }
+    .bouton-radio .onde { display: inline-flex; gap: 2px; align-items: flex-end; height: .9em; }
+    .bouton-radio .onde i { width: 3px; background: currentColor; animation: barre .8s ease-in-out infinite; }
+    .bouton-radio .onde i:nth-child(2) { animation-delay: .2s; } .bouton-radio .onde i:nth-child(3) { animation-delay: .4s; }
+    .pastille.radio { color: #7dffb5; border-color: rgba(82,224,143,.5); }
+    .a-suivre { font-size: .8rem !important; opacity: .7 !important; margin-top: .3rem !important; font-weight: 400 !important; }
+    .a-suivre strong { color: var(--or); font-weight: 700; }
+    .reduit .a-suivre, .reduit .commandes .melange { display: none; }
+    .commandes .melange svg { width: 20px; height: 20px; }
   </style>
 </head>
 <body>
@@ -688,6 +788,11 @@
             <span>🎅 <span :class="classeStyle(style)">{{ pseudo }}</span></span><span v-if="admin" class="etiquette-admin">🔧 admin</span><span class="compteur">🏅 {{ nbBadges }}/{{ catalogue.length }}</span>
           </button>
           <button class="bouton-classement" @click="ouvrirVitrine('classement')">🏆 Classement</button>
+          <button class="bouton-classement bouton-radio" :class="{ active: radio }" @click="radio ? (reduit = false) : demarrerRadio()"
+                  :title="`${nbDecouvertes} musique${nbDecouvertes > 1 ? 's' : ''} découverte${nbDecouvertes > 1 ? 's' : ''}`">
+            <span v-if="radio && enLecture" class="onde" aria-hidden="true"><i></i><i></i><i></i></span><span v-else>📻</span>
+            Radio 2 l'Avent
+          </button>
         </div>
       </header>
 
@@ -718,19 +823,37 @@
 
       <footer>
         Fait avec Vue.js et beaucoup de vin chaud.<br />
-        <small style="opacity:.6">version du 7 décembre · styles de pseudo + classement</small><br />
+        <small style="opacity:.6">version du 7 décembre · case 24 + Radio 2 l'Avent</small><br />
         <button v-if="admin" class="lien-admin" @click="fenetreAdmin = true">🔧 Administration</button>
       </footer>
     </div>
 
     <!-- Lecteur maison : toujours présent dans la page pour que la musique continue quand on le réduit -->
     <div v-if="lecteurVisible && !reduit" class="voile" @click="reduit = true"></div>
-    <section v-show="lecteurVisible" class="lecteur" :class="{ reduit, attente }" :style="{ '--p': pourcentage + '%' }"
+    <!-- Ambiance de Noël sur la page pendant la 24e musique -->
+    <template v-if="noel">
+      <div class="neige-noel-page" aria-hidden="true">
+        <span v-for="f in floconsNoel" :key="'p' + f.id"
+              :style="{ left: f.x + '%', '--t': f.taille + 'px', animationDuration: f.duree + 's', animationDelay: f.delai + 's' }">❄</span>
+      </div>
+      <div v-if="reduit" class="guirlande guirlande-page" aria-hidden="true"><i v-for="n in 22" :key="n" :style="{ '--d': (n % 5) * .3 + 's' }"></i></div>
+    </template>
+
+    <section v-show="lecteurVisible" class="lecteur" :class="{ reduit, attente, noel }" :style="{ '--p': pourcentage + '%' }"
              role="dialog" aria-label="Lecteur de musique">
       <div class="ambiance" :style="{ backgroundImage: pochette ? `url(${pochette})` : 'none' }"></div>
+      <template v-if="noel">
+        <div class="guirlande" aria-hidden="true"><i v-for="n in 16" :key="n" :style="{ '--d': (n % 5) * .3 + 's' }"></i></div>
+        <div class="neige-lecteur" aria-hidden="true">
+          <span v-for="f in floconsNoel" :key="f.id"
+                :style="{ left: f.x + '%', fontSize: (f.taille * .8) + 'px', animationDuration: (f.duree * .7) + 's', animationDelay: f.delai + 's' }">❄</span>
+        </div>
+      </template>
 
       <div class="barre-haut">
-        <span class="pastille">Case du {{ jourEnCours }} décembre</span>
+        <span v-if="radio" class="pastille radio">📻 Radio 2 l'Avent · {{ indexRadio + 1 }}/{{ playlist.length }}</span>
+        <span v-else-if="jourEnCours === 24" class="pastille">🎄 Joyeux Noël ! · Case du 24 décembre</span>
+        <span v-else class="pastille">Case du {{ jourEnCours }} décembre</span>
         <button class="icone" @click="reduit = !reduit" :aria-label="reduit ? 'Agrandir' : 'Réduire'">
           <svg v-if="reduit" viewBox="0 0 24 24"><path d="M12 8l-6 6 1.4 1.4L12 10.8l4.6 4.6L18 14z"/></svg>
           <svg v-else viewBox="0 0 24 24"><path d="M16.6 8.6L12 13.2 7.4 8.6 6 10l6 6 6-6z"/></svg>
@@ -760,7 +883,8 @@
       <div class="titre-bloc" v-if="morceau">
         <div class="titre-texte">
           <h2>{{ morceau.titre }}</h2>
-          <p>{{ morceau.artiste }}</p>
+          <p>{{ morceau.artiste }}<template v-if="radio"> · case {{ jourEnCours }}</template></p>
+          <p v-if="radio && aSuivre" class="a-suivre">À suivre : <strong>{{ aSuivre }}</strong></p>
         </div>
         <button class="aimer" :class="{ actif: mesLikes.includes(jourEnCours) }" @click="aimer"
                 :aria-label="mesLikes.includes(jourEnCours) ? 'Je n\'aime plus' : 'J\'aime'">
@@ -781,14 +905,17 @@
       </div>
 
       <div class="commandes">
-        <button class="icone saut" :disabled="!jourPrecedent" @click="lancer(jourPrecedent)" aria-label="Jour précédent">
+        <button v-if="radio" class="icone melange" @click="remelanger" aria-label="Remélanger la radio" title="Remélanger">
+          <svg viewBox="0 0 24 24"><path d="M10.6 9.2L5.4 4 4 5.4l5.2 5.2 1.4-1.4zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4h-5.5zm.3 9.4l-1.4 1.4 3.1 3.1-2 2H20v-5.5l-2 2-3.2-3z"/></svg>
+        </button>
+        <button class="icone saut" :disabled="!aPrecedent" @click="precedent" :aria-label="radio ? 'Morceau précédent' : 'Jour précédent'">
           <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
         </button>
         <button class="jouer" @click="basculerLecture" :aria-label="enLecture ? 'Pause' : 'Lecture'">
           <svg v-if="enLecture" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
           <svg v-else viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         </button>
-        <button class="icone saut" :disabled="!jourSuivant" @click="lancer(jourSuivant)" aria-label="Jour suivant">
+        <button class="icone saut" :disabled="!aSuivant" @click="suivant" :aria-label="radio ? 'Morceau suivant' : 'Jour suivant'">
           <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
         </button>
         <div class="volume">
@@ -1069,6 +1196,20 @@
       </section>
     </template>
 
+    <!-- Case 24 : célébration d'ouverture -->
+    <transition name="fade">
+      <div v-if="introNoel" class="intro-noel" @click="introNoel = false" role="dialog" aria-label="Joyeux Noël !">
+        <div class="rayons" aria-hidden="true"></div>
+        <span v-for="c in confettis" :key="c.id" class="confetti" :class="{ rond: c.rond }" aria-hidden="true"
+              :style="{ '--c': c.couleur, '--s': c.taille + 'px', '--dx': c.dx + 'vw', '--dy': c.dy + 'vh', '--r': c.r + 'deg', '--delai': c.delai + 's' }"></span>
+        <div class="traineau" aria-hidden="true">🦌🦌🦌🛷<span class="poussiere">✨✨✨</span></div>
+        <svg class="etoile-noel" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 61.8,37.6 98,37.6 68.6,59 79.8,94 50,72.5 20.2,94 31.4,59 2,37.6 38.2,37.6"/></svg>
+        <h2 class="titre-noel"><span v-for="(l, i) in 'Joyeux Noël !'" :key="i" :style="{ animationDelay: (.55 + i * .07) + 's' }">{{ l === ' ' ? '\u00a0' : l }}</span></h2>
+        <p class="sous-titre-noel">La 24ᵉ case est ouverte 🎁 Passez de merveilleuses fêtes !</p>
+        <small class="passer">Toucher pour continuer</small>
+      </div>
+    </transition>
+
     <!-- Annonce d'un badge débloqué -->
     <transition name="annonce">
       <div v-if="annonce" :key="annonce.code" class="annonce-badge" role="status" @click="passerAnnonce">
@@ -1169,6 +1310,15 @@
           rechercheJoueur: '',
           joueurOuvert: null,
           brouillons: {},         // proverbes en cours d'écriture (onglet admin)
+          // case 24 et radio
+          introNoel: false,
+          confettis: [],
+          floconsNoel: Array.from({ length: 34 }, (_, id) => ({
+            id, x: Math.random() * 100, taille: 10 + Math.random() * 16, duree: 5 + Math.random() * 6, delai: -Math.random() * 8
+          })),
+          radio: false,
+          playlist: [],
+          indexRadio: 0,
 
           annonce: null,
           etincelles: [],
@@ -1233,6 +1383,17 @@
         },
         brasLeve() { return !this.enLecture && this.angleBras !== -6; },
         pourcentage() { return this.duree ? Math.min(100, (this.temps / this.duree) * 100) : 0; },
+        noel() { return this.lecteurVisible && this.jourEnCours === 24; },
+        nbDecouvertes() { return this.ouvertes.filter(j => this.musiques[j]).length; },
+        aPrecedent() { return this.radio ? this.indexRadio > 0 : !!this.jourPrecedent; },
+        aSuivant() { return this.radio ? this.playlist.length > 1 : !!this.jourSuivant; },
+        aSuivre() {
+          if (!this.radio) return '';
+          const j = this.playlist[this.indexRadio + 1];
+          if (!j) return this.playlist.length > 1 ? '🔀 un nouveau mélange' : '';
+          const m = this.musiques[j];
+          return m ? `${m.titre} — ${m.artiste}` : '';
+        },
         jourPrecedent() {
           for (let j = (this.jourEnCours || 1) - 1; j >= 1; j--) if (this.estDisponible(j)) return j;
           return null;
@@ -1488,12 +1649,68 @@
               api('toquer', { p_visiteur: this.visiteur, p_jour: jour }).then(r => this.celebrer(r.nouveaux)).catch(console.error);
             return;
           }
+          if (jour === 24) this.lancerIntroNoel();
           this.lancer(jour);
         },
 
+        // ----- case 24 : célébration -----
+        lancerIntroNoel() {
+          const couleurs = ['#ffd166', '#c1121f', '#52e08f', '#ffffff', '#4fb3ff', '#ff8ad8'];
+          this.confettis = Array.from({ length: 110 }, (_, id) => {
+            const angle = Math.random() * Math.PI * 2, force = 18 + Math.random() * 38;
+            return { id, couleur: couleurs[id % couleurs.length], taille: 7 + Math.random() * 9, rond: id % 5 === 0,
+                     dx: Math.cos(angle) * force, dy: Math.sin(angle) * force * .8 - 8, r: Math.random() * 720 - 360,
+                     delai: .25 + Math.random() * .5 };
+          });
+          this.introNoel = true;
+          clearTimeout(this._intro);
+          this._intro = setTimeout(() => (this.introNoel = false), 5600);
+        },
+
+        // ----- Radio 2 l'Avent -----
+        melanger(liste, eviterEnPremier = null) {
+          const t = [...liste];
+          for (let i = t.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [t[i], t[k]] = [t[k], t[i]]; }
+          if (eviterEnPremier !== null && t.length > 1 && t[0] === eviterEnPremier) {
+            const k = 1 + Math.floor(Math.random() * (t.length - 1)); [t[0], t[k]] = [t[k], t[0]];
+          }
+          return t;
+        },
+        demarrerRadio() {
+          const decouvertes = this.ouvertes.filter(j => this.musiques[j]);
+          if (!decouvertes.length) { this.afficherToast("📻 Ouvre d'abord une case pour remplir la radio !"); return; }
+          this.playlist = this.melanger(decouvertes);
+          this.radio = true;
+          this.jouerRadio(0);
+          this.afficherToast(`📻 Radio 2 l'Avent : ${decouvertes.length} musique${decouvertes.length > 1 ? 's' : ''} au hasard`);
+        },
+        jouerRadio(i) { this.indexRadio = i; this.lancer(this.playlist[i], true); },
+        radioSuivante() {
+          if (this.indexRadio + 1 < this.playlist.length) return this.jouerRadio(this.indexRadio + 1);
+          // fin de la liste : nouveau mélange (avec les nouvelles découvertes), sans répéter le dernier morceau
+          const dernier = this.playlist[this.indexRadio];
+          this.playlist = this.melanger(this.ouvertes.filter(j => this.musiques[j]), dernier);
+          this.jouerRadio(0);
+        },
+        remelanger() {
+          const actuel = this.jourEnCours;
+          this.playlist = [actuel, ...this.melanger(this.ouvertes.filter(j => this.musiques[j] && j !== actuel))];
+          this.indexRadio = 0;
+          this.afficherToast('🔀 Radio remélangée');
+        },
+        precedent() {
+          if (this.radio) { if (this.indexRadio > 0) this.jouerRadio(this.indexRadio - 1); }
+          else this.lancer(this.jourPrecedent);
+        },
+        suivant() {
+          if (this.radio) this.radioSuivante();
+          else this.lancer(this.jourSuivant);
+        },
+
         // ----- lecteur -----
-        async lancer(jour) {
+        async lancer(jour, depuisRadio = false) {
           if (!jour || !this.musiques[jour]) return;
+          if (!depuisRadio) this.radio = false;      // choisir une case quitte la radio
           this.envoyerEcoute();
           if (!this.estOuverte(jour)) {
             this.ouvertes.push(jour);
@@ -1563,6 +1780,7 @@
         fermerLecteur() {
           this.envoyerEcoute();
           audio.pause();
+          this.radio = false;
           this.lecteurVisible = false; this.enLecture = false; this.attente = false; this.jourEnCours = null;
         },
         // Titre et pochette sur l'écran verrouillé du téléphone et les touches multimédia
@@ -1571,7 +1789,7 @@
           try {
             navigator.mediaSession.metadata = new MediaMetadata({
               title: this.morceau.titre, artist: this.morceau.artiste,
-              album: `Le Clément de l'Avent — ${this.jourEnCours} décembre`,
+              album: this.radio ? "Radio 2 l'Avent" : `Le Clément de l'Avent — ${this.jourEnCours} décembre`,
               artwork: this.pochette ? [{ src: this.pochette, sizes: '480x360', type: 'image/jpeg' }] : []
             });
           } catch (e) {}
@@ -1629,6 +1847,7 @@
         this.charger();
         ecranEtroit.addEventListener('change', e => (this.etroit = e.matches));
         window.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && this.introNoel) { this.introNoel = false; return; }
           if (e.key === 'Escape' && this.fenetreAdmin) { this.fenetreAdmin = false; return; }
           if (e.key === 'Escape' && this.vitrine) { this.vitrine = false; return; }
           if (e.key === 'Escape' && this.lecteurVisible) this.reduit = true;
@@ -1641,7 +1860,10 @@
         audio.addEventListener('durationchange', () => (this.duree = isFinite(audio.duration) ? audio.duration : 0));
         audio.addEventListener('playing', () => { this.fini = false; this.enLecture = true; this.attente = false; this.erreur = ''; });
         audio.addEventListener('pause', () => (this.enLecture = false));
-        audio.addEventListener('ended', () => { this.fini = true; this.enLecture = false; this.envoyerEcoute(false, true); });
+        audio.addEventListener('ended', () => {
+          this.fini = true; this.enLecture = false; this.envoyerEcoute(false, true);
+          if (this.radio) setTimeout(() => { if (this.radio && this.fini) this.suivant(); }, 1400);   // la radio enchaîne
+        });
         audio.addEventListener('waiting', () => (this.attente = true));
         audio.addEventListener('canplay', () => (this.attente = false));
         audio.addEventListener('error', () => {
@@ -1653,8 +1875,8 @@
           const ms = navigator.mediaSession;
           ms.setActionHandler('play', () => audio.play());
           ms.setActionHandler('pause', () => audio.pause());
-          ms.setActionHandler('previoustrack', () => this.lancer(this.jourPrecedent));
-          ms.setActionHandler('nexttrack', () => this.lancer(this.jourSuivant));
+          ms.setActionHandler('previoustrack', () => this.precedent());
+          ms.setActionHandler('nexttrack', () => this.suivant());
         }
         // temps d'écoute
         setInterval(() => { if (!audio.paused) this.ecoute += 0.5; }, 500);
