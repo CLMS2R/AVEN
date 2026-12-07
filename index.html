@@ -226,12 +226,20 @@
         repeating-radial-gradient(circle, rgba(255,255,255,.045) 0 1px, transparent 1px 4px),
         conic-gradient(from 30deg, #0c0c0c, #2a2a2a, #0c0c0c, #262626, #0c0c0c);
       box-shadow: 0 18px 40px rgba(0,0,0,.65), inset 0 0 0 3px #000, inset 0 0 0 9px #161616;
-      animation: tourner 2.4s linear infinite; animation-play-state: paused;
+      animation: tourner 1.8s linear infinite; animation-play-state: paused;   /* 33 ⅓ tours/min */
     }
     .socle.lecture .vinyle { animation-play-state: running; }
-    .vinyle img {
-      position: absolute; inset: 32%; width: 36%; height: 36%; border-radius: 50%; object-fit: cover;
-      box-shadow: 0 0 0 3px var(--or), 0 0 0 5px rgba(0,0,0,.5);
+    /* étiquette centrale : toute la zone non gravée est couverte par la pochette.
+       hqdefault (4:3) contient des bandes noires en haut et en bas : on agrandit
+       l'image à 134 % de hauteur pour ne garder que l'image 16:9 utile. */
+    .etiquette {
+      position: absolute; inset: 28%; border-radius: 50%;
+      background-color: #7a1018; background-size: auto 134%; background-position: center; background-repeat: no-repeat;
+      box-shadow: 0 0 0 1.5px rgba(255,209,102,.8), 0 0 0 4px rgba(0,0,0,.55), inset 0 0 18px rgba(0,0,0,.35);
+    }
+    .etiquette::after {                                /* léger vernis brillant */
+      content: ''; position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.18), transparent 55%);
     }
     .vinyle::after {
       content: ''; position: absolute; left: 50%; top: 50%; width: 3%; height: 3%;
@@ -243,12 +251,13 @@
                                  transparent 60%, rgba(255,255,255,.07) 65%, transparent 72%);
     }
     @keyframes tourner { to { transform: rotate(360deg); } }
+    /* bras : l'angle est calculé d'après la progression du morceau (voir angleBras) */
     .bras {
       position: absolute; top: -6%; right: -14%; height: 80%; width: auto; z-index: 2;
-      transform-origin: 70% 9%; transform: rotate(-4deg); transition: transform .9s cubic-bezier(.5,.1,.2,1);
-      filter: drop-shadow(0 6px 8px rgba(0,0,0,.55));
+      transform-origin: 70% 9%; transition: transform .8s cubic-bezier(.3,.1,.3,1), filter .5s;
+      filter: drop-shadow(0 4px 5px rgba(0,0,0,.55));
     }
-    .socle.lecture .bras { transform: rotate(22deg); }
+    .bras.leve { filter: drop-shadow(0 16px 12px rgba(0,0,0,.45)); }   /* en pause : tête soulevée */
     .erreur-audio {
       position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); z-index: 3;
       width: max-content; max-width: 92%; text-align: center; font-size: .85rem;
@@ -433,9 +442,9 @@
 
       <div class="platine">
         <div class="socle" :class="{ lecture: enLecture }">
-          <div class="vinyle"><img v-if="pochette" :src="pochette" alt="" /></div>
+          <div class="vinyle"><div class="etiquette" :style="pochette ? { backgroundImage: `url(${pochette})` } : {}"></div></div>
           <div class="reflet"></div>
-          <svg class="bras" viewBox="0 0 70 220" aria-hidden="true">
+          <svg class="bras" :class="{ leve: brasLeve }" :style="{ transform: `rotate(${angleBras}deg)` }" viewBox="0 0 70 220" aria-hidden="true">
             <defs>
               <linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#9aa3ad"/><stop offset=".5" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8a929b"/></linearGradient>
             </defs>
@@ -498,8 +507,8 @@
     // Supabase → Project Settings → API Keys (ou Data API).
     // La clé « publishable » (ou « anon ») est faite pour être publique :
     // la base n'autorise que ce que les fonctions SQL permettent.
-    const SUPABASE_URL = 'https://afjsuteewelfwgbnwulf.supabase.co';   // ex. 'https://abcdefgh.supabase.co'
-    const SUPABASE_CLE = 'sb_publishable_7lRVkjpplLE1uOHksgG-Lg_RADgwyVS';   // ex. 'sb_publishable_…' ou la clé anon 'eyJ…'
+    const SUPABASE_URL = '';   // ex. 'https://abcdefgh.supabase.co'
+    const SUPABASE_CLE = '';   // ex. 'sb_publishable_…' ou la clé anon 'eyJ…'
     // =============================================================
 
     const { createApp } = Vue;
@@ -570,6 +579,7 @@
           volume: 80,
           erreur: '',
           attente: false,
+          fini: false,
           ecoute: 0,             // secondes écoutées sur le morceau en cours, pas encore envoyées
           flocons: Array.from({ length: 45 }, (_, id) => ({
             id, x: Math.random() * 100, taille: 8 + Math.random() * 14,
@@ -582,6 +592,16 @@
         jourCourant() { return Math.min(this.jourServeur, 24); },
         morceau() { return this.jourEnCours ? this.musiques[this.jourEnCours] || null : null; },
         pochette() { return this.morceau && this.morceau.image ? `https://i.ytimg.com/vi/${this.morceau.image}/hqdefault.jpg` : ''; },
+        // Le bras suit le sillon : au début du morceau la tête est sur le bord extérieur,
+        // à la fin elle arrive au bord de l'étiquette (rayon qui diminue avec le temps,
+        // comme sur un vrai disque). Angles calculés d'après la géométrie du bras.
+        angleBras() {
+          const REPOS = -6, BORD = 4.4, ETIQUETTE = 24.2;
+          if (this.fini || !this.duree || (!this.enLecture && this.temps < 0.3)) return REPOS;
+          const p = Math.min(1, Math.max(0, this.temps / this.duree));
+          return BORD + (ETIQUETTE - BORD) * p;
+        },
+        brasLeve() { return !this.enLecture && this.angleBras !== -6; },
         pourcentage() { return this.duree ? Math.min(100, (this.temps / this.duree) * 100) : 0; },
         jourPrecedent() {
           for (let j = (this.jourEnCours || 1) - 1; j >= 1; j--) if (this.estDisponible(j)) return j;
@@ -676,6 +696,7 @@
           this.erreur = '';
           this.temps = 0; this.duree = 0;
           this.attente = true;
+          this.fini = false;
           this.majSessionMedia();
           try {
             const url = await this.lienAudio(jour);
@@ -784,9 +805,9 @@
         // lecteur MP3
         audio.addEventListener('timeupdate', () => (this.temps = audio.currentTime || 0));
         audio.addEventListener('durationchange', () => (this.duree = isFinite(audio.duration) ? audio.duration : 0));
-        audio.addEventListener('playing', () => { this.enLecture = true; this.attente = false; this.erreur = ''; });
+        audio.addEventListener('playing', () => { this.fini = false; this.enLecture = true; this.attente = false; this.erreur = ''; });
         audio.addEventListener('pause', () => (this.enLecture = false));
-        audio.addEventListener('ended', () => { this.enLecture = false; this.envoyerEcoute(); });
+        audio.addEventListener('ended', () => { this.fini = true; this.enLecture = false; this.envoyerEcoute(); });
         audio.addEventListener('waiting', () => (this.attente = true));
         audio.addEventListener('canplay', () => (this.attente = false));
         audio.addEventListener('error', () => {
