@@ -181,7 +181,7 @@
       background: #10192a; color: var(--creme);
       box-shadow: 0 0 0 1px rgba(255,209,102,.35), 0 30px 80px rgba(0,0,0,.65), 0 0 60px rgba(255,209,102,.12);
       display: grid; grid-template-columns: 1fr; gap: 1rem; padding: 1.1rem 1.3rem 1.3rem;
-      grid-template-areas: "barre-haut" "platine" "titre" "progression" "commandes";
+      grid-template-areas: "barre-haut" "platine" "titre" "proverbe" "progression" "commandes";
     }
     /* fond d'ambiance : la pochette, très floutée */
     .ambiance {
@@ -553,6 +553,54 @@
       .mini-grille { grid-template-columns: repeat(8, 1fr); }      .fenetre { padding: 1.1rem; }
       .fenetre h2 { font-size: 1.6rem; }
     }
+
+    /* ---------- Proverbe du jour ---------- */
+    .proverbe {
+      grid-area: proverbe; margin: -.2rem auto 0; max-width: 560px; text-align: center;
+      padding: .7rem 1.1rem .65rem; border-radius: 14px; position: relative;
+      background: rgba(0,0,0,.22); border: 1px solid rgba(255,209,102,.25);
+    }
+    .proverbe blockquote {
+      font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 1.02rem; line-height: 1.45;
+      color: #fff; max-height: 6.2em; overflow: auto;
+    }
+    .proverbe figcaption { margin-top: .35rem; font-size: .82rem; color: var(--or); font-weight: 700; }
+    .reduit .proverbe { display: none; }
+    @media (max-height: 780px) { .socle { width: min(210px, 46vw); } }
+
+    /* ---------- Onglet Proverbes (administration) ---------- */
+    .compteur-proverbes { font-size: .88rem; opacity: .85; margin-bottom: .8rem; }
+    .ligne-proverbe { padding: .8rem; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); margin-bottom: .55rem; }
+    .ligne-proverbe.futur { border-left: 3px solid rgba(255,255,255,.2); }
+    .ligne-proverbe.ecrit { border-left: 3px solid var(--or); }
+    .ligne-proverbe .haut { display: flex; align-items: baseline; gap: .6rem; margin-bottom: .45rem; }
+    .ligne-proverbe .num { font-family: 'Mountains of Christmas', cursive; color: var(--or); font-size: 1.25rem; font-weight: 700; min-width: 2.2rem; }
+    .ligne-proverbe .chanson { font-size: .82rem; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ligne-proverbe textarea {
+      width: 100%; min-height: 3.2em; resize: vertical; padding: .55rem .7rem; border-radius: 10px; font: inherit;
+      font-family: Georgia, serif; font-style: italic; color: #fff; background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.18); outline: none;
+    }
+    .ligne-proverbe textarea:focus, .ligne-proverbe input[type=date]:focus { border-color: var(--or); }
+    .ligne-proverbe .bas { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; font-size: .85rem; }
+    .ligne-proverbe input[type=date] {
+      padding: .35rem .5rem; border-radius: 8px; font: inherit; color: #fff; color-scheme: dark;
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18);
+    }
+    .petit-bouton {
+      border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: var(--creme);
+      border-radius: 8px; padding: .35rem .6rem; font: inherit; font-size: .85rem; cursor: pointer;
+    }
+    .petit-bouton.principal { background: var(--or); color: var(--rouge-fonce); border-color: var(--or); font-weight: 900; }
+    .petit-bouton:disabled { opacity: .5; cursor: default; }
+    .etat-proverbe { font-size: .8rem; }
+    .etat-proverbe.ok { color: var(--vert-clair); }
+    .etat-proverbe.ko { color: #ff8a8a; }
+    .signature-apercu { opacity: .7; font-size: .8rem; margin-left: auto; }
+    @media (max-width: 640px) {
+      .onglets button { font-size: .8rem; padding: .45rem .2rem; }
+      .signature-apercu { margin-left: 0; width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -605,7 +653,7 @@
 
       <footer>
         Fait avec Vue.js et beaucoup de vin chaud.<br />
-        <small style="opacity:.6">version du 7 décembre · suivi admin + Kiffeur</small><br />
+        <small style="opacity:.6">version du 7 décembre · suivi admin + Kiffeur + proverbes</small><br />
         <button v-if="admin" class="lien-admin" @click="fenetreAdmin = true">🔧 Administration</button>
       </footer>
     </div>
@@ -655,6 +703,11 @@
           {{ likes[jourEnCours] || 0 }}
         </button>
       </div>
+
+      <figure class="proverbe" v-if="morceau && morceau.proverbe">
+        <blockquote>« {{ morceau.proverbe }} »</blockquote>
+        <figcaption>— Clément, le {{ formaterDateLongue(morceau.proverbe_date) }}</figcaption>
+      </figure>
 
       <div class="progression">
         <input class="glissiere" type="range" min="0" :max="duree || 1" step="1" :value="temps"
@@ -778,6 +831,7 @@
           <button :class="{ actif: ongletAdmin === 'test' }" @click="ongletAdmin = 'test'">Mode test</button>
           <button :class="{ actif: ongletAdmin === 'joueurs' }" @click="ongletAdmin = 'joueurs'; chargerJoueurs()">Joueurs</button>
           <button :class="{ actif: ongletAdmin === 'musiques' }" @click="ongletAdmin = 'musiques'; chargerJoueurs()">Musiques aimées</button>
+          <button :class="{ actif: ongletAdmin === 'proverbes' }" @click="ouvrirProverbes">Proverbes</button>
         </div>
 
         <template v-if="admin && ongletAdmin === 'test'">
@@ -858,6 +912,39 @@
               </div>
             </div>
           </template>
+        </template>
+
+        <!-- Proverbes du jour -->
+        <template v-if="admin && ongletAdmin === 'proverbes'">
+          <p class="compteur-proverbes">
+            ✍️ {{ nbProverbes }}/24 proverbes écrits. Chacun s'affiche dans le lecteur le jour de sa case,
+            signé « Clément » à la date choisie (entre le 13/08/1999 et aujourd'hui). Sans date, une date est tirée au hasard.
+          </p>
+          <div v-for="d in 24" :key="d" class="ligne-proverbe"
+               :class="{ ecrit: musiques[d] && musiques[d].proverbe, futur: d > jourCourant }">
+            <div class="haut">
+              <span class="num">{{ d }}</span>
+              <span class="chanson">{{ musiques[d] ? musiques[d].titre + ' — ' + musiques[d].artiste : 'Pas de musique pour ce jour' }}</span>
+            </div>
+            <template v-if="brouillons[d]">
+              <textarea v-model="brouillons[d].texte" maxlength="500" rows="2"
+                        :placeholder="`Proverbe du ${d} décembre…`" :disabled="!musiques[d]"></textarea>
+              <div class="bas">
+                <input type="date" v-model="brouillons[d].date" min="1999-08-13" :max="aujourdhuiISO"
+                       :aria-label="`Date du proverbe du ${d} décembre`" :disabled="!musiques[d]" />
+                <button class="petit-bouton" type="button" @click="dateAuHasard(d)" title="Tirer une date au hasard" :disabled="!musiques[d]">🎲</button>
+                <button class="petit-bouton principal" type="button" @click="enregistrerProverbe(d)"
+                        :disabled="!musiques[d] || brouillons[d].etat === 'envoi' || !proverbeModifie(d)">
+                  {{ brouillons[d].etat === 'envoi' ? '…' : 'Enregistrer' }}
+                </button>
+                <span v-if="brouillons[d].etat === 'ok'" class="etat-proverbe ok">✓ Enregistré</span>
+                <span v-else-if="brouillons[d].erreur" class="etat-proverbe ko">{{ brouillons[d].erreur }}</span>
+                <span v-if="brouillons[d].texte.trim()" class="signature-apercu">
+                  — Clément, le {{ brouillons[d].date ? formaterDateLongue(brouillons[d].date) : 'date au hasard' }}
+                </span>
+              </div>
+            </template>
+          </div>
         </template>
 
         <!-- Musiques aimées, par chanson -->
@@ -968,6 +1055,7 @@
           joueurs: null,          // suivi des joueurs (administrateurs seulement)
           rechercheJoueur: '',
           joueurOuvert: null,
+          brouillons: {},         // proverbes en cours d'écriture (onglet admin)
 
           annonce: null,
           etincelles: [],
@@ -1001,6 +1089,11 @@
       computed: {
         disposition() { return this.etroit ? DISPOSITIONS.etroit : DISPOSITIONS.large; },
         nbBadges() { return Object.keys(this.badges).length; },
+        nbProverbes() { return Object.values(this.musiques).filter(m => m.proverbe).length; },
+        aujourdhuiISO() {
+          const d = new Date();
+          return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        },
         joueursFiltres() {
           const r = this.rechercheJoueur.trim().toLowerCase();
           return (this.joueurs || []).filter(j => !r || j.pseudo.toLowerCase().includes(r));
@@ -1098,11 +1191,50 @@
           Object.assign(this, { pseudo: null, musiques: {}, ouvertes: [], mesLikes: [], badges: {},
                                 formPseudo: '', formCode: '', modeAuth: 'connexion', charge: false });
           for (const k in liensAudio) delete liensAudio[k];
-          Object.assign(this, { admin: false, modeTest: false, fenetreAdmin: false, joueurs: null, joueurOuvert: null, ongletAdmin: 'test' });
+          Object.assign(this, { admin: false, modeTest: false, fenetreAdmin: false, joueurs: null, joueurOuvert: null, ongletAdmin: 'test', brouillons: {} });
           this.charger();
         },
 
         // ----- administration -----
+        // ----- proverbes -----
+        ouvrirProverbes() {
+          this.ongletAdmin = 'proverbes';
+          const b = {};
+          for (let d = 1; d <= 24; d++) {
+            const m = this.musiques[d] || {};
+            b[d] = this.brouillons[d] && this.proverbeModifie(d) ? this.brouillons[d]
+                 : { texte: m.proverbe || '', date: m.proverbe_date || '', etat: '', erreur: '' };
+          }
+          this.brouillons = b;
+        },
+        proverbeModifie(d) {
+          const m = this.musiques[d] || {}, b = this.brouillons[d];
+          return !!b && (b.texte.trim() !== (m.proverbe || '') || (b.texte.trim() && b.date !== (m.proverbe_date || '')));
+        },
+        dateAuHasard(d) {
+          const debut = Date.UTC(1999, 7, 13), fin = Date.parse(this.aujourdhuiISO);
+          const t = debut + Math.floor(Math.random() * ((fin - debut) / 86400000 + 1)) * 86400000;
+          this.brouillons[d].date = new Date(t).toISOString().slice(0, 10);
+          this.brouillons[d].etat = ''; this.brouillons[d].erreur = '';
+        },
+        async enregistrerProverbe(d) {
+          const b = this.brouillons[d];
+          b.etat = 'envoi'; b.erreur = '';
+          try {
+            const r = await api('admin_proverbe', { p_visiteur: this.visiteur, p_jour: d, p_texte: b.texte, p_date: b.date || null });
+            if (r.erreur) { b.etat = ''; b.erreur = r.erreur; return; }
+            this.musiques[d] = { ...this.musiques[d], proverbe: r.proverbe, proverbe_date: r.proverbe_date };
+            b.texte = r.proverbe || ''; b.date = r.proverbe_date || ''; b.etat = 'ok';
+          } catch (e) {
+            console.error(e); b.etat = ''; b.erreur = "Échec de l'enregistrement (schéma à jour ?)";
+          }
+        },
+        formaterDateLongue(d) {
+          if (!d) return '';
+          const [a, m, j] = String(d).slice(0, 10).split('-').map(Number);
+          return new Date(a, m - 1, j).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+        },
+
         async chargerJoueurs(forcer = false) {
           if (this.joueurs && !forcer) return;
           if (forcer) this.joueurs = null;

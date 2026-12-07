@@ -7,7 +7,7 @@ Calendrier de l'Avent en Vue.js 3 (un seul fichier `index.html`, sans compilatio
 - **Gestion des musiques** : modifiez-les dans Supabase, sans toucher au code.
 - **Comptes joueurs** : chacun choisit un pseudo et un code secret pour ouvrir les cases. Il retrouve ses cases et ses badges sur n'importe quel appareil.
 - **16 badges secrets et un classement** : calculés par la base, ils sont impossibles à tricher. Un joueur ne découvre le nom et la condition d'un badge qu'en l'obtenant.
-- **Mode administrateur** : ouvre toutes les cases pour tester la lecture des 24 musiques.
+- **Mode administrateur** : ouvre toutes les cases pour tester la lecture des 24 musiques, permet de suivre les joueurs et d'écrire le proverbe de chaque jour.
 - **Suivi** : cases ouvertes, likes, temps d'écoute et statistiques.
 
 ## 1. Créer la base Supabase
@@ -97,10 +97,11 @@ Pour retirer le statut, décochez `admin` (valeur `false`). Seul vous, depuis Su
 
 En mode test, les cases à venir ne sont pas enregistrées : elles ne comptent ni dans les statistiques ni pour les badges, et les likes y sont désactivés. La vitrine affiche aussi la condition de chaque badge.
 
-La fenêtre **🔧 Administration** a trois onglets :
+La fenêtre **🔧 Administration** a quatre onglets :
 - **Mode test** : l'interrupteur « Ouvrir toutes les cases » ;
 - **Joueurs** : un résumé (joueurs, cases ouvertes, likes, badges), une recherche par pseudo et une fiche par joueur. Chaque fiche montre ses dates d'inscription et de dernière visite, son temps d'écoute, sa **progression** sur les 24 cases (ouvertes le jour même, en retard, pas encore ouvertes), ses **musiques aimées** et ses **badges** avec leur date ;
 - **Musiques aimées** : chaque chanson aimée, avec le nombre de ♥ et les pseudos des joueurs qui l'ont aimée.
+- **Proverbes** : un champ par jour pour écrire le proverbe de la case, avec sa date. Le proverbe s'affiche dans le lecteur, sous le titre, signé « — Clément, le 3 mars 2007 ». La date doit être comprise entre le 13/08/1999 et aujourd'hui. Laissée vide, elle est tirée au hasard dans cette plage, et le bouton 🎲 en propose une autre. Vider le texte efface le proverbe. Comme les musiques, un proverbe reste invisible pour les joueurs tant que son jour n'est pas arrivé.
 
 Ces données ne sont envoyées qu'aux comptes cochés `admin` : la fonction `admin_joueurs` refuse tous les autres.
 
