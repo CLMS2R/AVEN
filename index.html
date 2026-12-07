@@ -552,6 +552,9 @@
       .resume-admin { grid-template-columns: repeat(2, 1fr); }
       .mini-grille { grid-template-columns: repeat(8, 1fr); }      .fenetre { padding: 1.1rem; }
       .fenetre h2 { font-size: 1.6rem; }
+      .grille-styles { grid-template-columns: repeat(2, 1fr); gap: .45rem; }
+      .carte-style { padding: .7rem .3rem .55rem; }
+      .carte-style .apercu { font-size: 1rem; }
     }
 
     /* ---------- Proverbe du jour ---------- */
@@ -601,6 +604,67 @@
       .onglets button { font-size: .8rem; padding: .45rem .2rem; }
       .signature-apercu { margin-left: 0; width: 100%; }
     }
+
+    /* ---------- Styles de pseudo (un par badge, numérotés comme les badges) ---------- */
+    .sp { display: inline-block; font-weight: 900; line-height: 1.15; }
+    .sp-1, .sp-2, .sp-3, .sp-6, .sp-10, .sp-11, .sp-12, .sp-16, .sp-17 {
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+    }
+    .sp-1  { background-image: linear-gradient(180deg, #fff, #a8e6ff 60%, #5bb8e8); filter: drop-shadow(0 0 6px rgba(168,230,255,.7)); }
+    .sp-2  { background-image: linear-gradient(90deg, #ff9ac6, #ff4d6d); }
+    .sp-3  { background-image: linear-gradient(90deg, #ffb347, #ff6f61, #ff9de2); }
+    .sp-4  { color: #dbe4ff; text-shadow: 0 0 4px #7b8cff, 0 0 12px #3a47d5; letter-spacing: .04em; }
+    .sp-5  { color: #fff; font-style: italic; transform: skewX(-8deg);
+             text-shadow: -3px 0 0 rgba(255,209,102,.65), -6px 0 0 rgba(255,209,102,.35), -9px 0 0 rgba(255,209,102,.15); }
+    .sp-6  { background-image: linear-gradient(0deg, #ff3d00, #ffb300 60%, #fff176); filter: drop-shadow(0 0 5px rgba(255,90,0,.8));
+             animation: sp-braise 1.4s ease-in-out infinite alternate; }
+    .sp-7  { color: #74c69d; -webkit-text-stroke: .7px #ffd166; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+    .sp-8  { color: #ff4d5e; text-shadow: 0 2px 0 #7a0010, 0 0 10px rgba(255,209,102,.45); }
+    .sp-9  { color: #fff; text-shadow: 0 0 4px #ff2fd6, 0 0 10px #ff2fd6, 0 0 20px #ff2fd6; animation: sp-neon 2.6s infinite; }
+    .sp-10 { background-image: linear-gradient(180deg, #f5f7fa, #9aa3ad 50%, #e6e9ee); letter-spacing: .08em; text-transform: uppercase; font-size: .92em; }
+    .sp-11 { background-image: linear-gradient(180deg, #fff3b0, #ffd166 40%, #b8860b 62%, #ffe08a); filter: drop-shadow(0 1px 0 #6b4a00); }
+    .sp-12 { background-image: repeating-linear-gradient(-45deg, #ff3344 0 9px, #fff 9px 18px); filter: drop-shadow(0 0 1px #5a0008) drop-shadow(0 1px 1px rgba(0,0,0,.8)); }
+    .sp-13 { color: #fdf0d5; font-family: Georgia, serif; font-style: italic; font-weight: 700; border-bottom: 2px solid #ffd166; }
+    .sp-14 { color: #fff; text-shadow: 2px 0 #00e5ff, -2px 0 #ff2bd6; animation: sp-glitch 1.8s steps(2) infinite; }
+    .sp-15 { color: #ffd166; font-family: 'Mountains of Christmas', cursive; font-weight: 700; font-size: 1.18em; text-shadow: 0 2px 0 #780000; }
+    .sp-16 { background-image: linear-gradient(90deg, #ff5f6d, #ffc371, #47e891, #3fa7ff, #c56cf0, #ff5f6d); background-size: 200% 100%;
+             animation: sp-defile 3s linear infinite; }
+    .sp-17 { background-image: linear-gradient(90deg, #b8860b, #fff3b0, #ffd166, #fff3b0, #b8860b); background-size: 200% 100%;
+             animation: sp-defile 2.4s linear infinite; filter: drop-shadow(0 0 8px rgba(255,209,102,.7)); }
+    .sp-17::before { content: '👑 '; -webkit-text-fill-color: initial; }
+    @keyframes sp-braise { to { filter: drop-shadow(0 0 11px rgba(255,140,0,.95)); } }
+    @keyframes sp-neon { 0%, 17%, 23%, 100% { opacity: 1; } 20% { opacity: .45; } }
+    @keyframes sp-glitch { 50% { text-shadow: -2px 0 #00e5ff, 2px 0 #ff2bd6; } }
+    @keyframes sp-defile { to { background-position: 200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .sp { animation: none !important; } }
+
+    .actions-joueur { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .8rem; }
+    .actions-joueur .joueur { margin-top: 0; }
+    .bouton-classement {
+      display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; font: inherit; font-weight: 900; font-size: .95rem;
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.25); color: var(--creme);
+      border-radius: 999px; padding: .4rem 1rem; transition: transform .15s;
+    }
+    .bouton-classement:hover { transform: translateY(-1px); }
+    .badge .style-gagne { margin-top: .4rem; font-size: .72rem; opacity: .85; }
+    .grille-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: .6rem; }
+    .carte-style {
+      position: relative; padding: .9rem .6rem .7rem; border-radius: 14px; text-align: center; cursor: pointer; font: inherit; color: var(--creme);
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.15); transition: transform .15s, border-color .2s;
+    }
+    .carte-style:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(255,209,102,.6); }
+    .carte-style.choisi { border: 2px solid var(--or); background: rgba(255,209,102,.12); }
+    .carte-style.choisi::after { content: '✓'; position: absolute; top: 6px; right: 9px; color: var(--or); font-weight: 900; }
+    .carte-style .apercu { font-size: 1.15rem; min-height: 1.6em; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .carte-style .nom-style { font-size: .76rem; opacity: .75; margin-top: .3rem; }
+    .carte-style:disabled { cursor: default; border-style: dashed; background: rgba(255,255,255,.02); }
+    .carte-style:disabled .apercu { opacity: .45; font-size: .9rem; }
+    .intro-styles { font-size: .88rem; opacity: .85; margin-bottom: .9rem; }
+    .entete-classement { text-align: center; font-size: .88rem; opacity: .8; margin-bottom: .8rem; }
+    .podium .qui .sp { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+    .podium .separateur { justify-content: center; background: none; border: none; opacity: .5; padding: 0; }
+    .podium li.top1 { background: linear-gradient(90deg, rgba(255,209,102,.18), rgba(255,255,255,.04)); }
+    .annonce-badge .style-annonce { display: block; font-size: .78rem; margin-top: .15rem; }
   </style>
 </head>
 <body>
@@ -610,7 +674,7 @@
             :style="{ left: f.x + '%', fontSize: f.taille + 'px', animationDuration: f.duree + 's', animationDelay: f.delai + 's' }">❄</span>
     </div>
 
-    <div v-if="admin && modeTest" class="bandeau-test">🔧 Mode test : les 24 cases sont ouvertes, pour vous seulement
+    <div v-if="admin && modeTest" class="bandeau-test">🔧 Mode test : 24 cases ouvertes pour vous · aucune récompense ni statistique
       <button @click="basculerModeTest(false)">Désactiver</button></div>
 
     <div class="app">
@@ -619,10 +683,11 @@
         <p class="sous-titre">Une case par jour, une musique par case. Pas de triche ! 🎄</p>
         <p class="statut">{{ messageStatut }}</p>
         <p v-if="probleme" class="alerte" v-html="probleme"></p>
-        <div v-if="pseudo">
-          <button class="joueur" @click="ouvrirVitrine" aria-label="Mes badges et le classement">
-            <span>🎅 {{ pseudo }}</span><span v-if="admin" class="etiquette-admin">🔧 admin</span><span class="compteur">🏅 {{ nbBadges }}/{{ catalogue.length }}</span>
+        <div v-if="pseudo" class="actions-joueur">
+          <button class="joueur" @click="ouvrirVitrine('badges')" aria-label="Mes badges et mon style">
+            <span>🎅 <span :class="classeStyle(style)">{{ pseudo }}</span></span><span v-if="admin" class="etiquette-admin">🔧 admin</span><span class="compteur">🏅 {{ nbBadges }}/{{ catalogue.length }}</span>
           </button>
+          <button class="bouton-classement" @click="ouvrirVitrine('classement')">🏆 Classement</button>
         </div>
       </header>
 
@@ -653,7 +718,7 @@
 
       <footer>
         Fait avec Vue.js et beaucoup de vin chaud.<br />
-        <small style="opacity:.6">version du 7 décembre · suivi admin + Kiffeur + proverbes</small><br />
+        <small style="opacity:.6">version du 7 décembre · styles de pseudo + classement</small><br />
         <button v-if="admin" class="lien-admin" @click="fenetreAdmin = true">🔧 Administration</button>
       </footer>
     </div>
@@ -769,20 +834,22 @@
       </section>
     </template>
 
-    <!-- Vitrine des badges + classement -->
+    <!-- Vitrine : badges, styles de pseudo, classement -->
     <template v-if="vitrine">
       <div class="voile-fenetre" @click="vitrine = false"></div>
-      <section class="fenetre large" role="dialog" aria-modal="true" aria-label="Badges et classement">
+      <section class="fenetre large" role="dialog" aria-modal="true" aria-label="Badges, styles et classement">
         <div class="entete-fenetre">
-          <h2>🏅 {{ pseudo }}</h2>
+          <h2>🏅 <span :class="classeStyle(style)">{{ pseudo }}</span></h2>
           <button class="icone" @click="vitrine = false" aria-label="Fermer">
             <svg viewBox="0 0 24 24"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
           </button>
         </div>
         <div class="onglets">
-          <button :class="{ actif: onglet === 'badges' }" @click="onglet = 'badges'">Mes badges ({{ nbBadges }}/{{ catalogue.length }})</button>
-          <button :class="{ actif: onglet === 'classement' }" @click="onglet = 'classement'; chargerClassement()">Classement</button>
+          <button :class="{ actif: onglet === 'badges' }" @click="onglet = 'badges'">Badges ({{ nbBadges }}/{{ catalogue.length }})</button>
+          <button :class="{ actif: onglet === 'styles' }" @click="onglet = 'styles'">Mon style</button>
+          <button :class="{ actif: onglet === 'classement' }" @click="onglet = 'classement'; chargerClassement()">🏆 Classement</button>
         </div>
+
         <template v-if="onglet === 'badges'">
           <div class="progression-badges"><div :style="{ width: (catalogue.length ? nbBadges / catalogue.length * 100 : 0) + '%' }"></div></div>
           <div class="vitrine">
@@ -792,26 +859,62 @@
                 <div class="emoji">❔</div>
                 <div class="nom">Badge secret</div>
                 <div class="description">Continue d'explorer le calendrier pour le découvrir…</div>
+                <div class="style-gagne">🎁 Récompense : un style de pseudo</div>
               </template>
               <template v-else>
                 <div class="emoji">{{ b.emoji }}</div>
                 <div class="nom">{{ b.nom }}</div>
                 <div class="description">{{ b.description }}</div>
                 <div class="date" v-if="badges[b.code]">Obtenu le {{ formaterDate(badges[b.code]) }}</div>
+                <div class="style-gagne">🎨 Style « {{ nomStyle(b.ordre) }} »</div>
               </template>
             </div>
           </div>
         </template>
+
+        <template v-else-if="onglet === 'styles'">
+          <p class="intro-styles">Chaque badge débloque un style pour écrire ton pseudo. Il s'affiche en haut de la page et dans le classement.</p>
+          <div class="grille-styles">
+            <button class="carte-style" :class="{ choisi: !style }" @click="choisirStyle(null)" :disabled="envoiStyle">
+              <div class="apercu"><span class="sp">{{ pseudo }}</span></div>
+              <div class="nom-style">Classique</div>
+            </button>
+            <button v-for="s in STYLES" :key="s.ordre" class="carte-style" :class="{ choisi: style === s.ordre }"
+                    :disabled="!styleDebloque(s.ordre) || envoiStyle" @click="choisirStyle(s.ordre)">
+              <template v-if="styleDebloque(s.ordre)">
+                <div class="apercu"><span :class="classeStyle(s.ordre)">{{ pseudo }}</span></div>
+                <div class="nom-style">{{ s.nom }}</div>
+              </template>
+              <template v-else>
+                <div class="apercu">🔒 Style secret</div>
+                <div class="nom-style">Débloqué par un badge</div>
+              </template>
+            </button>
+          </div>
+        </template>
+
         <template v-else>
-          <ol class="podium" v-if="classement.length">
-            <li v-for="(j, i) in classement" :key="j.pseudo" :class="{ moi: j.pseudo === pseudo }">
-              <span class="rang">{{ ['🥇','🥈','🥉'][i] || i + 1 }}</span>
-              <span class="qui">{{ j.pseudo }}</span>
-              <span class="cases">{{ j.cases }} case{{ j.cases > 1 ? 's' : '' }}</span>
-              <span class="score">🏅 {{ j.badges }}</span>
-            </li>
-          </ol>
-          <p v-else class="vide">⏳ Chargement du classement…</p>
+          <p v-if="!classement" class="vide">⏳ Chargement du classement…</p>
+          <template v-else>
+            <p class="entete-classement">{{ classement.joueurs }} joueur{{ classement.joueurs > 1 ? 's' : '' }} · classés par nombre de badges</p>
+            <ol class="podium">
+              <li v-for="j in classement.top" :key="j.pseudo" :class="{ moi: j.moi, top1: j.rang === 1 }">
+                <span class="rang">{{ ['🥇','🥈','🥉'][j.rang - 1] || j.rang }}</span>
+                <span class="qui"><span :class="classeStyle(j.style)">{{ j.pseudo }}</span></span>
+                <span class="cases">{{ j.cases }} case{{ j.cases > 1 ? 's' : '' }}</span>
+                <span class="score">🏅 {{ j.badges }}</span>
+              </li>
+              <template v-if="classement.moi && !classement.top.some(j => j.moi)">
+                <li class="separateur">⋯</li>
+                <li class="moi">
+                  <span class="rang">{{ classement.moi.rang }}</span>
+                  <span class="qui"><span :class="classeStyle(classement.moi.style)">{{ classement.moi.pseudo }}</span></span>
+                  <span class="cases">{{ classement.moi.cases }} case{{ classement.moi.cases > 1 ? 's' : '' }}</span>
+                  <span class="score">🏅 {{ classement.moi.badges }}</span>
+                </li>
+              </template>
+            </ol>
+          </template>
         </template>
         <p class="pied-fenetre">Pas toi ? <button class="lien" @click="deconnexion">Se déconnecter</button></p>
       </section>
@@ -842,8 +945,9 @@
               <small>Pour tester la lecture des 24 musiques. Visible par vous seulement.</small></span>
           </label>
           <p class="note-admin">
-            En mode test, les cases à venir ne sont pas enregistrées : elles ne comptent ni dans les statistiques,
-            ni pour les badges, et les likes y sont désactivés. Vous voyez aussi la condition de chaque badge dans la vitrine.
+            En mode test, rien n'est enregistré (cases, écoutes, visites) et aucune récompense ne peut être obtenue,
+            ni pendant le test ni après. Les likes sont désactivés. Ce réglage est mémorisé : il reste actif après
+            un rechargement, jusqu'à ce que vous le désactiviez. Vous voyez aussi la condition de chaque badge dans la vitrine.
           </p>
           <p class="pied-fenetre">Compte administrateur : <strong>{{ pseudo }}</strong>. Ce statut se règle dans Supabase
             (colonne <code>admin</code> de la table <code>visiteurs</code>).</p>
@@ -869,7 +973,7 @@
             <div v-for="j in joueursFiltres" :key="j.pseudo" class="fiche" :class="{ ouverte: joueurOuvert === j.pseudo }">
               <button class="fiche-tete" @click="joueurOuvert = joueurOuvert === j.pseudo ? null : j.pseudo"
                       :aria-expanded="joueurOuvert === j.pseudo">
-                <span class="qui">{{ j.pseudo }} <span v-if="j.admin" class="etiquette-admin">admin</span></span>
+                <span class="qui"><span :class="classeStyle(j.style)">{{ j.pseudo }}</span> <span v-if="j.admin" class="etiquette-admin">admin</span></span>
                 <span class="mini-barre"><div :style="{ width: (j.cases / 24 * 100) + '%' }"></div></span>
                 <span class="chiffre" title="Cases ouvertes">📦 {{ j.cases }}/24</span>
                 <span class="chiffre" title="Musiques aimées">♥ {{ j.likes.length }}</span>
@@ -971,7 +1075,8 @@
         <span v-for="e in etincelles" :key="e.id" class="etincelle"
               :style="{ left: e.x + '%', top: e.y + '%', background: e.c, '--dx': e.dx + 'px', '--dy': e.dy + 'px' }"></span>
         <span class="emoji">{{ annonce.emoji }}</span>
-        <span><small>Badge débloqué !</small><strong>{{ annonce.nom }}</strong><span class="desc">{{ annonce.description }}</span></span>
+        <span><small>Badge débloqué !</small><strong>{{ annonce.nom }}</strong><span class="desc">{{ annonce.description }}</span>
+          <span class="style-annonce">🎨 Nouveau style de pseudo : <span :class="classeStyle(annonce.ordre)">{{ pseudo }}</span></span></span>
       </div>
     </transition>
   </div>
@@ -994,6 +1099,11 @@
       etroit: { cols: 4, lignes: 12, cases: {"5":[1,1,1,2],"8":[2,1,1,2],"22":[3,1,2,1],"3":[3,2,1,2],"12":[4,2,1,1],"15":[1,3,1,1],"4":[2,3,1,2],"16":[4,3,1,2],"20":[1,4,1,1],"2":[3,4,1,1],"7":[1,5,1,1],"21":[2,5,1,2],"18":[3,5,2,2],"9":[1,6,1,1],"10":[1,7,2,1],"14":[3,7,2,1],"24":[1,8,2,2],"11":[3,8,2,1],"13":[3,9,2,2],"17":[1,10,2,1],"19":[1,11,1,1],"23":[2,11,1,1],"1":[3,11,2,2],"6":[1,12,2,1]} }
     };
     const TEINTES = ['t-rouge', 't-vert', 't-bleu', 't-or'];
+    // Styles de pseudo : le n° correspond au rang du badge qui le débloque
+    // (aucun nom de badge ici, pour ne rien dévoiler des badges secrets)
+    const STYLES = ['Givre', 'Bonbon', 'Aurore', 'Nuit étoilée', 'Turbo', 'Braise', 'Sapin doré', 'Velours',
+                    'Néon', 'Argent', 'Or massif', 'Sucre d\'orge', 'Partition', 'Glitch', 'Calligraphie',
+                    'Arc-en-ciel', 'Couronne'].map((nom, i) => ({ ordre: i + 1, nom }));
 
     const BASE = () => SUPABASE_URL.replace(/\/$/, '');
 
@@ -1040,7 +1150,10 @@
           badges: {},            // code -> date d'obtention
           vitrine: false,
           onglet: 'badges',
-          classement: [],
+          classement: null,
+          style: null,           // style de pseudo choisi (n° du badge)
+          envoiStyle: false,
+          STYLES,
           modeAuth: 'inscription',
           formPseudo: '',
           formCode: '',
@@ -1156,7 +1269,8 @@
             this.catalogue = etat.catalogue || [];
             this.badges = etat.badges || {};
             this.admin = !!etat.admin;
-            if (!this.admin) this.modeTest = false;
+            this.modeTest = this.admin && !!etat.mode_test;     // mémorisé côté serveur
+            this.style = etat.style || null;
             this.charge = true;
             this.celebrer(etat.nouveaux);
           } catch (e) {
@@ -1191,7 +1305,8 @@
           Object.assign(this, { pseudo: null, musiques: {}, ouvertes: [], mesLikes: [], badges: {},
                                 formPseudo: '', formCode: '', modeAuth: 'connexion', charge: false });
           for (const k in liensAudio) delete liensAudio[k];
-          Object.assign(this, { admin: false, modeTest: false, fenetreAdmin: false, joueurs: null, joueurOuvert: null, ongletAdmin: 'test', brouillons: {} });
+          Object.assign(this, { admin: false, modeTest: false, fenetreAdmin: false, joueurs: null, joueurOuvert: null, ongletAdmin: 'test', brouillons: {},
+                                style: null, classement: null });
           this.charger();
         },
 
@@ -1257,8 +1372,14 @@
         formaterDateHeure(d) {
           return d ? new Date(d).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '—';
         },
-        basculerModeTest(actif) {
-          this.modeTest = actif && this.admin;
+        async basculerModeTest(actif) {
+          try {
+            const r = await api('admin_mode_test', { p_visiteur: this.visiteur, p_actif: !!actif && this.admin });
+            this.modeTest = !!r.mode_test && this.admin;
+          } catch (e) {
+            console.error(e); this.afficherToast('😕 Impossible de changer le mode test (schéma à jour ?)'); return;
+          }
+          this.afficherToast(this.modeTest ? '🔧 Mode test activé : aucune récompense' : '✅ Mode test désactivé');
           if (!this.modeTest) {
             // refermer les cases à venir ouvertes pendant le test
             this.ouvertes = this.ouvertes.filter(j => j <= this.jourCourant);
@@ -1295,9 +1416,31 @@
           this.annonce = null;
           if (this.fileAnnonces.length) setTimeout(() => this.annonceSuivante(), 350);
         },
-        ouvrirVitrine() { this.vitrine = true; this.onglet = 'badges'; },
+        ouvrirVitrine(onglet = 'badges') {
+          this.vitrine = true; this.onglet = onglet;
+          if (onglet === 'classement') this.chargerClassement();
+        },
         async chargerClassement() {
-          try { this.classement = await api('classement', {}); } catch (e) { console.error(e); }
+          this.classement = null;
+          try { this.classement = await api('classement', { p_visiteur: this.visiteur }); }
+          catch (e) { console.error(e); this.classement = { joueurs: 0, top: [], moi: null }; }
+        },
+        // ----- styles de pseudo -----
+        classeStyle(n) { return n ? `sp sp-${n}` : 'sp'; },
+        nomStyle(n) { const s = STYLES.find(x => x.ordre === n); return s ? s.nom : ''; },
+        styleDebloque(n) {
+          const b = this.catalogue.find(x => x.ordre === n);
+          return !!(b && b.code && this.badges[b.code]);
+        },
+        async choisirStyle(n) {
+          if (this.envoiStyle || (n && !this.styleDebloque(n))) return;
+          this.envoiStyle = true;
+          try {
+            const r = await api('choisir_style', { p_visiteur: this.visiteur, p_style: n });
+            if (r.erreur) this.afficherToast('🔒 ' + r.erreur);
+            else { this.style = r.style; this.afficherToast(n ? `🎨 Style « ${this.nomStyle(n)} » appliqué` : '🎨 Style classique'); }
+          } catch (e) { console.error(e); this.afficherToast('😕 Style non enregistré.'); }
+          finally { this.envoiStyle = false; }
         },
         formaterDate(d) {
           return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
@@ -1436,7 +1579,7 @@
         async aimer() {
           const jour = this.jourEnCours;
           if (!jour) return;
-          if (jour > this.jourCourant) { this.afficherToast('🔧 Mode test : likes désactivés sur les cases à venir.'); return; }
+          if (this.modeTest || jour > this.jourCourant) { this.afficherToast('🔧 Mode test : likes désactivés.'); return; }
           try {
             const r = await api('aimer', { p_visiteur: this.visiteur, p_jour: jour });
             this.likes = { ...this.likes, [jour]: r.total };

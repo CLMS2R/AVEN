@@ -82,6 +82,11 @@ update visiteurs
  where lower(pseudo) = lower('Pseudo');
 ```
 
+## Styles de pseudo et classement
+
+- **Chaque badge débloque un style** pour écrire son pseudo (givre, néon, or massif, arc-en-ciel animé, couronne…). Le joueur le choisit dans sa vitrine, onglet **Mon style**, parmi ceux qu'il a débloqués. Le style s'affiche en haut de la page, dans le classement et dans le suivi admin. Le serveur vérifie qu'il possède bien le badge correspondant : si un badge lui est retiré, son style redevient classique.
+- **Le classement** (bouton **🏆 Classement** en haut de page) range les joueurs par nombre de badges. Les ex æquo partagent le même rang, et à égalité, le premier arrivé à ce score passe devant. Il affiche le top 20, ainsi que le rang du joueur même s'il est plus bas.
+
 ## Mode administrateur
 
 Il sert à tester la lecture des 24 musiques avant leur date, et à voir la condition de chaque badge. Un administrateur est un joueur comme un autre (pseudo + code secret), dont vous avez coché la case dans la base.
@@ -95,7 +100,7 @@ Il sert à tester la lecture des 24 musiques avant leur date, et à voir la cond
 
 Pour retirer le statut, décochez `admin` (valeur `false`). Seul vous, depuis Supabase, pouvez changer cette colonne : un joueur n'a aucun moyen de se l'attribuer.
 
-En mode test, les cases à venir ne sont pas enregistrées : elles ne comptent ni dans les statistiques ni pour les badges, et les likes y sont désactivés. La vitrine affiche aussi la condition de chaque badge.
+En mode test, **aucune récompense ne peut être obtenue** : rien n'est enregistré (cases, écoutes, visites), aucun badge n'est attribué, ni pendant le test ni après, et les likes sont désactivés. Le mode test est mémorisé côté serveur : il reste actif après un rechargement, jusqu'à ce que vous le désactiviez. La vitrine affiche aussi la condition de chaque badge.
 
 La fenêtre **🔧 Administration** a quatre onglets :
 - **Mode test** : l'interrupteur « Ouvrir toutes les cases » ;
