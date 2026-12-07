@@ -5,16 +5,25 @@ Calendrier de l'Avent en Vue.js 3 (un seul fichier `index.html`, sans compilatio
 - **Musiques cachées** : les MP3 sont dans un stockage privé Supabase, les titres dans la base. Le serveur ne donne un jour (titre et lien temporaire vers le MP3) qu'à partir de sa date, à l'heure de Paris. Même en fouillant le site, il est impossible de les voir ou de les écouter à l'avance.
 - **Lecteur vinyle** : le MP3 tourne sur une platine, avec la pochette YouTube de la chanson au centre du disque.
 - **Gestion des musiques** : modifiez-les dans Supabase, sans toucher au code.
-- **Suivi des visiteurs** : cases ouvertes (retrouvées d'une visite à l'autre), likes, temps d'écoute et statistiques.
+- **Comptes joueurs** : chacun choisit un pseudo et un code secret pour ouvrir les cases. Il retrouve ses cases et ses badges sur n'importe quel appareil.
+- **16 badges secrets et un classement** : calculés par la base, ils sont impossibles à tricher. Un joueur ne découvre le nom et la condition d'un badge qu'en l'obtenant.
+- **Mode administrateur** : ouvre toutes les cases pour tester la lecture des 24 musiques.
+- **Suivi** : cases ouvertes, likes, temps d'écoute et statistiques.
 
 ## 1. Créer la base Supabase
 
 1. Créez un compte et un projet gratuits sur [supabase.com](https://supabase.com).
-2. Ouvrez **SQL Editor → New query**, collez le contenu de `supabase/schema.sql`, puis cliquez sur **Run**.
+2. Ouvrez **SQL Editor → New query**, collez le contenu de `prive/schema.sql`, puis cliquez sur **Run**.
    Le script crée aussi l'espace de stockage privé **musiques**. Il peut être relancé sans risque, par exemple après une mise à jour.
 3. Faites de même avec le fichier privé `musiques-prive.sql` pour remplir les 24 musiques.
    **Ne mettez jamais ce fichier sur GitHub** : il contient la liste en clair.
 4. Ouvrez **Storage → musiques** et déposez-y vos 24 MP3, nommés exactement comme dans la colonne `fichier` (par défaut `01.mp3` à `24.mp3`). Des noms neutres ne trahissent rien. Chaque fichier doit faire moins de 50 Mo.
+5. **Déployer la fonction serveur qui délivre les MP3** :
+   - ouvrez **Edge Functions → Deploy a new function → Via Editor** ;
+   - nommez-la exactement `lien-musique`, remplacez tout le code proposé par le contenu de `prive/lien-musique.ts`, puis cliquez sur **Deploy function** ;
+   - dans les détails de la fonction, **désactivez « Verify JWT »** (sans cela, la page reçoit une erreur 401).
+
+   Le stockage n'a aucune règle d'accès : personne ne peut lire un MP3 directement. Seule cette fonction, qui tourne côté serveur avec la clé secrète, délivre un lien d'écoute temporaire, et seulement si le joueur y a droit.
 
 ## 2. Relier le site à la base
 
@@ -31,15 +40,16 @@ Calendrier de l'Avent en Vue.js 3 (un seul fichier `index.html`, sans compilatio
 
 ## 3. Publier sur GitHub Pages
 
-Déposez `index.html` (et si vous voulez ce README et le dossier `supabase/`) à la racine du dépôt, puis **Settings → Pages → Deploy from a branch → main / (root)**.
+Déposez `index.html` (et si vous voulez ce README et le `.gitignore`, mais **jamais le dossier `prive/`**) à la racine du dépôt, puis **Settings → Pages → Deploy from a branch → main / (root)**.
 
 
 ## Ce qui ne doit jamais aller sur GitHub
 
 - **Les MP3** : ils vivent uniquement dans **Storage → musiques** sur Supabase. Dans le dépôt, n'importe qui pourrait les télécharger.
 - **`musiques-prive.sql`** : il contient la liste en clair.
+- **Le dossier `prive/`** : `schema.sql` et `badges-secrets.md` révèlent les conditions des badges secrets.
 
-Le fichier `.gitignore` empêche `git add` de les prendre par erreur. Attention, il ne protège pas un dépôt fait par glisser-déposer sur le site GitHub : dans ce cas, ne déposez que `index.html` (et si vous voulez `README.md`, `.gitignore` et `supabase/`).
+Le fichier `.gitignore` empêche `git add` de les prendre par erreur. Attention, il ne protège pas un dépôt fait par glisser-déposer sur le site GitHub : dans ce cas, ne déposez que `index.html` (et si vous voulez `README.md` et `.gitignore`). Seul `index.html` est nécessaire au site.
 
 Si un MP3 ou la liste ont déjà été publiés, les supprimer ne suffit pas : ils restent visibles dans l'historique. Supprimez le dépôt (**Settings → General → Delete this repository**) et recréez-le avec les bons fichiers.
 
@@ -56,13 +66,50 @@ Pour changer une musique, remplacez son MP3 dans le stockage (même nom) ou dép
 
 Dans **Table Editor → reglages**, mettez par exemple `10` dans la valeur de `jour_force` : le site se comporte comme si l'on était le 10 décembre, **pour tout le monde**. Videz la valeur (NULL) pour revenir à la vraie date avant d'ouvrir le calendrier au public.
 
+## Comptes joueurs
+
+- À la première visite, une fenêtre demande de **créer un compte** (pseudo de 3 à 20 caractères et code secret d'au moins 4 caractères) ou de **se connecter**. Sans compte, aucune musique n'est envoyée par la base.
+- Les codes secrets sont stockés chiffrés (bcrypt) : même vous ne pouvez pas les lire.
+- Après 5 codes faux de suite, le compte est bloqué 10 minutes.
+- Les cases ouvertes avant l'inscription sur le même appareil sont conservées.
+
+**Un joueur a oublié son code ?** Dans **SQL Editor**, exécutez (en remplaçant le pseudo et le nouveau code) :
+
+```sql
+update visiteurs
+   set code_hash = extensions.crypt('nouveau-code', extensions.gen_salt('bf', 8)),
+       echecs = 0, bloque_jusqua = null
+ where lower(pseudo) = lower('Pseudo');
+```
+
+## Mode administrateur
+
+Il sert à tester la lecture des 24 musiques avant leur date, et à voir la condition de chaque badge. Un administrateur est un joueur comme un autre (pseudo + code secret), dont vous avez coché la case dans la base.
+
+1. **Créer le compte** : inscrivez-vous sur le site avec votre pseudo, comme n'importe quel joueur.
+2. **Le déclarer administrateur** : dans Supabase, ouvrez **Table Editor → visiteurs**, trouvez la ligne de votre pseudo et cochez la colonne `admin` (valeur `true`). Vous pouvez en cocher plusieurs. Ou, dans **SQL Editor** :
+   ```sql
+   update visiteurs set admin = true where lower(pseudo) = lower('VotrePseudo');
+   ```
+3. **L'utiliser** : rechargez la page. Votre pastille affiche **🔧 admin**, et un lien **🔧 Administration** apparaît en bas de la page. Son interrupteur **Ouvrir toutes les cases** déverrouille les 24 cases, pour vous seulement.
+
+Pour retirer le statut, décochez `admin` (valeur `false`). Seul vous, depuis Supabase, pouvez changer cette colonne : un joueur n'a aucun moyen de se l'attribuer.
+
+En mode test, les cases à venir ne sont pas enregistrées : elles ne comptent ni dans les statistiques ni pour les badges, et les likes y sont désactivés. La vitrine affiche aussi la condition de chaque badge.
+
+## Badges
+
+Les 16 badges sont secrets : un joueur ne voit que « Badge secret » tant qu'il ne l'a pas obtenu. Leurs conditions sont listées dans `prive/badges-secrets.md`, et vous les voyez aussi dans la vitrine en mode administrateur.
+
 ## Voir les statistiques
 
 Dans **Table Editor**, ouvrez les vues :
 - `stats_globales` : visiteurs, visites, actifs sur 24 h, cases ouvertes, likes, minutes écoutées ;
-- `stats_par_jour` : pour chaque musique, ouvertures, likes, nombre d'auditeurs et minutes écoutées.
+- `stats_par_jour` : pour chaque musique, ouvertures, likes, nombre d'auditeurs, écoutes complètes et minutes écoutées ;
+- `stats_joueurs` : chaque joueur, avec ses visites, cases, badges et minutes d'écoute ;
+- `stats_badges` : combien de joueurs ont obtenu chaque badge.
 
-Les détails bruts sont dans les tables `visiteurs`, `ouvertures`, `likes` et `ecoutes`. Les visiteurs sont anonymes : un identifiant aléatoire est gardé dans leur navigateur, donc une même personne sur deux appareils compte pour deux.
+Les détails bruts sont dans les tables `visiteurs`, `ouvertures`, `likes`, `ecoutes` et `badges_obtenus`.
 
 ## Disposition des cases
 

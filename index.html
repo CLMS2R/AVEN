@@ -376,6 +376,122 @@
       .lecteur.reduit { grid-template-columns: 52px minmax(0, 1fr) auto auto; gap: .2rem .55rem; }
       .reduit .socle { width: 52px; }
     }
+
+    /* ---------- Joueur, connexion, badges ---------- */
+    .joueur {
+      margin-top: .8rem; display: inline-flex; align-items: center; gap: .55rem; cursor: pointer;
+      background: linear-gradient(135deg, rgba(255,209,102,.18), rgba(193,18,31,.25));
+      border: 1px solid rgba(255,209,102,.5); color: var(--creme); border-radius: 999px;
+      padding: .4rem .5rem .4rem 1rem; font-weight: 900; font-size: .95rem; transition: transform .15s, box-shadow .2s;
+    }
+    .joueur:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,209,102,.25); }
+    .joueur .compteur { background: var(--or); color: var(--rouge-fonce); border-radius: 999px; padding: .1rem .6rem; }
+
+    .voile-fenetre { position: fixed; inset: 0; z-index: 40; background: rgba(5,10,20,.82); backdrop-filter: blur(8px); }
+    .fenetre {
+      position: fixed; z-index: 41; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: min(560px, 94vw); max-height: 92vh; overflow: auto; border-radius: 24px; padding: 1.6rem;
+      background: radial-gradient(ellipse at top, #22324d, #10192a 70%);
+      box-shadow: 0 0 0 1px rgba(255,209,102,.4), 0 30px 80px rgba(0,0,0,.65);
+    }
+    .fenetre.large { width: min(760px, 94vw); }
+    .fenetre h2 { font-family: 'Mountains of Christmas', cursive; color: var(--or); font-size: 2.1rem; line-height: 1.1; text-align: center; }
+    .fenetre .intro { text-align: center; opacity: .85; margin: .5rem 0 1.2rem; }
+    .champ { display: block; margin-bottom: .9rem; }
+    .champ span { display: block; font-weight: 700; font-size: .9rem; margin-bottom: .3rem; }
+    .champ input {
+      width: 100%; padding: .75rem .9rem; border-radius: 12px; font: inherit; font-size: 1rem;
+      background: rgba(255,255,255,.07); color: #fff; border: 1px solid rgba(255,255,255,.2); outline: none;
+    }
+    .champ input:focus { border-color: var(--or); box-shadow: 0 0 0 3px rgba(255,209,102,.2); }
+    .champ small { display: block; opacity: .6; font-size: .78rem; margin-top: .25rem; }
+    .bouton-or {
+      width: 100%; padding: .85rem; border: none; border-radius: 12px; cursor: pointer; font: inherit; font-weight: 900; font-size: 1.05rem;
+      background: radial-gradient(circle at 35% 30%, #ffe8a3, var(--or) 55%, #d49a1c); color: var(--rouge-fonce);
+      box-shadow: 0 8px 24px rgba(255,209,102,.3);
+    }
+    .bouton-or:disabled { opacity: .6; cursor: wait; }
+    .erreur-auth { background: rgba(193,18,31,.25); border: 1px solid var(--rouge); border-radius: 10px; padding: .55rem .8rem; margin-bottom: .9rem; font-size: .9rem; }
+    .bascule { text-align: center; margin-top: 1rem; font-size: .92rem; }
+    .lien { background: none; border: none; color: var(--or); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
+
+    .entete-fenetre { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+    .entete-fenetre h2 { flex: 1; text-align: left; }
+    .onglets { display: flex; gap: .4rem; background: rgba(0,0,0,.25); padding: .3rem; border-radius: 999px; margin-bottom: 1.1rem; }
+    .onglets button {
+      flex: 1; border: none; background: none; color: var(--creme); font: inherit; font-weight: 700;
+      padding: .5rem; border-radius: 999px; cursor: pointer;
+    }
+    .onglets button.actif { background: var(--or); color: var(--rouge-fonce); }
+    .progression-badges { height: 10px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; margin-bottom: 1rem; }
+    .progression-badges div { height: 100%; background: linear-gradient(90deg, var(--rouge), var(--or)); border-radius: 999px; transition: width .6s; }
+    .vitrine { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .7rem; }
+    .badge {
+      position: relative; text-align: center; padding: .9rem .6rem .8rem; border-radius: 16px;
+      background: linear-gradient(160deg, rgba(255,209,102,.16), rgba(193,18,31,.12));
+      border: 1px solid rgba(255,209,102,.45); box-shadow: 0 6px 16px rgba(0,0,0,.25);
+    }
+    .badge .emoji { font-size: 2.3rem; line-height: 1; filter: drop-shadow(0 3px 8px rgba(255,209,102,.5)); }
+    .badge .nom { font-weight: 900; margin-top: .4rem; font-size: .92rem; }
+    .badge .description { font-size: .76rem; opacity: .75; margin-top: .2rem; line-height: 1.25; }
+    .badge .date { font-size: .7rem; color: var(--or); margin-top: .35rem; font-weight: 700; }
+    .badge.verrouille { background: rgba(255,255,255,.03); border: 1px dashed rgba(255,255,255,.18); box-shadow: none; }
+    .badge.verrouille .emoji { filter: grayscale(1) brightness(.6); opacity: .5; }
+    .badge.verrouille .nom { opacity: .6; }
+    .badge.ultime { grid-column: 1 / -1; }
+    .badge.ultime:not(.verrouille) { background: linear-gradient(160deg, rgba(255,209,102,.4), rgba(193,18,31,.3)); }
+    .podium { list-style: none; display: grid; gap: .45rem; }
+    .podium li {
+      display: flex; align-items: center; gap: .8rem; padding: .6rem .9rem; border-radius: 12px;
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+    }
+    .podium li.moi { border-color: var(--or); background: rgba(255,209,102,.12); }
+    .podium .rang { width: 2rem; text-align: center; font-size: 1.2rem; font-weight: 900; }
+    .podium .qui { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .podium .score { font-weight: 900; color: var(--or); white-space: nowrap; }
+    .podium .cases { opacity: .6; font-size: .85rem; white-space: nowrap; }
+    .vide { text-align: center; opacity: .7; padding: 1rem; }
+    .pied-fenetre { margin-top: 1.2rem; text-align: center; font-size: .88rem; opacity: .85; }
+
+    /* annonce d'un badge débloqué */
+    .annonce-badge {
+      position: fixed; z-index: 60; top: 1.2rem; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: .9rem; padding: .8rem 1.3rem .8rem .9rem; border-radius: 18px;
+      background: linear-gradient(135deg, #2a1a0a, #4a0d12); border: 2px solid var(--or); color: #fff;
+      box-shadow: 0 0 0 6px rgba(255,209,102,.15), 0 18px 50px rgba(0,0,0,.6), 0 0 40px rgba(255,209,102,.35);
+      cursor: pointer; max-width: 94vw;
+    }
+    .annonce-badge .emoji { font-size: 2.6rem; animation: rebond .9s cubic-bezier(.3,1.6,.5,1) both; }
+    .annonce-badge small { display: block; color: var(--or); font-weight: 900; text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; }
+    .annonce-badge strong { display: block; font-size: 1.1rem; }
+    .annonce-badge span.desc { display: block; font-size: .8rem; opacity: .8; }
+    .etincelle { position: absolute; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; animation: etincelle 1.1s ease-out forwards; }
+    @keyframes rebond { from { transform: scale(.2) rotate(-30deg); } to { transform: scale(1) rotate(0); } }
+    @keyframes etincelle { from { opacity: 1; transform: translate(0,0) rotate(0); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(260deg); } }
+    .annonce-enter-active { transition: transform .45s cubic-bezier(.3,1.4,.5,1), opacity .3s; }
+    .annonce-leave-active { transition: transform .3s ease-in, opacity .3s; }
+    .annonce-enter-from, .annonce-leave-to { opacity: 0; transform: translate(-50%, -140%); }
+
+    /* ---------- Administration ---------- */
+    .lien-admin { display: inline-block; margin-top: .6rem; background: none; border: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; opacity: .8; }
+    .etiquette-admin { background: #2d6a4f; color: #fff; border-radius: 999px; padding: .1rem .55rem; font-size: .78rem; }
+    .interrupteur { display: flex; align-items: center; gap: .9rem; padding: 1rem; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); cursor: pointer; }
+    .interrupteur input { position: absolute; opacity: 0; pointer-events: none; }
+    .interrupteur .rail { flex: none; width: 52px; height: 30px; border-radius: 999px; background: rgba(255,255,255,.2); position: relative; transition: background .25s; }
+    .interrupteur .rail::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .25s; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+    .interrupteur input:checked + .rail { background: var(--vert-clair); }
+    .interrupteur input:checked + .rail::after { transform: translateX(22px); }
+    .interrupteur input:focus-visible + .rail { box-shadow: 0 0 0 3px rgba(255,209,102,.5); }
+    .interrupteur strong { display: block; }
+    .interrupteur small { display: block; opacity: .7; font-size: .82rem; margin-top: .15rem; }
+    .note-admin { font-size: .85rem; opacity: .8; margin-top: 1rem; line-height: 1.45; }
+    .bandeau-test {
+      position: sticky; top: 0; z-index: 5; text-align: center; padding: .45rem; font-weight: 900; font-size: .9rem;
+      background: repeating-linear-gradient(45deg, #2d6a4f 0 14px, #245a42 14px 28px); color: #fff;
+      box-shadow: 0 4px 14px rgba(0,0,0,.4);
+    }
+    .bandeau-test button { margin-left: .6rem; background: #fff; color: #2d6a4f; border: none; border-radius: 999px; padding: .15rem .7rem; font: inherit; font-weight: 900; cursor: pointer; }
+    .badge.secret .emoji { filter: grayscale(1) brightness(.75); opacity: .55; }
   </style>
 </head>
 <body>
@@ -385,12 +501,20 @@
             :style="{ left: f.x + '%', fontSize: f.taille + 'px', animationDuration: f.duree + 's', animationDelay: f.delai + 's' }">❄</span>
     </div>
 
+    <div v-if="admin && modeTest" class="bandeau-test">🔧 Mode test : les 24 cases sont ouvertes, pour vous seulement
+      <button @click="basculerModeTest(false)">Désactiver</button></div>
+
     <div class="app">
       <header>
         <h1>Le Clément de l'Avent<br />de Calendrier</h1>
         <p class="sous-titre">Une case par jour, une musique par case. Pas de triche ! 🎄</p>
         <p class="statut">{{ messageStatut }}</p>
         <p v-if="probleme" class="alerte" v-html="probleme"></p>
+        <div v-if="pseudo">
+          <button class="joueur" @click="ouvrirVitrine" aria-label="Mes badges et le classement">
+            <span>🎅 {{ pseudo }}</span><span v-if="admin" class="etiquette-admin">🔧 admin</span><span class="compteur">🏅 {{ nbBadges }}/{{ catalogue.length }}</span>
+          </button>
+        </div>
       </header>
 
       <div class="cadre">
@@ -419,7 +543,8 @@
       </div>
 
       <footer>
-        Fait avec Vue.js et beaucoup de vin chaud.
+        Fait avec Vue.js et beaucoup de vin chaud.<br />
+        <button v-if="admin" class="lien-admin" @click="fenetreAdmin = true">🔧 Administration</button>
       </footer>
     </div>
 
@@ -500,6 +625,119 @@
     <transition name="fade">
       <div v-if="toast" class="toast">{{ toast }}</div>
     </transition>
+
+    <!-- Inscription / connexion : obligatoire pour ouvrir les cases -->
+    <template v-if="charge && !pseudo">
+      <div class="voile-fenetre"></div>
+      <section class="fenetre" role="dialog" aria-modal="true" aria-labelledby="titre-auth">
+        <h2 id="titre-auth">{{ modeAuth === 'inscription' ? 'Bienvenue, lutin !' : 'Te revoilà !' }}</h2>
+        <p class="intro" v-if="modeAuth === 'inscription'">Choisis un pseudo et un code secret pour ouvrir les cases, gagner des badges et entrer au classement.</p>
+        <p class="intro" v-else>Entre ton pseudo et ton code secret pour retrouver tes cases et tes badges, même sur un autre appareil.</p>
+        <form @submit.prevent="authentifier">
+          <label class="champ">
+            <span>Pseudo</span>
+            <input v-model="formPseudo" autocomplete="username" maxlength="20" required placeholder="ex. LutinFarceur" />
+            <small v-if="modeAuth === 'inscription'">3 à 20 caractères. Il apparaîtra dans le classement.</small>
+          </label>
+          <label class="champ">
+            <span>Code secret</span>
+            <input v-model="formCode" type="password" :autocomplete="modeAuth === 'inscription' ? 'new-password' : 'current-password'" minlength="4" required placeholder="••••" />
+            <small v-if="modeAuth === 'inscription'">Au moins 4 caractères. Note-le bien : il sert à te reconnecter.</small>
+          </label>
+          <p v-if="erreurAuth" class="erreur-auth">{{ erreurAuth }}</p>
+          <button class="bouton-or" type="submit" :disabled="envoiAuth">
+            {{ envoiAuth ? '…' : modeAuth === 'inscription' ? 'Créer mon compte 🎁' : 'Me connecter 🔑' }}
+          </button>
+        </form>
+        <p class="bascule" v-if="modeAuth === 'inscription'">Déjà un compte ? <button class="lien" @click="changerMode('connexion')">Se connecter</button></p>
+        <p class="bascule" v-else>Nouveau ici ? <button class="lien" @click="changerMode('inscription')">Créer un compte</button></p>
+      </section>
+    </template>
+
+    <!-- Vitrine des badges + classement -->
+    <template v-if="vitrine">
+      <div class="voile-fenetre" @click="vitrine = false"></div>
+      <section class="fenetre large" role="dialog" aria-modal="true" aria-label="Badges et classement">
+        <div class="entete-fenetre">
+          <h2>🏅 {{ pseudo }}</h2>
+          <button class="icone" @click="vitrine = false" aria-label="Fermer">
+            <svg viewBox="0 0 24 24"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
+          </button>
+        </div>
+        <div class="onglets">
+          <button :class="{ actif: onglet === 'badges' }" @click="onglet = 'badges'">Mes badges ({{ nbBadges }}/{{ catalogue.length }})</button>
+          <button :class="{ actif: onglet === 'classement' }" @click="onglet = 'classement'; chargerClassement()">Classement</button>
+        </div>
+        <template v-if="onglet === 'badges'">
+          <div class="progression-badges"><div :style="{ width: (catalogue.length ? nbBadges / catalogue.length * 100 : 0) + '%' }"></div></div>
+          <div class="vitrine">
+            <div v-for="b in catalogue" :key="b.ordre" class="badge"
+                 :class="{ verrouille: !b.code || !badges[b.code], secret: b.secret, ultime: b.ordre === catalogue.length }">
+              <template v-if="b.secret">
+                <div class="emoji">❔</div>
+                <div class="nom">Badge secret</div>
+                <div class="description">Continue d'explorer le calendrier pour le découvrir…</div>
+              </template>
+              <template v-else>
+                <div class="emoji">{{ b.emoji }}</div>
+                <div class="nom">{{ b.nom }}</div>
+                <div class="description">{{ b.description }}</div>
+                <div class="date" v-if="badges[b.code]">Obtenu le {{ formaterDate(badges[b.code]) }}</div>
+              </template>
+            </div>
+          </div>
+        </template>
+        <template v-else>
+          <ol class="podium" v-if="classement.length">
+            <li v-for="(j, i) in classement" :key="j.pseudo" :class="{ moi: j.pseudo === pseudo }">
+              <span class="rang">{{ ['🥇','🥈','🥉'][i] || i + 1 }}</span>
+              <span class="qui">{{ j.pseudo }}</span>
+              <span class="cases">{{ j.cases }} case{{ j.cases > 1 ? 's' : '' }}</span>
+              <span class="score">🏅 {{ j.badges }}</span>
+            </li>
+          </ol>
+          <p v-else class="vide">⏳ Chargement du classement…</p>
+        </template>
+        <p class="pied-fenetre">Pas toi ? <button class="lien" @click="deconnexion">Se déconnecter</button></p>
+      </section>
+    </template>
+
+    <!-- Administration -->
+    <template v-if="fenetreAdmin">
+      <div class="voile-fenetre" @click="fenetreAdmin = false"></div>
+      <section class="fenetre" role="dialog" aria-modal="true" aria-labelledby="titre-admin">
+        <div class="entete-fenetre">
+          <h2 id="titre-admin">🔧 Administration</h2>
+          <button class="icone" @click="fenetreAdmin = false" aria-label="Fermer">
+            <svg viewBox="0 0 24 24"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
+          </button>
+        </div>
+        <template v-if="admin">
+          <label class="interrupteur">
+            <input type="checkbox" :checked="modeTest" @change="basculerModeTest($event.target.checked)" />
+            <span class="rail"></span>
+            <span><strong>Ouvrir toutes les cases</strong>
+              <small>Pour tester la lecture des 24 musiques. Visible par vous seulement.</small></span>
+          </label>
+          <p class="note-admin">
+            En mode test, les cases à venir ne sont pas enregistrées : elles ne comptent ni dans les statistiques,
+            ni pour les badges, et les likes y sont désactivés. Vous voyez aussi la condition de chaque badge dans la vitrine.
+          </p>
+          <p class="pied-fenetre">Compte administrateur : <strong>{{ pseudo }}</strong>. Ce statut se règle dans Supabase
+            (colonne <code>admin</code> de la table <code>visiteurs</code>).</p>
+        </template>
+      </section>
+    </template>
+
+    <!-- Annonce d'un badge débloqué -->
+    <transition name="annonce">
+      <div v-if="annonce" :key="annonce.code" class="annonce-badge" role="status" @click="passerAnnonce">
+        <span v-for="e in etincelles" :key="e.id" class="etincelle"
+              :style="{ left: e.x + '%', top: e.y + '%', background: e.c, '--dx': e.dx + 'px', '--dy': e.dy + 'px' }"></span>
+        <span class="emoji">{{ annonce.emoji }}</span>
+        <span><small>Badge débloqué !</small><strong>{{ annonce.nom }}</strong><span class="desc">{{ annonce.description }}</span></span>
+      </div>
+    </transition>
   </div>
 
   <script>
@@ -507,8 +745,8 @@
     // Supabase → Project Settings → API Keys (ou Data API).
     // La clé « publishable » (ou « anon ») est faite pour être publique :
     // la base n'autorise que ce que les fonctions SQL permettent.
-    const SUPABASE_URL = 'https://afjsuteewelfwgbnwulf.supabase.co';   // ex. 'https://abcdefgh.supabase.co'
-    const SUPABASE_CLE = 'sb_publishable_7lRVkjpplLE1uOHksgG-Lg_RADgwyVS';   // ex. 'sb_publishable_…' ou la clé anon 'eyJ…'
+    const SUPABASE_URL = '';   // ex. 'https://abcdefgh.supabase.co'
+    const SUPABASE_CLE = '';   // ex. 'sb_publishable_…' ou la clé anon 'eyJ…'
     // =============================================================
 
     const { createApp } = Vue;
@@ -521,9 +759,11 @@
     };
     const TEINTES = ['t-rouge', 't-vert', 't-bleu', 't-or'];
 
+    const BASE = () => SUPABASE_URL.replace(/\/$/, '');
+
     // ----- Appels à la base (fonctions SQL exposées par Supabase) -----
     async function api(fonction, params, keepalive = false) {
-      const rep = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/rpc/${fonction}`, {
+      const rep = await fetch(`${BASE()}/rest/v1/rpc/${fonction}`, {
         method: 'POST',
         keepalive,
         headers: {
@@ -538,16 +778,14 @@
       return texte ? JSON.parse(texte) : null;
     }
 
-    // Identifiant anonyme du visiteur, gardé dans ce navigateur
+    // Identifiant secret du joueur sur cet appareil (remplacé à la connexion)
+    const CLE_ID = 'clement-avent-visiteur';
+    const nouvelId = () => (crypto.randomUUID ? crypto.randomUUID()
+      : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c =>
+          (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
+    function memoriserId(id) { try { localStorage.setItem(CLE_ID, id); } catch (e) {} return id; }
     function identifiantVisiteur() {
-      const nouveau = () => (crypto.randomUUID ? crypto.randomUUID()
-        : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c =>
-            (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
-      try {
-        let id = localStorage.getItem('clement-avent-visiteur');
-        if (!id) { id = nouveau(); localStorage.setItem('clement-avent-visiteur', id); }
-        return id;
-      } catch (e) { return nouveau(); }
+      try { return localStorage.getItem(CLE_ID) || memoriserId(nouvelId()); } catch (e) { return nouvelId(); }
     }
 
     const audio = new Audio();       // lecteur MP3, gardé hors de Vue
@@ -560,6 +798,26 @@
         return {
           visiteur: identifiantVisiteur(),
           charge: false,
+          // compte et badges
+          pseudo: null,
+          catalogue: [],
+          badges: {},            // code -> date d'obtention
+          vitrine: false,
+          onglet: 'badges',
+          classement: [],
+          modeAuth: 'inscription',
+          formPseudo: '',
+          formCode: '',
+          erreurAuth: '',
+          envoiAuth: false,
+          fileAnnonces: [],
+          // administration
+          admin: false,
+          modeTest: false,
+          fenetreAdmin: false,
+
+          annonce: null,
+          etincelles: [],
           probleme: '',
           musiques: {},          // jour -> { titre, artiste, id } (seulement les jours arrivés)
           ouvertes: [],
@@ -589,6 +847,7 @@
       },
       computed: {
         disposition() { return this.etroit ? DISPOSITIONS.etroit : DISPOSITIONS.large; },
+        nbBadges() { return Object.keys(this.badges).length; },
         jourCourant() { return Math.min(this.jourServeur, 24); },
         morceau() { return this.jourEnCours ? this.musiques[this.jourEnCours] || null : null; },
         pochette() { return this.morceau && this.morceau.image ? `https://i.ytimg.com/vi/${this.morceau.image}/hqdefault.jpg` : ''; },
@@ -613,6 +872,7 @@
         },
         messageStatut() {
           if (!this.charge) return '⏳ Chargement du calendrier…';
+          if (this.admin && this.modeTest) return `🔧 Mode test — en vrai, nous sommes le ${this.jourServeur || '…'} décembre`;
           if (this.jourServeur === 0) return "⏳ Patience… le calendrier s'ouvre le 1er décembre !";
           if (this.jourServeur > 24) return '🎅 Joyeux Noël ! Toutes les cases sont ouvertes.';
           const reste = 24 - this.jourServeur;
@@ -630,15 +890,98 @@
           try {
             const etat = await api('calendrier', { p_visiteur: this.visiteur });
             this.jourServeur = etat.jour;
-            this.musiques = Object.fromEntries(etat.musiques.map(m => [m.jour, m]));
-            this.ouvertes = etat.ouvertes;
-            this.mesLikes = etat.mes_likes;
-            this.likes = etat.likes;
+            this.pseudo = etat.pseudo;
+            this.musiques = Object.fromEntries((etat.musiques || []).map(m => [m.jour, m]));
+            this.ouvertes = etat.ouvertes || [];
+            this.mesLikes = etat.mes_likes || [];
+            this.likes = etat.likes || {};
+            this.catalogue = etat.catalogue || [];
+            this.badges = etat.badges || {};
+            this.admin = !!etat.admin;
+            if (!this.admin) this.modeTest = false;
             this.charge = true;
+            this.celebrer(etat.nouveaux);
           } catch (e) {
             console.error(e);
             this.probleme = '❄️ Impossible de joindre la base de données. Vérifiez la configuration Supabase, puis rechargez la page.';
           }
+        },
+
+        // ----- compte -----
+        changerMode(mode) { this.modeAuth = mode; this.erreurAuth = ''; },
+        async authentifier() {
+          this.erreurAuth = '';
+          this.envoiAuth = true;
+          try {
+            const r = this.modeAuth === 'inscription'
+              ? await api('inscription', { p_visiteur: this.visiteur, p_pseudo: this.formPseudo, p_code: this.formCode })
+              : await api('connexion', { p_pseudo: this.formPseudo, p_code: this.formCode });
+            if (r.erreur) { this.erreurAuth = r.erreur; return; }
+            this.visiteur = memoriserId(r.visiteur);
+            this.formCode = '';
+            await this.charger();
+            this.afficherToast(this.modeAuth === 'inscription' ? `🎄 Bienvenue ${r.pseudo} !` : `👋 Content de te revoir, ${r.pseudo} !`);
+          } catch (e) {
+            console.error(e);
+            this.erreurAuth = 'Connexion à la base impossible. Réessaie dans un instant.';
+          } finally { this.envoiAuth = false; }
+        },
+        deconnexion() {
+          this.fermerLecteur();
+          this.vitrine = false;
+          this.visiteur = memoriserId(nouvelId());
+          Object.assign(this, { pseudo: null, musiques: {}, ouvertes: [], mesLikes: [], badges: {},
+                                formPseudo: '', formCode: '', modeAuth: 'connexion', charge: false });
+          for (const k in liensAudio) delete liensAudio[k];
+          Object.assign(this, { admin: false, modeTest: false, fenetreAdmin: false });
+          this.charger();
+        },
+
+        // ----- administration -----
+        basculerModeTest(actif) {
+          this.modeTest = actif && this.admin;
+          if (!this.modeTest) {
+            // refermer les cases à venir ouvertes pendant le test
+            this.ouvertes = this.ouvertes.filter(j => j <= this.jourCourant);
+            if (this.jourEnCours > this.jourCourant) this.fermerLecteur();
+          }
+        },
+
+        // ----- badges -----
+        // badges gagnés : le serveur envoie enfin leur nom et leur condition
+        celebrer(gagnes) {
+          if (!gagnes || !gagnes.length) return;
+          for (const b of gagnes) {
+            if (!this.badges[b.code]) this.badges = { ...this.badges, [b.code]: new Date().toISOString() };
+            const i = this.catalogue.findIndex(x => x.ordre === b.ordre);
+            if (i >= 0) this.catalogue.splice(i, 1, b);
+            this.fileAnnonces.push(b);
+          }
+          if (!this.annonce) this.annonceSuivante();
+        },
+        annonceSuivante() {
+          clearTimeout(this._annonce);
+          const b = this.fileAnnonces.shift();
+          if (!b) { this.annonce = null; return; }
+          const couleurs = ['#ffd166', '#c1121f', '#52b788', '#fff', '#3a5a9b'];
+          this.etincelles = Array.from({ length: 18 }, (_, id) => ({
+            id, x: 10 + Math.random() * 25, y: 30 + Math.random() * 40, c: couleurs[id % couleurs.length],
+            dx: (Math.random() - .3) * 220, dy: (Math.random() - .5) * 160
+          }));
+          this.annonce = b;
+          this._annonce = setTimeout(() => this.passerAnnonce(), 3800);
+        },
+        passerAnnonce() {
+          clearTimeout(this._annonce);
+          this.annonce = null;
+          if (this.fileAnnonces.length) setTimeout(() => this.annonceSuivante(), 350);
+        },
+        ouvrirVitrine() { this.vitrine = true; this.onglet = 'badges'; },
+        async chargerClassement() {
+          try { this.classement = await api('classement', {}); } catch (e) { console.error(e); }
+        },
+        formaterDate(d) {
+          return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
         },
 
         // ----- grille -----
@@ -663,7 +1006,9 @@
           const img = this.musiques[jour] && this.musiques[jour].image;
           return img ? { backgroundImage: `url(https://i.ytimg.com/vi/${img}/mqdefault.jpg)` } : {};
         },
-        estDisponible(jour) { return this.charge && jour <= this.jourCourant && !!this.musiques[jour]; },
+        estDisponible(jour) {
+          return this.charge && !!this.musiques[jour] && (jour <= this.jourCourant || (this.admin && this.modeTest));
+        },
         estOuverte(jour) { return this.ouvertes.includes(jour); },
         cliquer(jour) {
           if (!this.estDisponible(jour)) {
@@ -676,6 +1021,9 @@
               msg = `🔒 Encore ${n} jour${n > 1 ? 's' : ''} à attendre pour cette case !`;
             } else if (this.jourServeur > 0) msg = '🎁 Cette case est encore vide.';
             this.afficherToast(msg);
+            // toquer à une case du futur compte pour le badge « Pas de triche ! »
+            if (this.pseudo && this.jourServeur > 0 && jour > this.jourCourant)
+              api('toquer', { p_visiteur: this.visiteur, p_jour: jour }).then(r => this.celebrer(r.nouveaux)).catch(console.error);
             return;
           }
           this.lancer(jour);
@@ -687,7 +1035,7 @@
           this.envoyerEcoute();
           if (!this.estOuverte(jour)) {
             this.ouvertes.push(jour);
-            api('ouvrir', { p_visiteur: this.visiteur, p_jour: jour }).catch(console.error);
+            api('ouvrir', { p_visiteur: this.visiteur, p_jour: jour }).then(r => this.celebrer(r.nouveaux)).catch(console.error);
           }
           audio.pause();
           this.jourEnCours = jour;
@@ -715,24 +1063,29 @@
             if (this.erreur) this.attente = false;
           }
         },
-        // Lien temporaire vers le MP3 (refusé par Supabase si le jour n'est pas arrivé)
+        // Lien temporaire vers le MP3, délivré par l'Edge Function « lien-musique »
+        // (refusé si le jour n'est pas arrivé, sauf pour un administrateur)
         async lienAudio(jour) {
-          const fichier = this.musiques[jour].fichier;
-          if (!fichier) throw new Error('sans-fichier');
+          if (!this.musiques[jour].fichier) throw new Error('sans-fichier');
           const cache = liensAudio[jour];
           if (cache && cache.expire > Date.now()) return cache.url;
-          const base = SUPABASE_URL.replace(/\/$/, '');
-          const chemin = fichier.split('/').map(encodeURIComponent).join('/');
-          const rep = await fetch(`${base}/storage/v1/object/sign/musiques/${chemin}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', apikey: SUPABASE_CLE, Authorization: `Bearer ${SUPABASE_CLE}` },
-            body: JSON.stringify({ expiresIn: 6 * 3600 })
-          });
-          if (!rep.ok) throw new Error('lien-refuse ' + rep.status);
-          const { signedURL } = await rep.json();
-          const url = /^https?:/.test(signedURL) ? signedURL : `${base}/storage/v1${signedURL}`;
-          liensAudio[jour] = { url, expire: Date.now() + 5.5 * 3600 * 1000 };
-          return url;
+          let rep;
+          try {
+            rep = await fetch(`${BASE()}/functions/v1/lien-musique`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', apikey: SUPABASE_CLE, Authorization: `Bearer ${SUPABASE_CLE}` },
+              body: JSON.stringify({ visiteur: this.visiteur, jour })
+            });
+          } catch (e) { throw new Error('fonction-injoignable'); }
+          const d = await rep.json().catch(() => ({}));
+          if (!rep.ok || !d.url) {
+            if (d.erreur === 'introuvable') throw new Error('introuvable');
+            if (d.erreur === 'refuse') throw new Error('refuse');
+            if (rep.status === 401) throw new Error('verify-jwt');
+            throw new Error('fonction-injoignable');
+          }
+          liensAudio[jour] = { url: d.url, expire: Date.now() + 5.5 * 3600 * 1000 };
+          return d.url;
         },
         basculerLecture() {
           if (!audio.getAttribute('src')) { if (this.jourEnCours) this.lancer(this.jourEnCours); return; }
@@ -762,25 +1115,34 @@
         async aimer() {
           const jour = this.jourEnCours;
           if (!jour) return;
+          if (jour > this.jourCourant) { this.afficherToast('🔧 Mode test : likes désactivés sur les cases à venir.'); return; }
           try {
             const r = await api('aimer', { p_visiteur: this.visiteur, p_jour: jour });
             this.likes = { ...this.likes, [jour]: r.total };
+            this.celebrer(r.nouveaux);
             this.mesLikes = r.aime ? [...this.mesLikes, jour] : this.mesLikes.filter(j => j !== jour);
           } catch (e) { console.error(e); this.afficherToast("😕 Le like n'a pas pu être enregistré."); }
         },
-        envoyerEcoute(quitter = false) {
+        envoyerEcoute(quitter = false, complet = false) {
           const secondes = Math.round(this.ecoute);
           this.ecoute = 0;
-          if (!this.jourEnCours || secondes < 3) return;
-          api('ecouter', { p_visiteur: this.visiteur, p_jour: this.jourEnCours, p_secondes: secondes }, quitter)
-            .catch(console.error);
+          if (!this.jourEnCours || (secondes < 3 && !complet)) return;
+          api('ecouter', { p_visiteur: this.visiteur, p_jour: this.jourEnCours,
+                           p_secondes: Math.max(1, secondes), p_complet: complet }, quitter)
+            .then(r => r && this.celebrer(r.nouveaux)).catch(console.error);
         },
         messageErreur(e) {
           const nom = this.morceau && this.morceau.fichier;
           if (e && e.message === 'sans-fichier')
             return "🎻 Aucun fichier MP3 n'est encore associé à ce jour (colonne <code>fichier</code> de la table musiques).";
-          if (e && String(e.message).startsWith('lien-refuse'))
+          if (e && e.message === 'introuvable')
             return `🎻 Fichier « ${nom} » introuvable dans le stockage <code>musiques</code> de Supabase.`;
+          if (e && e.message === 'refuse')
+            return '🔒 Cette musique n\'est pas encore disponible.';
+          if (e && e.message === 'verify-jwt')
+            return '⚙️ Edge Function « lien-musique » : désactivez « Verify JWT » dans ses réglages.';
+          if (e && e.message === 'fonction-injoignable')
+            return '⚙️ Edge Function « lien-musique » introuvable : déployez-la dans Supabase.';
           return `🎻 Impossible de lire « ${nom || 'ce fichier'} ». Vérifiez qu'il s'agit bien d'un MP3.`;
         },
         formater(s) {
@@ -797,6 +1159,8 @@
         this.charger();
         ecranEtroit.addEventListener('change', e => (this.etroit = e.matches));
         window.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && this.fenetreAdmin) { this.fenetreAdmin = false; return; }
+          if (e.key === 'Escape' && this.vitrine) { this.vitrine = false; return; }
           if (e.key === 'Escape' && this.lecteurVisible) this.reduit = true;
           if (e.key === ' ' && this.lecteurVisible && e.target === document.body) { e.preventDefault(); this.basculerLecture(); }
         });
@@ -807,7 +1171,7 @@
         audio.addEventListener('durationchange', () => (this.duree = isFinite(audio.duration) ? audio.duration : 0));
         audio.addEventListener('playing', () => { this.fini = false; this.enLecture = true; this.attente = false; this.erreur = ''; });
         audio.addEventListener('pause', () => (this.enLecture = false));
-        audio.addEventListener('ended', () => { this.fini = true; this.enLecture = false; this.envoyerEcoute(); });
+        audio.addEventListener('ended', () => { this.fini = true; this.enLecture = false; this.envoyerEcoute(false, true); });
         audio.addEventListener('waiting', () => (this.attente = true));
         audio.addEventListener('canplay', () => (this.attente = false));
         audio.addEventListener('error', () => {
