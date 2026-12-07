@@ -492,6 +492,67 @@
     }
     .bandeau-test button { margin-left: .6rem; background: #fff; color: #2d6a4f; border: none; border-radius: 999px; padding: .15rem .7rem; font: inherit; font-weight: 900; cursor: pointer; }
     .badge.secret .emoji { filter: grayscale(1) brightness(.75); opacity: .55; }
+
+    /* ---------- Suivi des joueurs (administration) ---------- */
+    .outils-admin { display: flex; gap: .5rem; margin-bottom: .9rem; }
+    .recherche {
+      flex: 1; padding: .6rem .9rem; border-radius: 12px; font: inherit; color: #fff;
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.2); outline: none;
+    }
+    .recherche:focus { border-color: var(--or); }
+    .resume-admin { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-bottom: 1rem; }
+    .resume-admin div { background: rgba(255,255,255,.05); border-radius: 12px; padding: .6rem; text-align: center; }
+    .resume-admin strong { display: block; font-size: 1.3rem; color: var(--or); }
+    .resume-admin span { font-size: .75rem; opacity: .75; }
+    .fiche { border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); margin-bottom: .5rem; overflow: hidden; }
+    .fiche.ouverte { border-color: rgba(255,209,102,.5); }
+    .fiche-tete {
+      width: 100%; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(70px, 1fr) auto auto auto auto; align-items: center; gap: .7rem;
+      padding: .7rem .9rem; background: none; border: none; color: var(--creme); font: inherit; cursor: pointer; text-align: left;
+    }
+    .fiche-tete:hover { background: rgba(255,255,255,.04); }
+    .fiche-tete .qui { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fiche-tete .chiffre { font-size: .85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .fiche-tete .fleche { opacity: .6; transition: transform .2s; }
+    .fiche.ouverte .fleche { transform: rotate(180deg); }
+    .mini-barre { height: 7px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
+    .mini-barre div { height: 100%; background: linear-gradient(90deg, var(--rouge), var(--or)); }
+    .fiche-corps { padding: .2rem .9rem 1rem; }
+    .fiche-corps h4 { margin: .9rem 0 .45rem; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--or); }
+    .meta { font-size: .82rem; opacity: .75; line-height: 1.5; }
+    .mini-grille { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+    .mini-grille span {
+      aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px; font-size: .72rem; font-weight: 900;
+      background: rgba(255,255,255,.06); color: rgba(255,255,255,.35);
+    }
+    .mini-grille .heure { background: var(--vert-clair); color: #0d1b2a; }
+    .mini-grille .retard { background: var(--or); color: #5a3a00; }
+    .mini-grille .manquee { background: rgba(193,18,31,.35); color: #fff; }
+    .legende { display: flex; flex-wrap: wrap; gap: .8rem; font-size: .75rem; opacity: .8; margin-top: .45rem; }
+    .legende i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: .3rem; vertical-align: -1px; }
+    .aimes { list-style: none; display: grid; gap: .4rem; }
+    .aimes li { display: flex; align-items: center; gap: .6rem; }
+    .aimes img { width: 56px; height: 32px; object-fit: cover; border-radius: 6px; flex: none; background: #000; }
+    .aimes .txt { flex: 1; min-width: 0; font-size: .88rem; line-height: 1.2; }
+    .aimes .txt strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .aimes .txt span { opacity: .7; font-size: .8rem; }
+    .aimes small { opacity: .6; font-size: .75rem; white-space: nowrap; }
+    .badges-mini { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .badges-mini span { background: rgba(255,209,102,.14); border: 1px solid rgba(255,209,102,.35); border-radius: 999px; padding: .2rem .6rem; font-size: .8rem; }
+    .rien { font-size: .85rem; opacity: .6; }
+    .chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
+    .chips span { background: rgba(193,18,31,.3); border-radius: 999px; padding: .1rem .55rem; font-size: .75rem; }
+    .musique-aimee { display: flex; gap: .7rem; padding: .7rem; border-radius: 12px; background: rgba(255,255,255,.04); margin-bottom: .45rem; }
+    .musique-aimee img { width: 80px; height: 45px; object-fit: cover; border-radius: 8px; flex: none; background: #000; }
+    .musique-aimee .txt { flex: 1; min-width: 0; }
+    .musique-aimee .compte { font-weight: 900; color: var(--or); white-space: nowrap; }
+    @media (max-width: 640px) {
+      .fiche-tete { grid-template-columns: minmax(0, 1fr) auto auto auto auto; }
+      .fiche-tete .mini-barre { display: none; }
+      .resume-admin { grid-template-columns: repeat(2, 1fr); }
+      .mini-grille { grid-template-columns: repeat(8, 1fr); }      .fenetre { padding: 1.1rem; }
+      .fenetre h2 { font-size: 1.6rem; }
+    }
   </style>
 </head>
 <body>
@@ -705,14 +766,20 @@
     <!-- Administration -->
     <template v-if="fenetreAdmin">
       <div class="voile-fenetre" @click="fenetreAdmin = false"></div>
-      <section class="fenetre" role="dialog" aria-modal="true" aria-labelledby="titre-admin">
+      <section class="fenetre large" role="dialog" aria-modal="true" aria-labelledby="titre-admin">
         <div class="entete-fenetre">
           <h2 id="titre-admin">🔧 Administration</h2>
           <button class="icone" @click="fenetreAdmin = false" aria-label="Fermer">
             <svg viewBox="0 0 24 24"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
           </button>
         </div>
-        <template v-if="admin">
+        <div class="onglets" v-if="admin">
+          <button :class="{ actif: ongletAdmin === 'test' }" @click="ongletAdmin = 'test'">Mode test</button>
+          <button :class="{ actif: ongletAdmin === 'joueurs' }" @click="ongletAdmin = 'joueurs'; chargerJoueurs()">Joueurs</button>
+          <button :class="{ actif: ongletAdmin === 'musiques' }" @click="ongletAdmin = 'musiques'; chargerJoueurs()">Musiques aimées</button>
+        </div>
+
+        <template v-if="admin && ongletAdmin === 'test'">
           <label class="interrupteur">
             <input type="checkbox" :checked="modeTest" @change="basculerModeTest($event.target.checked)" />
             <span class="rail"></span>
@@ -725,6 +792,87 @@
           </p>
           <p class="pied-fenetre">Compte administrateur : <strong>{{ pseudo }}</strong>. Ce statut se règle dans Supabase
             (colonne <code>admin</code> de la table <code>visiteurs</code>).</p>
+        </template>
+
+        <!-- Suivi des joueurs -->
+        <template v-if="admin && ongletAdmin === 'joueurs'">
+          <p v-if="!joueurs" class="vide">⏳ Chargement des joueurs…</p>
+          <template v-else>
+            <div class="resume-admin">
+              <div><strong>{{ joueurs.length }}</strong><span>joueurs</span></div>
+              <div><strong>{{ totalAdmin('cases') }}</strong><span>cases ouvertes</span></div>
+              <div><strong>{{ totalAdmin('likes') }}</strong><span>likes</span></div>
+              <div><strong>{{ totalAdmin('nb_badges') }}</strong><span>badges gagnés</span></div>
+            </div>
+            <div class="outils-admin">
+              <input class="recherche" v-model="rechercheJoueur" placeholder="🔎 Rechercher un pseudo…" />
+              <button class="icone" @click="chargerJoueurs(true)" aria-label="Actualiser" title="Actualiser">
+                <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4a8 8 0 108 8h-2a6 6 0 11-1.76-4.24L13 11h7V4l-2.35 2.35z"/></svg>
+              </button>
+            </div>
+            <p v-if="!joueursFiltres.length" class="vide">Aucun joueur trouvé.</p>
+            <div v-for="j in joueursFiltres" :key="j.pseudo" class="fiche" :class="{ ouverte: joueurOuvert === j.pseudo }">
+              <button class="fiche-tete" @click="joueurOuvert = joueurOuvert === j.pseudo ? null : j.pseudo"
+                      :aria-expanded="joueurOuvert === j.pseudo">
+                <span class="qui">{{ j.pseudo }} <span v-if="j.admin" class="etiquette-admin">admin</span></span>
+                <span class="mini-barre"><div :style="{ width: (j.cases / 24 * 100) + '%' }"></div></span>
+                <span class="chiffre" title="Cases ouvertes">📦 {{ j.cases }}/24</span>
+                <span class="chiffre" title="Musiques aimées">♥ {{ j.likes.length }}</span>
+                <span class="chiffre" title="Badges">🏅 {{ j.nb_badges }}</span>
+                <span class="fleche">▾</span>
+              </button>
+              <div v-if="joueurOuvert === j.pseudo" class="fiche-corps">
+                <p class="meta">
+                  Inscrit le {{ formaterDateHeure(j.inscrit_le) }} · dernière visite le {{ formaterDateHeure(j.derniere_visite) }}<br />
+                  {{ j.visites }} visite{{ j.visites > 1 ? 's' : '' }} · {{ j.minutes }} min d'écoute ·
+                  {{ j.ecoutes_completes }} musique{{ j.ecoutes_completes > 1 ? 's' : '' }} écoutée{{ j.ecoutes_completes > 1 ? 's' : '' }} en entier
+                </p>
+
+                <h4>Progression · {{ j.cases }}/24 dont {{ j.a_l_heure }} le jour même</h4>
+                <div class="mini-grille">
+                  <span v-for="d in 24" :key="d" :class="etatCaseJoueur(j, d)" :title="titreCaseJoueur(j, d)">{{ d }}</span>
+                </div>
+                <div class="legende">
+                  <span><i style="background: var(--vert-clair)"></i>ouverte le jour même</span>
+                  <span><i style="background: var(--or)"></i>ouverte en retard</span>
+                  <span><i style="background: rgba(193,18,31,.5)"></i>pas encore ouverte</span>
+                  <span><i style="background: rgba(255,255,255,.12)"></i>à venir</span>
+                </div>
+
+                <h4>Musiques aimées ({{ j.likes.length }})</h4>
+                <ul v-if="j.likes.length" class="aimes">
+                  <li v-for="l in j.likes" :key="l.jour">
+                    <img :src="`https://i.ytimg.com/vi/${l.image}/mqdefault.jpg`" alt="" loading="lazy" />
+                    <span class="txt"><strong>{{ l.titre }}</strong><span>{{ l.artiste }}</span></span>
+                    <small>Case {{ l.jour }} · {{ formaterDate(l.le) }}</small>
+                  </li>
+                </ul>
+                <p v-else class="rien">Aucune musique aimée pour l'instant.</p>
+
+                <h4>Badges ({{ j.nb_badges }}/{{ catalogue.length }})</h4>
+                <div v-if="j.badges.length" class="badges-mini">
+                  <span v-for="b in j.badges" :key="b.nom" :title="'Obtenu le ' + formaterDateHeure(b.le)">{{ b.emoji }} {{ b.nom }}</span>
+                </div>
+                <p v-else class="rien">Aucun badge pour l'instant.</p>
+              </div>
+            </div>
+          </template>
+        </template>
+
+        <!-- Musiques aimées, par chanson -->
+        <template v-if="admin && ongletAdmin === 'musiques'">
+          <p v-if="!joueurs" class="vide">⏳ Chargement…</p>
+          <template v-else>
+            <p v-if="!musiquesAimees.length" class="vide">Aucune musique aimée pour l'instant.</p>
+            <div v-for="m in musiquesAimees" :key="m.jour" class="musique-aimee">
+              <img :src="`https://i.ytimg.com/vi/${m.image}/mqdefault.jpg`" alt="" loading="lazy" />
+              <div class="txt">
+                <strong>{{ m.titre }}</strong> <span class="rien">— {{ m.artiste }} · case {{ m.jour }}</span>
+                <div class="chips"><span v-for="p in m.fans" :key="p">♥ {{ p }}</span></div>
+              </div>
+              <span class="compte">♥ {{ m.fans.length }}</span>
+            </div>
+          </template>
         </template>
       </section>
     </template>
@@ -815,6 +963,10 @@
           admin: false,
           modeTest: false,
           fenetreAdmin: false,
+          ongletAdmin: 'test',
+          joueurs: null,          // suivi des joueurs (administrateurs seulement)
+          rechercheJoueur: '',
+          joueurOuvert: null,
 
           annonce: null,
           etincelles: [],
@@ -848,6 +1000,18 @@
       computed: {
         disposition() { return this.etroit ? DISPOSITIONS.etroit : DISPOSITIONS.large; },
         nbBadges() { return Object.keys(this.badges).length; },
+        joueursFiltres() {
+          const r = this.rechercheJoueur.trim().toLowerCase();
+          return (this.joueurs || []).filter(j => !r || j.pseudo.toLowerCase().includes(r));
+        },
+        // pour chaque musique aimée : qui l'a aimée
+        musiquesAimees() {
+          const parJour = {};
+          for (const j of this.joueurs || []) for (const l of j.likes) {
+            (parJour[l.jour] = parJour[l.jour] || { ...l, fans: [] }).fans.push(j.pseudo);
+          }
+          return Object.values(parJour).sort((a, b) => b.fans.length - a.fans.length || a.jour - b.jour);
+        },
         jourCourant() { return Math.min(this.jourServeur, 24); },
         morceau() { return this.jourEnCours ? this.musiques[this.jourEnCours] || null : null; },
         pochette() { return this.morceau && this.morceau.image ? `https://i.ytimg.com/vi/${this.morceau.image}/hqdefault.jpg` : ''; },
@@ -933,11 +1097,33 @@
           Object.assign(this, { pseudo: null, musiques: {}, ouvertes: [], mesLikes: [], badges: {},
                                 formPseudo: '', formCode: '', modeAuth: 'connexion', charge: false });
           for (const k in liensAudio) delete liensAudio[k];
-          Object.assign(this, { admin: false, modeTest: false, fenetreAdmin: false });
+          Object.assign(this, { admin: false, modeTest: false, fenetreAdmin: false, joueurs: null, joueurOuvert: null, ongletAdmin: 'test' });
           this.charger();
         },
 
         // ----- administration -----
+        async chargerJoueurs(forcer = false) {
+          if (this.joueurs && !forcer) return;
+          if (forcer) this.joueurs = null;
+          try { this.joueurs = await api('admin_joueurs', { p_visiteur: this.visiteur }); }
+          catch (e) { console.error(e); this.joueurs = []; this.afficherToast('😕 Impossible de charger les joueurs.'); }
+        },
+        totalAdmin(champ) {
+          return (this.joueurs || []).reduce((s, j) => s + (champ === 'likes' ? j.likes.length : Number(j[champ]) || 0), 0);
+        },
+        etatCaseJoueur(j, d) {
+          const o = j.ouvertures.find(x => x.jour === d);
+          if (o) return o.a_l_heure ? 'heure' : 'retard';
+          return d <= this.jourCourant ? 'manquee' : '';
+        },
+        titreCaseJoueur(j, d) {
+          const o = j.ouvertures.find(x => x.jour === d);
+          if (!o) return d <= this.jourCourant ? `Case ${d} : pas encore ouverte` : `Case ${d} : à venir`;
+          return `Case ${d} : ouverte le ${this.formaterDateHeure(o.le)}${o.a_l_heure ? ' (le jour même)' : ''}`;
+        },
+        formaterDateHeure(d) {
+          return d ? new Date(d).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '—';
+        },
         basculerModeTest(actif) {
           this.modeTest = actif && this.admin;
           if (!this.modeTest) {

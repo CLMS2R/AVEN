@@ -97,9 +97,16 @@ Pour retirer le statut, décochez `admin` (valeur `false`). Seul vous, depuis Su
 
 En mode test, les cases à venir ne sont pas enregistrées : elles ne comptent ni dans les statistiques ni pour les badges, et les likes y sont désactivés. La vitrine affiche aussi la condition de chaque badge.
 
+La fenêtre **🔧 Administration** a trois onglets :
+- **Mode test** : l'interrupteur « Ouvrir toutes les cases » ;
+- **Joueurs** : un résumé (joueurs, cases ouvertes, likes, badges), une recherche par pseudo et une fiche par joueur. Chaque fiche montre ses dates d'inscription et de dernière visite, son temps d'écoute, sa **progression** sur les 24 cases (ouvertes le jour même, en retard, pas encore ouvertes), ses **musiques aimées** et ses **badges** avec leur date ;
+- **Musiques aimées** : chaque chanson aimée, avec le nombre de ♥ et les pseudos des joueurs qui l'ont aimée.
+
+Ces données ne sont envoyées qu'aux comptes cochés `admin` : la fonction `admin_joueurs` refuse tous les autres.
+
 ## Badges
 
-Les 16 badges sont secrets : un joueur ne voit que « Badge secret » tant qu'il ne l'a pas obtenu. Leurs conditions sont listées dans `prive/badges-secrets.md`, et vous les voyez aussi dans la vitrine en mode administrateur.
+Les 17 badges sont secrets : un joueur ne voit que « Badge secret » tant qu'il ne l'a pas obtenu. Leurs conditions sont listées dans `prive/badges-secrets.md`, et vous les voyez aussi dans la vitrine en mode administrateur.
 
 ## Voir les statistiques
 
