@@ -607,7 +607,7 @@
 
     /* ---------- Styles de pseudo (un par badge, numérotés comme les badges) ---------- */
     .sp { display: inline-block; font-weight: 900; line-height: 1.15; }
-    .sp-1, .sp-2, .sp-3, .sp-6, .sp-10, .sp-11, .sp-12, .sp-16, .sp-17 {
+    .sp-1, .sp-2, .sp-3, .sp-6, .sp-10, .sp-11, .sp-12, .sp-16, .sp-18 {
       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
     }
     .sp-1  { background-image: linear-gradient(180deg, #fff, #a8e6ff 60%, #5bb8e8); filter: drop-shadow(0 0 6px rgba(168,230,255,.7)); }
@@ -629,9 +629,12 @@
     .sp-15 { color: #ffd166; font-family: 'Mountains of Christmas', cursive; font-weight: 700; font-size: 1.18em; text-shadow: 0 2px 0 #780000; }
     .sp-16 { background-image: linear-gradient(90deg, #ff5f6d, #ffc371, #47e891, #3fa7ff, #c56cf0, #ff5f6d); background-size: 200% 100%;
              animation: sp-defile 3s linear infinite; }
-    .sp-17 { background-image: linear-gradient(90deg, #b8860b, #fff3b0, #ffd166, #fff3b0, #b8860b); background-size: 200% 100%;
+    .sp-17 { color: #fff; text-shadow: 0 0 6px #ff3344, 0 0 14px #ff3344; animation: sp-gyro 1.6s ease-in-out infinite; }
+    .sp-17::before { content: '🛟 '; }
+    .sp-18 { background-image: linear-gradient(90deg, #b8860b, #fff3b0, #ffd166, #fff3b0, #b8860b); background-size: 200% 100%;
              animation: sp-defile 2.4s linear infinite; filter: drop-shadow(0 0 8px rgba(255,209,102,.7)); }
-    .sp-17::before { content: '👑 '; -webkit-text-fill-color: initial; }
+    .sp-18::before { content: '👑 '; -webkit-text-fill-color: initial; }
+    @keyframes sp-gyro { 50% { text-shadow: 0 0 6px #3fa7ff, 0 0 14px #3fa7ff; } }
     @keyframes sp-braise { to { filter: drop-shadow(0 0 11px rgba(255,140,0,.95)); } }
     @keyframes sp-neon { 0%, 17%, 23%, 100% { opacity: 1; } 20% { opacity: .45; } }
     @keyframes sp-glitch { 50% { text-shadow: -2px 0 #00e5ff, 2px 0 #ff2bd6; } }
@@ -865,17 +868,15 @@
       .coucou { bottom: -8px; }
     }
 
-    /* ---------- Chaos de la 24e musique (à partir de 52 s) ---------- */
+    /* ---------- Chaos de la 24e musique (à partir de 52 s, 2 screamers après 53 s) ---------- */
     .screamer {
       position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; overflow: hidden; cursor: pointer;
       background: radial-gradient(circle at 50% 50%, rgba(90,0,0,.9) 0%, rgba(20,0,0,.97) 55%, #000 80%);
     }
-    .screamer svg { width: min(96vmin, 960px); height: auto; animation: surgit .11s cubic-bezier(.2,2.2,.4,1) both, tremble .09s linear .11s infinite; }
-    .screamer.boule svg { animation: fonce .32s cubic-bezier(.5,0,.8,.4) both, tremble .09s linear .32s infinite; }
+    .screamer svg { width: min(84vmin, 860px); height: auto; animation: surgit .11s cubic-bezier(.2,2.2,.4,1) both, tremble .09s linear .11s infinite; }
     @keyframes surgit { from { transform: scale(.25); } to { transform: scale(1.12); } }
-    @keyframes fonce { from { transform: scale(.04) translate(40vw, 30vh); } to { transform: scale(1.15); } }
     @keyframes tremble { 25% { translate: -7px 4px; } 50% { translate: 6px -5px; } 75% { translate: -4px -6px; } }
-    .screamer .yeux-luisants { filter: drop-shadow(0 0 10px #ff1a1a) drop-shadow(0 0 26px #ff0000); }
+    .screamer .yeux-luisants { filter: drop-shadow(0 0 8px #ff1a1a) drop-shadow(0 0 24px #ff0000); }
     .seisme { animation: seisme .6s linear; }
     @keyframes seisme {
       10% { translate: -9px 4px; rotate: -.6deg; } 25% { translate: 8px -6px; rotate: .7deg; } 40% { translate: -6px -4px; rotate: -.4deg; }
@@ -893,7 +894,7 @@
     }
     .icone.fuyant { transition: translate .18s cubic-bezier(.3,1.6,.5,1); }
     @media (prefers-reduced-motion: reduce) {
-      .screamer svg, .screamer.boule svg { animation: apparait .2s ease both; }
+      .screamer svg { animation: apparait .2s ease both; }
       .seisme, .chaos-page .app, .lecteur.chaos .titre-texte h2 { animation: none; }
       .lecteur.chaos .socle.lecture .vinyle { animation-duration: 1.2s; animation-timing-function: linear; }
     }
@@ -979,7 +980,7 @@
 
       <footer>
         Fait avec Vue.js et beaucoup de vin chaud.<br />
-        <small style="opacity:.6">version du 7 décembre · chaos de la 24 (52 s)</small><br />
+        <small style="opacity:.6">version du 7 décembre · lutins screamers</small><br />
         <button v-if="admin" class="lien-admin" @click="fenetreAdmin = true">🔧 Administration</button>
       </footer>
     </div>
@@ -1375,9 +1376,8 @@
     <div v-if="bulle" class="bulle-lutin" :style="{ left: bulle.x + 'px', top: bulle.y + 'px' }">{{ bulle.texte }}</div>
 
     <!-- Screamers de la 24e case -->
-    <div v-if="screamer" class="screamer" :class="screamer" @click="screamer = null" aria-hidden="true">
-      <lutin-effrayant v-if="screamer === 'lutin'"></lutin-effrayant>
-      <boule-monstre v-else></boule-monstre>
+    <div v-if="screamer" class="screamer" @pointerdown="attraperLutin" aria-hidden="true">
+      <lutin-effrayant></lutin-effrayant>
     </div>
 
     <!-- Case 24 : célébration d'ouverture -->
@@ -1428,7 +1428,7 @@
     // (aucun nom de badge ici, pour ne rien dévoiler des badges secrets)
     const STYLES = ['Givre', 'Bonbon', 'Aurore', 'Nuit étoilée', 'Turbo', 'Braise', 'Sapin doré', 'Velours',
                     'Néon', 'Argent', 'Or massif', 'Sucre d\'orge', 'Partition', 'Glitch', 'Calligraphie',
-                    'Arc-en-ciel', 'Couronne'].map((nom, i) => ({ ordre: i + 1, nom }));
+                    'Arc-en-ciel', 'Gyrophare', 'Couronne'].map((nom, i) => ({ ordre: i + 1, nom }));
 
     const BASE = () => SUPABASE_URL.replace(/\/$/, '');
 
@@ -1515,11 +1515,12 @@
           MALICES,
           indexMalice: 0,
           chaos: false,           // à partir de 52 s de la 24e musique
-          screamer: null,         // 'lutin' | 'boule'
+          screamer: false,        // lutin screamer affiché
           secousse: false,
           fuites: 0,              // le bouton ✕ s'enfuit 3 fois
           fuiteFermer: '0px 0px',
           boules: [],
+          frayeurs: null,         // { a: [t1, t2], faites, derniere } : 2 screamers par ouverture de la case 24
           bulle: null,
           radio: false,
           filtreRadio: 'tout',    // 'tout' : toutes les découvertes · 'aimes' : coups de cœur
@@ -1857,7 +1858,7 @@
               api('toquer', { p_visiteur: this.visiteur, p_jour: jour }).then(r => this.celebrer(r.nouveaux)).catch(console.error);
             return;
           }
-          if (jour === 24) { this.lancerIntroNoel(); this.preparerSon(); }
+          if (jour === 24) { this.lancerIntroNoel(); this.preparerSon(); this.frayeurs = { a: null, faites: 0, derniere: 0 }; }
           this.lancer(jour);
         },
 
@@ -1867,41 +1868,51 @@
           const t = audio.currentTime || 0;
           if (!this.chaos && t >= 52 && !audio.paused) this.demarrerChaos();
           else if (this.chaos && t < 51) this.arreterChaos();         // retour en arrière : tout se calme
+          this.verifierFrayeur(t);
+        },
+        // 2 screamers par écoute, à des instants tirés au hasard entre 53 s et la fin du morceau
+        verifierFrayeur(t) {
+          const f = this.frayeurs;
+          if (!f || this.radio || !this.chaos || audio.paused || this.screamer || f.faites >= 2) return;
+          if (!f.a) {
+            const fin = Math.max(54, (isFinite(audio.duration) ? audio.duration : 180) - 2);
+            const ecart = Math.min(8, (fin - 53) / 2);
+            const t1 = 53 + Math.random() * (fin - 53 - ecart);
+            f.a = [t1, t1 + ecart + Math.random() * (fin - t1 - ecart)];
+          }
+          // un saut en avant ne déclenche pas les deux d'un coup
+          if (t >= f.a[f.faites] && Date.now() - f.derniere > 6000) {
+            f.faites++; f.derniere = Date.now();
+            this.frayeur();
+          }
         },
         demarrerChaos() {
           this.chaos = true; this.fuites = 0; this.fuiteFermer = '0px 0px';
           this.introNoel = false;
           document.documentElement.classList.add('chaos-page');
-          this.frayeur('lutin');
-          this.planifierFrayeur();
+          this.secouer();
           clearInterval(this._seismes);
           this._seismes = setInterval(() => { if (this.chaos && this.enLecture && Math.random() < .55) this.secouer(); }, 3500);
         },
         arreterChaos() {
-          this.chaos = false; this.screamer = null; this.secousse = false; this.fuiteFermer = '0px 0px';
-          clearTimeout(this._frayeur); clearInterval(this._seismes);
+          this.chaos = false; this.screamer = false; this.secousse = false; this.fuiteFermer = '0px 0px';
+          clearInterval(this._seismes);
           document.documentElement.classList.remove('chaos-page');
         },
-        planifierFrayeur() {
-          clearTimeout(this._frayeur);
-          this._frayeur = setTimeout(() => {
-            if (!this.chaos) return;
-            if (this.enLecture && !this.screamer) this.frayeur(this._dernier === 'lutin' ? 'boule' : 'lutin');
-            this.planifierFrayeur();
-          }, 9000 + Math.random() * 6000);
+        frayeur() {
+          this.screamer = true;
+          this.crier();
+          this.secouer();
+          audio.volume = audio.volume * .3;                                 // la musique s'efface sous le cri
+          clearTimeout(this._finCri);
+          this._finCri = setTimeout(() => { this.screamer = false; audio.volume = this.volume / 100; }, 1500);
         },
-        frayeur(type) {
-          this._dernier = type;
-          const lancer = () => {
-            if (!this.chaos) return;
-            this.screamer = type;
-            this.crier(type);
-            this.secouer();
-            const v = audio.volume; audio.volume = v * .3;                 // la musique s'efface sous le cri
-            clearTimeout(this._finCri);
-            this._finCri = setTimeout(() => { this.screamer = null; audio.volume = this.volume / 100; }, 1500);
-          };
-          if (type === 'boule') { this.lancerBoule(); setTimeout(lancer, 420); } else lancer();
+        // Cliquer sur le lutin screamer le chasse (et peut rapporter quelque chose…)
+        attraperLutin() {
+          clearTimeout(this._finCri);
+          this.screamer = false; audio.volume = this.volume / 100;
+          if (this.pseudo)
+            api('attraper', { p_visiteur: this.visiteur }).then(r => r && this.celebrer(r.nouveaux)).catch(console.error);
         },
         secouer() {
           this.secousse = false;
@@ -1914,7 +1925,7 @@
             if (this._ctx.state === 'suspended') this._ctx.resume();
           } catch (e) { /* pas de Web Audio : screamers muets */ }
         },
-        crier(type) {
+        crier() {
           const ctx = this._ctx;
           if (!ctx) return;
           try {
@@ -1930,7 +1941,7 @@
             env.gain.setValueAtTime(max, t + .75);
             env.gain.exponentialRampToValueAtTime(.0001, t + 1.35);
             env.connect(limite);
-            const base = type === 'boule' ? 330 : 520;
+            const base = 520;
             for (const desaccord of [0, 23, -17]) {
               const o = ctx.createOscillator(); o.type = 'sawtooth'; o.detune.value = desaccord;
               o.frequency.setValueAtTime(base, t);
@@ -1944,8 +1955,8 @@
             const tampon = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 1.4), ctx.sampleRate), d = tampon.getChannelData(0);
             for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
             const bruit = ctx.createBufferSource(); bruit.buffer = tampon;
-            const fb = ctx.createBiquadFilter(); fb.type = 'highpass'; fb.frequency.value = type === 'boule' ? 900 : 2600;
-            const gb = ctx.createGain(); gb.gain.value = type === 'boule' ? .5 : .3;
+            const fb = ctx.createBiquadFilter(); fb.type = 'highpass'; fb.frequency.value = 2600;
+            const gb = ctx.createGain(); gb.gain.value = .3;
             bruit.connect(fb); fb.connect(gb); gb.connect(env); bruit.start(t);
           } catch (e) { /* tant pis pour le cri */ }
         },
@@ -2090,6 +2101,7 @@
         async lancer(jour, depuisRadio = false) {
           if (!jour || !this.musiques[jour]) return;
           if (!depuisRadio) this.radio = false;      // choisir une case quitte la radio
+          if (depuisRadio || jour !== 24) this.frayeurs = null;   // screamers : seulement après ouverture de la case 24
           this.envoyerEcoute();
           if (!this.estOuverte(jour)) {
             this.ouvertes.push(jour);
@@ -2269,50 +2281,178 @@
         setInterval(() => this.verifierChaos(), 1000);    // change de morceau, fin, etc.
       }
     })
-    // Screamer : lutin monstrueux (dessin original)
+    // Screamer : lutin monstrueux, dessin original détaillé
     .component('lutin-effrayant', {
       template: `
-        <svg viewBox="0 0 200 200" aria-hidden="true">
+        <svg viewBox="0 0 400 420" aria-hidden="true">
           <defs>
-            <radialGradient id="peau-morte" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#c9d6a0"/><stop offset=".7" stop-color="#7d8f55"/><stop offset="1" stop-color="#2f3a1c"/></radialGradient>
-            <radialGradient id="oeil-rouge" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6a8"/><stop offset=".25" stop-color="#ff2a00"/><stop offset="1" stop-color="#4a0000"/></radialGradient>
+            <radialGradient id="se-peau" cx="50%" cy="42%" r="62%">
+              <stop offset="0" stop-color="#d9dcae"/><stop offset=".45" stop-color="#a3ab72"/>
+              <stop offset=".8" stop-color="#5d6b3a"/><stop offset="1" stop-color="#242c12"/>
+            </radialGradient>
+            <linearGradient id="se-oreille" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#4d5a2c"/><stop offset=".7" stop-color="#97a065"/><stop offset="1" stop-color="#6b7842"/>
+            </linearGradient>
+            <linearGradient id="se-bonnet" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#8e0d18"/><stop offset=".5" stop-color="#5a060d"/><stop offset="1" stop-color="#260205"/>
+            </linearGradient>
+            <linearGradient id="se-fourrure" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f1ead6"/><stop offset=".6" stop-color="#c8bc9c"/><stop offset="1" stop-color="#7d7258"/>
+            </linearGradient>
+            <radialGradient id="se-iris" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#fffbd0"/><stop offset=".18" stop-color="#ffcc33"/>
+              <stop offset=".5" stop-color="#ff2a00"/><stop offset="1" stop-color="#3d0000"/>
+            </radialGradient>
+            <radialGradient id="se-blanc-oeil" cx="45%" cy="40%" r="60%">
+              <stop offset="0" stop-color="#fff4c4"/><stop offset=".7" stop-color="#d8c48a"/><stop offset="1" stop-color="#7a5a2a"/>
+            </radialGradient>
+            <radialGradient id="se-bouche" cx="50%" cy="30%" r="70%">
+              <stop offset="0" stop-color="#4a0008"/><stop offset=".6" stop-color="#1a0003"/><stop offset="1" stop-color="#000"/>
+            </radialGradient>
+            <linearGradient id="se-dent" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fffbe8"/><stop offset=".7" stop-color="#e3d6a8"/><stop offset="1" stop-color="#a08a50"/>
+            </linearGradient>
+            <linearGradient id="se-griffe" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3a3020"/><stop offset="1" stop-color="#0e0b06"/>
+            </linearGradient>
+            <linearGradient id="se-nez" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#4f5a2a"/><stop offset=".45" stop-color="#9aa266"/><stop offset="1" stop-color="#5d6834"/>
+            </linearGradient>
+            <filter id="se-flou" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+            <filter id="se-grain" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="bruit"/>
+              <feColorMatrix in="bruit" type="matrix" values="0 0 0 0 .12  0 0 0 0 .14  0 0 0 0 .05  0 0 0 .55 0" result="taches"/>
+              <feComposite in="taches" in2="SourceGraphic" operator="in" result="grain"/>
+              <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="grain"/></feMerge>
+            </filter>
           </defs>
-          <path d="M36 62 C42 16 112 -6 170 18 C150 26 142 40 150 60 L158 50 L150 70 L160 64 Z" fill="#5c0a10"/>
-          <path d="M34 60 L44 52 L52 63 L62 50 L72 62 L84 49 L96 61 L108 48 L120 60 L134 47 L146 60 L160 52 L164 66 L30 72 Z" fill="#e8e0d0"/>
-          <path d="M40 100 L-2 52 L30 118 Z" fill="#7d8f55"/><path d="M160 100 L202 52 L170 118 Z" fill="#7d8f55"/>
-          <ellipse cx="100" cy="118" rx="66" ry="70" fill="url(#peau-morte)"/>
-          <path d="M52 82 L88 98" stroke="#1a1a0a" stroke-width="7" stroke-linecap="round"/>
-          <path d="M148 82 L112 98" stroke="#1a1a0a" stroke-width="7" stroke-linecap="round"/>
-          <ellipse cx="72" cy="108" rx="20" ry="15" fill="#0b0b04"/><ellipse cx="128" cy="108" rx="20" ry="15" fill="#0b0b04"/>
-          <g class="yeux-luisants"><circle cx="74" cy="108" r="9" fill="url(#oeil-rouge)"/><circle cx="126" cy="108" r="9" fill="url(#oeil-rouge)"/>
-            <ellipse cx="74" cy="108" rx="1.8" ry="7" fill="#000"/><ellipse cx="126" cy="108" rx="1.8" ry="7" fill="#000"/></g>
-          <path d="M94 122 L100 134 L106 122" fill="none" stroke="#2f3a1c" stroke-width="3"/>
-          <path d="M48 146 Q100 132 152 146 Q146 196 100 198 Q54 196 48 146 Z" fill="#2a0004"/>
-          <path d="M52 147 L60 166 L68 145 L76 168 L84 143 L92 170 L100 142 L108 170 L116 143 L124 168 L132 145 L140 166 L148 147 Z" fill="#f4f0e0"/>
-          <path d="M60 190 L68 172 L76 192 L86 174 L96 196 L104 174 L114 196 L124 174 L132 190 L140 176 L146 186 Q120 199 100 199 Q76 199 60 190 Z" fill="#e8e2cc"/>
-          <path d="M62 150 Q60 175 66 182" stroke="#7a0010" stroke-width="2" fill="none" opacity=".8"/>
-          <path d="M138 150 Q141 172 135 184" stroke="#7a0010" stroke-width="2" fill="none" opacity=".8"/>
-        </svg>`
-    })
-    // Screamer : boule de neige monstrueuse (dessin original)
-    .component('boule-monstre', {
-      template: `
-        <svg viewBox="0 0 200 200" aria-hidden="true">
-          <defs>
-            <radialGradient id="neige-sale" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cfdcec"/><stop offset="1" stop-color="#5d7593"/></radialGradient>
-            <radialGradient id="braise" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ff3b1f"/><stop offset="1" stop-color="#3a0000"/></radialGradient>
-          </defs>
-          <g fill="#dfe9f5">
-            <path d="M100 2 L108 26 L92 26 Z"/><path d="M168 30 L156 52 L146 40 Z"/><path d="M198 100 L174 108 L174 92 Z"/>
-            <path d="M32 30 L54 40 L44 52 Z"/><path d="M2 100 L26 92 L26 108 Z"/><path d="M168 170 L146 160 L156 148 Z"/><path d="M32 170 L44 148 L54 160 Z"/>
+
+          <!-- oreilles pointues, veinées -->
+          <path d="M104 196 C70 170 34 128 4 86 C30 140 46 182 66 214 C80 236 96 246 112 250 Z" fill="url(#se-oreille)" stroke="#232b10" stroke-width="2"/>
+          <path d="M98 206 C74 186 46 152 24 118 C46 160 64 196 84 220 Z" fill="#3a1a12" opacity=".55"/>
+          <path d="M92 214 C72 196 54 170 40 146 M80 226 C66 214 56 200 48 186" stroke="#7a1a18" stroke-width="1.4" fill="none" opacity=".7"/>
+          <path d="M296 196 C330 170 366 128 396 86 C370 140 354 182 334 214 C320 236 304 246 288 250 Z" fill="url(#se-oreille)" stroke="#232b10" stroke-width="2"/>
+          <path d="M302 206 C326 186 354 152 376 118 C354 160 336 196 316 220 Z" fill="#3a1a12" opacity=".55"/>
+          <path d="M308 214 C328 196 346 170 360 146 M320 226 C334 214 344 200 352 186" stroke="#7a1a18" stroke-width="1.4" fill="none" opacity=".7"/>
+          <path d="M22 108 l-6 -6 M30 124 l-7 -2" stroke="#232b10" stroke-width="2"/>
+
+          <!-- tête -->
+          <g filter="url(#se-grain)">
+            <path d="M200 120 C292 120 334 182 326 248 C318 314 274 384 200 404 C126 384 82 314 74 248 C66 182 108 120 200 120 Z"
+                  fill="url(#se-peau)" stroke="#1d240c" stroke-width="2.5"/>
           </g>
-          <circle cx="100" cy="100" r="80" fill="url(#neige-sale)"/>
-          <path d="M60 46 L74 66 L66 80 M140 40 L128 62 L138 72 M150 120 L134 128" stroke="#8aa0bc" stroke-width="2.5" fill="none"/>
-          <path d="M46 76 L90 92 L50 98 Z" fill="#101820"/><path d="M154 76 L110 92 L150 98 Z" fill="#101820"/>
-          <g class="yeux-luisants"><ellipse cx="66" cy="89" rx="12" ry="5" fill="url(#braise)"/><ellipse cx="134" cy="89" rx="12" ry="5" fill="url(#braise)"/></g>
-          <path d="M40 118 Q100 96 160 118 Q154 176 100 182 Q46 176 40 118 Z" fill="#1b0006"/>
-          <path d="M44 119 L52 146 L60 117 L68 152 L78 113 L88 158 L100 111 L112 158 L122 113 L132 152 L140 117 L148 146 L156 119 Z" fill="#e9f6ff" stroke="#9fc4e8" stroke-width="1.5"/>
-          <path d="M60 172 L68 150 L78 176 L90 152 L100 180 L110 152 L122 176 L132 150 L140 172 Q120 182 100 182 Q80 182 60 172 Z" fill="#d7ecff" stroke="#9fc4e8" stroke-width="1.5"/>
+          <!-- creux des joues et des tempes -->
+          <ellipse cx="118" cy="292" rx="26" ry="44" fill="#2a3312" opacity=".5" filter="url(#se-flou)"/>
+          <ellipse cx="282" cy="292" rx="26" ry="44" fill="#2a3312" opacity=".5" filter="url(#se-flou)"/>
+          <ellipse cx="104" cy="214" rx="14" ry="26" fill="#2a3312" opacity=".45" filter="url(#se-flou)"/>
+          <ellipse cx="296" cy="214" rx="14" ry="26" fill="#2a3312" opacity=".45" filter="url(#se-flou)"/>
+          <!-- rides du front -->
+          <g stroke="#3b4520" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8">
+            <path d="M150 178 Q200 166 250 178"/><path d="M140 192 Q172 184 192 190"/><path d="M208 190 Q230 184 260 192"/>
+            <path d="M196 196 L200 214 L204 196"/>
+          </g>
+          <!-- cicatrice recousue -->
+          <path d="M262 166 L296 236" stroke="#6b1a14" stroke-width="3" fill="none"/>
+          <g stroke="#1a1006" stroke-width="2"><path d="M266 180 l12 -6"/><path d="M273 195 l12 -6"/><path d="M280 210 l12 -6"/><path d="M287 225 l12 -6"/></g>
+
+          <!-- orbites creusées -->
+          <ellipse cx="148" cy="232" rx="42" ry="32" fill="#0d1004" opacity=".85" filter="url(#se-flou)"/>
+          <ellipse cx="252" cy="232" rx="42" ry="32" fill="#0d1004" opacity=".85" filter="url(#se-flou)"/>
+          <!-- yeux injectés -->
+          <g>
+            <ellipse cx="150" cy="234" rx="30" ry="21" fill="url(#se-blanc-oeil)"/>
+            <ellipse cx="250" cy="234" rx="30" ry="21" fill="url(#se-blanc-oeil)"/>
+            <g stroke="#b3120c" stroke-width="1.3" fill="none" opacity=".85">
+              <path d="M122 232 q8 -2 12 3 q4 -4 9 -2"/><path d="M124 242 q7 0 10 -4"/><path d="M176 228 q-6 2 -10 -1"/><path d="M178 240 q-8 -1 -11 3"/>
+              <path d="M222 232 q8 -2 12 3"/><path d="M224 242 q7 0 10 -4 q3 3 6 1"/><path d="M278 228 q-6 2 -10 -1"/><path d="M278 240 q-8 -1 -11 3"/>
+            </g>
+            <g class="yeux-luisants">
+              <circle cx="152" cy="236" r="15" fill="url(#se-iris)"/><circle cx="248" cy="236" r="15" fill="url(#se-iris)"/>
+              <ellipse cx="152" cy="236" rx="3.2" ry="13" fill="#000"/><ellipse cx="248" cy="236" rx="3.2" ry="13" fill="#000"/>
+            </g>
+            <circle cx="146" cy="229" r="3" fill="#fff" opacity=".9"/><circle cx="242" cy="229" r="3" fill="#fff" opacity=".9"/>
+            <!-- paupières lourdes -->
+            <path d="M118 228 Q150 200 182 226 Q150 214 118 228 Z" fill="#4b5728"/>
+            <path d="M218 226 Q250 200 282 228 Q250 214 218 226 Z" fill="#4b5728"/>
+          </g>
+          <!-- sourcils broussailleux -->
+          <path d="M104 206 L118 192 L126 202 L136 188 L144 200 L156 188 L162 202 L176 196 L192 214 L176 210 L160 214 L140 210 L120 214 Z" fill="#e7e1cf" stroke="#6d6650" stroke-width="1.5"/>
+          <path d="M296 206 L282 192 L274 202 L264 188 L256 200 L244 188 L238 202 L224 196 L208 214 L224 210 L240 214 L260 210 L280 214 Z" fill="#e7e1cf" stroke="#6d6650" stroke-width="1.5"/>
+
+          <!-- long nez crochu -->
+          <ellipse cx="206" cy="316" rx="30" ry="9" fill="#1d240c" opacity=".55" filter="url(#se-flou)"/>
+          <path d="M190 222 C184 250 172 282 182 302 C190 318 216 324 230 312 C240 302 234 284 222 284 C215 284 212 290 214 295 C208 270 210 246 210 222 Z"
+                fill="url(#se-nez)" stroke="#2a3312" stroke-width="2"/>
+          <path d="M200 230 C198 254 196 276 204 292" stroke="#c9cd96" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>
+          <ellipse cx="196" cy="306" rx="5" ry="3" fill="#1a1d08"/><ellipse cx="216" cy="308" rx="4" ry="2.6" fill="#1a1d08"/>
+          <!-- verrues -->
+          <circle cx="222" cy="270" r="5" fill="#6d7440"/><circle cx="221" cy="268.5" r="1.6" fill="#c6c993"/>
+          <circle cx="112" cy="268" r="6" fill="#6d7440"/><circle cx="110" cy="266" r="1.8" fill="#c6c993"/>
+          <path d="M112 262 l-2 -9 M114 262 l3 -8" stroke="#2a2a1a" stroke-width="1"/>
+          <circle cx="286" cy="330" r="4" fill="#6d7440"/>
+
+          <!-- sourire démesuré -->
+          <path d="M98 300 C140 322 260 322 302 300 C298 352 262 392 200 396 C138 392 102 352 98 300 Z" fill="url(#se-bouche)" stroke="#1a0004" stroke-width="3"/>
+          <!-- gencives -->
+          <path d="M104 304 C150 326 250 326 296 304 L292 318 C250 336 150 336 108 318 Z" fill="#8c1a26"/>
+          <path d="M126 378 C160 390 240 390 274 378 L268 368 C236 378 164 378 132 368 Z" fill="#7a1420"/>
+          <!-- langue -->
+          <path d="M156 384 C162 356 238 356 244 384 C230 392 170 392 156 384 Z" fill="#a3202e"/>
+          <path d="M200 362 L200 386" stroke="#5c0a14" stroke-width="2"/>
+          <!-- dents du haut, pointues et inégales -->
+          <g fill="url(#se-dent)" stroke="#5c4a20" stroke-width="1.2">
+            <path d="M108 312 L116 340 L124 318 Z"/><path d="M124 318 L134 352 L144 322 Z"/><path d="M144 322 L152 346 L160 324 Z"/>
+            <path d="M160 324 L170 362 L180 326 Z"/><path d="M180 326 L188 350 L196 327 Z"/><path d="M196 327 L204 356 L212 327 Z"/>
+            <path d="M212 327 L220 348 L228 326 Z"/><path d="M228 326 L238 364 L248 324 Z"/><path d="M248 324 L256 346 L264 322 Z"/>
+            <path d="M264 322 L274 350 L284 318 Z"/><path d="M284 318 L290 336 L294 312 Z"/>
+          </g>
+          <!-- dents du bas -->
+          <g fill="url(#se-dent)" stroke="#5c4a20" stroke-width="1.2">
+            <path d="M132 370 L140 346 L148 374 Z"/><path d="M148 374 L158 352 L166 377 Z"/><path d="M166 377 L176 354 L186 379 Z"/>
+            <path d="M214 379 L224 354 L234 377 Z"/><path d="M234 377 L242 352 L252 374 Z"/><path d="M252 374 L260 346 L268 370 Z"/>
+          </g>
+          <!-- bave -->
+          <path d="M138 352 C136 372 138 392 134 414" stroke="#cfe6d2" stroke-width="3" fill="none" opacity=".65" stroke-linecap="round"/>
+          <circle cx="134" cy="415" r="4" fill="#cfe6d2" opacity=".65"/>
+          <path d="M258 350 C262 366 262 380 266 394" stroke="#cfe6d2" stroke-width="2.4" fill="none" opacity=".55" stroke-linecap="round"/>
+          <!-- commissures -->
+          <path d="M98 300 C92 292 90 284 94 278 M302 300 C308 292 310 284 306 278" stroke="#1d240c" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+          <!-- bonnet de lutin déchiré -->
+          <path d="M84 150 C96 74 160 28 250 24 C300 22 340 40 368 70 C350 66 330 72 318 90 C340 96 352 112 350 132 C338 120 326 118 316 124 L318 150 Z"
+                fill="url(#se-bonnet)" stroke="#1a0103" stroke-width="2.5"/>
+          <path d="M140 140 C150 96 186 62 240 50 M200 144 C214 106 248 80 292 74" stroke="#2c0206" stroke-width="3" fill="none" opacity=".8"/>
+          <path d="M120 126 l14 -10 l-4 14 l12 -6" stroke="#c8a87a" stroke-width="2" fill="none"/>
+          <path d="M262 60 l10 12 l6 -8 l8 12" stroke="#c8a87a" stroke-width="2" fill="none"/>
+          <!-- trou dans le bonnet -->
+          <path d="M232 96 L246 88 L256 100 L244 112 L236 108 Z" fill="#0c0002"/>
+          <!-- pompon pendouillant, sale -->
+          <path d="M358 76 C370 100 372 120 366 144" stroke="#5a060d" stroke-width="4" fill="none"/>
+          <g fill="url(#se-fourrure)" stroke="#6d6248" stroke-width="1.2">
+            <circle cx="366" cy="162" r="20"/><circle cx="352" cy="152" r="10"/><circle cx="380" cy="152" r="10"/><circle cx="366" cy="180" r="9"/>
+          </g>
+          <!-- bordure en fourrure, en touffes -->
+          <path d="M74 152 C66 138 80 126 92 134 C96 120 116 118 122 130 C130 118 150 118 156 130 C164 118 184 118 190 130 C198 118 218 118 224 130
+                   C232 118 252 118 258 130 C266 118 286 118 292 130 C300 120 318 124 318 136 C332 130 342 144 330 156
+                   C336 170 322 180 310 172 C302 184 282 182 278 172 C270 184 250 184 246 172 C238 184 218 184 214 172
+                   C206 184 186 184 182 172 C174 184 154 184 150 172 C142 184 122 184 118 172 C108 182 90 178 90 166 C78 170 68 162 74 152 Z"
+                fill="url(#se-fourrure)" stroke="#6d6248" stroke-width="2"/>
+          <g stroke="#9c9074" stroke-width="1.3" fill="none">
+            <path d="M108 148 q6 10 2 20"/><path d="M150 146 q6 10 2 20"/><path d="M196 146 q6 10 2 20"/><path d="M240 146 q6 10 2 20"/><path d="M284 148 q6 10 2 20"/>
+          </g>
+          <circle cx="300" cy="150" r="5" fill="#5a3a20" opacity=".6"/><circle cx="160" cy="158" r="4" fill="#5a3a20" opacity=".5"/>
+
+          <!-- mains griffues agrippées au bord -->
+          <g stroke="#1d240c" stroke-width="2">
+            <path d="M10 420 C14 382 30 352 52 340 C60 336 66 344 60 352 C52 364 48 376 50 388 L66 360 C72 350 82 356 78 366 L64 398
+                     L86 372 C92 364 102 372 96 380 L76 410 L98 394 C104 390 110 398 104 404 L86 420 Z" fill="#8a9358"/>
+            <path d="M390 420 C386 382 370 352 348 340 C340 336 334 344 340 352 C348 364 352 376 350 388 L334 360 C328 350 318 356 322 366 L336 398
+                     L314 372 C308 364 298 372 304 380 L324 410 L302 394 C296 390 290 398 296 404 L314 420 Z" fill="#8a9358"/>
+          </g>
+          <g fill="url(#se-griffe)">
+            <path d="M54 338 L48 316 L62 344 Z"/><path d="M72 354 L72 330 L80 360 Z"/><path d="M92 370 L98 348 L98 378 Z"/><path d="M102 392 L114 376 L106 400 Z"/>
+            <path d="M346 338 L352 316 L338 344 Z"/><path d="M328 354 L328 330 L320 360 Z"/><path d="M308 370 L302 348 L302 378 Z"/><path d="M298 392 L286 376 L294 400 Z"/>
+          </g>
         </svg>`
     })
     // Lutin de Noël : dessin original en SVG (couleur de la tunique au choix)
