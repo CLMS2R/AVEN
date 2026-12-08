@@ -300,6 +300,21 @@
     .aimer svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .25s; }
     .aimer.actif { background: var(--rouge); border-color: var(--rouge); color: #fff; }
     .aimer.actif svg { fill: currentColor; transform: scale(1.15); }
+    .fans-bouton { padding: .45rem .7rem; margin-left: -.35rem; font-size: 1rem; }
+    .fans-bouton.actif { background: rgba(255,209,102,.25); border-color: var(--or); }
+    .fans {
+      position: absolute; left: 1rem; right: 1rem; bottom: 1rem; z-index: 13; max-height: 55%; overflow: auto;
+      background: rgba(13,27,42,.97); border: 1px solid rgba(255,209,102,.45); border-radius: 18px;
+      padding: .8rem 1rem; box-shadow: 0 12px 40px rgba(0,0,0,.55); animation: fans-monte .25s ease;
+    }
+    @keyframes fans-monte { from { transform: translateY(12px); opacity: 0; } }
+    .fans-tete { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; color: var(--or); }
+    .fans ul { list-style: none; display: flex; flex-wrap: wrap; gap: .45rem; }
+    .fans li { background: rgba(255,255,255,.07); border-radius: 999px; padding: .3rem .75rem; font-weight: 800;
+               display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; overflow: hidden; }
+    .fans li .sp { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fans-vide { opacity: .8; font-size: .9rem; }
+    .reduit .fans, .reduit .fans-bouton { display: none; }
 
     /* barre de progression façon guirlande */
     .progression { grid-area: progression; }
@@ -860,6 +875,23 @@
           <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
           {{ likes[jourEnCours] || 0 }}
         </button>
+        <button v-if="mesLikes.includes(jourEnCours)" class="aimer fans-bouton" :class="{ actif: fans && fans.jour === jourEnCours }"
+                @click="voirFans" title="Qui aime aussi cette musique ?" aria-label="Qui aime aussi cette musique ?">👥</button>
+      </div>
+
+      <div v-if="fans && fans.jour === jourEnCours && mesLikes.includes(jourEnCours)" class="fans" role="dialog" aria-label="Ils aiment aussi">
+        <div class="fans-tete">
+          <strong>♥ Ils aiment aussi</strong>
+          <button class="icone" @click="fans = null" aria-label="Fermer la liste">✕</button>
+        </div>
+        <p v-if="fans.chargement" class="fans-vide">Chargement…</p>
+        <p v-else-if="!fans.liste.length" class="fans-vide">Personne d'autre pour l'instant… Vous êtes le premier ou la première à l'aimer !</p>
+        <ul v-else>
+          <li v-for="f in fans.liste" :key="f.pseudo">
+            <span :class="classeStyle(f.style)">{{ f.pseudo }}</span>
+            <span v-if="f.admin" class="etiquette-admin">Admin</span>
+          </li>
+        </ul>
       </div>
 
       <figure class="proverbe" v-if="morceau && morceau.proverbe">
@@ -1298,6 +1330,7 @@
           musiques: {},          // jour -> { titre, artiste, id } (seulement les jours arrivés)
           ouvertes: [],
           likes: {},             // jour -> nombre de likes
+          fans: null,            // { jour, chargement, liste } : qui aime aussi la musique en cours
           mesLikes: [],
           jourServeur: 0,        // 0 : avant décembre · 1..24 · 25 : Noël passé
           etroit: ecranEtroit.matches,
@@ -1810,7 +1843,21 @@
             this.likes = { ...this.likes, [jour]: r.total };
             this.celebrer(r.nouveaux);
             this.mesLikes = r.aime ? [...this.mesLikes, jour] : this.mesLikes.filter(j => j !== jour);
+            if (this.fans && this.fans.jour === jour) r.aime ? this.voirFans(true) : (this.fans = null);
           } catch (e) { console.error(e); this.afficherToast("😕 Le like n'a pas pu être enregistré."); }
+        },
+        // Liste des joueurs qui aiment aussi la musique en cours (seulement si on l'aime soi-même)
+        async voirFans(rafraichir = false) {
+          const jour = this.jourEnCours;
+          if (!rafraichir && this.fans && this.fans.jour === jour) { this.fans = null; return; }
+          this.fans = { jour, chargement: true, liste: [] };
+          try {
+            const r = await api('qui_aime', { p_visiteur: this.visiteur, p_jour: jour });
+            if (!this.fans || this.fans.jour !== jour) return;
+            if (!r.autorise) { this.fans = null; this.afficherToast('♥ Aimez cette musique pour voir qui l\'aime aussi.'); return; }
+            this.fans = { jour, chargement: false, liste: r.personnes };
+            this.likes = { ...this.likes, [jour]: r.personnes.length + 1 };
+          } catch (e) { console.error(e); this.fans = null; this.afficherToast('😕 La liste n\'a pas pu être chargée.'); }
         },
         envoyerEcoute(quitter = false, complet = false) {
           const secondes = Math.round(this.ecoute);
