@@ -612,8 +612,6 @@
     .indice p { font-family: Georgia, serif; font-style: italic; line-height: 1.45; text-align: center; }
     .mots { grid-area: proverbe; min-width: 0; }
     .reduit .mots { display: none; }
-    .parchemin { position: absolute; bottom: 4px; left: 5px; font-size: .85rem; line-height: 1; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
-    .f-petit .parchemin { font-size: .7rem; }
     @media (max-height: 780px) { .socle { width: min(210px, 46vw); } }
 
     /* ---------- Onglet Proverbes (administration) ---------- */
@@ -828,7 +826,6 @@
               <span class="jour-badge">{{ jour }}</span>
               <span v-if="jour === jourEnCours && enLecture" class="egaliseur" aria-hidden="true"><i></i><i></i><i></i></span>
               <span v-else-if="likes[jour]" class="coeurs" :class="{ moi: mesLikes.includes(jour) }">♥ {{ likes[jour] }}</span>
-              <span v-if="indices[jour]" class="parchemin" title="Cette case cache un indice">📜</span>
               <span v-if="!infos(jour).image" class="note">🎵</span>
               <span class="titre-mini">{{ infos(jour).titre }}</span>
               <span class="artiste-mini">{{ infos(jour).artiste }}</span>
