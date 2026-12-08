@@ -681,6 +681,9 @@
     .entete-classement { text-align: center; font-size: .88rem; opacity: .8; margin-bottom: .8rem; }
     .podium .qui .sp { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
     .podium .separateur { justify-content: center; background: none; border: none; opacity: .5; padding: 0; }
+    .podium li.admin { opacity: .45; background: rgba(255,255,255,.03); border-style: dashed; }   /* grisé, sans filter */
+    .podium li.admin .score { color: var(--creme); }
+    .podium li.admin .etiquette-admin { background: #6c757d; margin-left: .3rem; vertical-align: middle; }
     .podium li.top1 { background: linear-gradient(90deg, rgba(255,209,102,.18), rgba(255,255,255,.04)); }
     .annonce-badge .style-annonce { display: block; font-size: .78rem; margin-top: .15rem; }
 
@@ -997,13 +1000,13 @@
           <template v-else>
             <p class="entete-classement">{{ classement.joueurs }} joueur{{ classement.joueurs > 1 ? 's' : '' }} · classés par nombre de badges</p>
             <ol class="podium">
-              <li v-for="j in classement.top" :key="j.pseudo" :class="{ moi: j.moi, top1: j.rang === 1 }">
+              <li v-for="j in classement.top.filter(j => !j.admin)" :key="j.pseudo" :class="{ moi: j.moi, top1: j.rang === 1 }">
                 <span class="rang">{{ ['🥇','🥈','🥉'][j.rang - 1] || j.rang }}</span>
                 <span class="qui"><span :class="classeStyle(j.style)">{{ j.pseudo }}</span></span>
                 <span class="cases">{{ j.cases }} case{{ j.cases > 1 ? 's' : '' }}</span>
                 <span class="score">🏅 {{ j.badges }}</span>
               </li>
-              <template v-if="classement.moi && !classement.top.some(j => j.moi)">
+              <template v-if="classement.moi && !classement.moi.admin && !classement.top.some(j => j.moi)">
                 <li class="separateur">⋯</li>
                 <li class="moi">
                   <span class="rang">{{ classement.moi.rang }}</span>
@@ -1012,6 +1015,13 @@
                   <span class="score">🏅 {{ classement.moi.badges }}</span>
                 </li>
               </template>
+              <!-- administrateurs : hors compétition, tout en bas, grisés -->
+              <li v-for="j in classement.top.filter(j => j.admin)" :key="'a-' + j.pseudo" class="admin" :class="{ moi: j.moi }">
+                <span class="rang">–</span>
+                <span class="qui">{{ j.pseudo }} <span class="etiquette-admin">Admin</span></span>
+                <span class="cases">{{ j.cases }} case{{ j.cases > 1 ? 's' : '' }}</span>
+                <span class="score">🏅 0</span>
+              </li>
             </ol>
           </template>
         </template>
