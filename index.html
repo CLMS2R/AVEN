@@ -650,40 +650,7 @@
 
     /* ---------- Styles de pseudo (un par badge, numérotés comme les badges) ---------- */
     .sp { display: inline-block; font-weight: 900; line-height: 1.15; }
-    .sp-1, .sp-2, .sp-3, .sp-6, .sp-10, .sp-11, .sp-12, .sp-16, .sp-19 {
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
-    }
-    .sp-1  { background-image: linear-gradient(180deg, #fff, #a8e6ff 60%, #5bb8e8); filter: drop-shadow(0 0 6px rgba(168,230,255,.7)); }
-    .sp-2  { background-image: linear-gradient(90deg, #ff9ac6, #ff4d6d); }
-    .sp-3  { background-image: linear-gradient(90deg, #ffb347, #ff6f61, #ff9de2); }
-    .sp-4  { color: #dbe4ff; text-shadow: 0 0 4px #7b8cff, 0 0 12px #3a47d5; letter-spacing: .04em; }
-    .sp-5  { color: #fff; font-style: italic; transform: skewX(-8deg);
-             text-shadow: -3px 0 0 rgba(255,209,102,.65), -6px 0 0 rgba(255,209,102,.35), -9px 0 0 rgba(255,209,102,.15); }
-    .sp-6  { background-image: linear-gradient(0deg, #ff3d00, #ffb300 60%, #fff176); filter: drop-shadow(0 0 5px rgba(255,90,0,.8));
-             animation: sp-braise 1.4s ease-in-out infinite alternate; }
-    .sp-7  { color: #74c69d; -webkit-text-stroke: .7px #ffd166; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
-    .sp-8  { color: #ff4d5e; text-shadow: 0 2px 0 #7a0010, 0 0 10px rgba(255,209,102,.45); }
-    .sp-9  { color: #fff; text-shadow: 0 0 4px #ff2fd6, 0 0 10px #ff2fd6, 0 0 20px #ff2fd6; animation: sp-neon 2.6s infinite; }
-    .sp-10 { background-image: linear-gradient(180deg, #f5f7fa, #9aa3ad 50%, #e6e9ee); letter-spacing: .08em; text-transform: uppercase; font-size: .92em; }
-    .sp-11 { background-image: linear-gradient(180deg, #fff3b0, #ffd166 40%, #b8860b 62%, #ffe08a); filter: drop-shadow(0 1px 0 #6b4a00); }
-    .sp-12 { background-image: repeating-linear-gradient(-45deg, #ff3344 0 9px, #fff 9px 18px); filter: drop-shadow(0 0 1px #5a0008) drop-shadow(0 1px 1px rgba(0,0,0,.8)); }
-    .sp-13 { color: #fdf0d5; font-family: Georgia, serif; font-style: italic; font-weight: 700; border-bottom: 2px solid #ffd166; }
-    .sp-14 { color: #fff; text-shadow: 2px 0 #00e5ff, -2px 0 #ff2bd6; animation: sp-glitch 1.8s steps(2) infinite; }
-    .sp-15 { color: #ffd166; font-family: 'Mountains of Christmas', cursive; font-weight: 700; font-size: 1.18em; text-shadow: 0 2px 0 #780000; }
-    .sp-16 { background-image: linear-gradient(90deg, #ff5f6d, #ffc371, #47e891, #3fa7ff, #c56cf0, #ff5f6d); background-size: 200% 100%;
-             animation: sp-defile 3s linear infinite; }
-    .sp-17 { color: #fff; text-shadow: 0 0 6px #ff3344, 0 0 14px #ff3344; animation: sp-gyro 1.6s ease-in-out infinite; }
-    .sp-17::before { content: '🚨 '; }
-    .sp-18 { color: #d8c8a2; font-family: Georgia, serif; font-style: italic; letter-spacing: .04em; text-shadow: 0 0 8px rgba(200,195,180,.55), 0 0 18px rgba(140,140,130,.45); }
-    .sp-18::before { content: '🔍 '; font-style: normal; }
-    .sp-19 { background-image: linear-gradient(90deg, #b8860b, #fff3b0, #ffd166, #fff3b0, #b8860b); background-size: 200% 100%;
-             animation: sp-defile 2.4s linear infinite; }   /* pas de filter : il ferait disparaître la 👑 sur iPhone */
-    .sp-19::before { content: '👑 '; color: #ffd166; -webkit-text-fill-color: #ffd166; }
-    @keyframes sp-gyro { 50% { text-shadow: 0 0 6px #3fa7ff, 0 0 14px #3fa7ff; } }
-    @keyframes sp-braise { to { filter: drop-shadow(0 0 11px rgba(255,140,0,.95)); } }
-    @keyframes sp-neon { 0%, 17%, 23%, 100% { opacity: 1; } 20% { opacity: .45; } }
-    @keyframes sp-glitch { 50% { text-shadow: -2px 0 #00e5ff, 2px 0 #ff2bd6; } }
-    @keyframes sp-defile { to { background-position: 200% 0; } }
+    /* les styles eux-mêmes sont envoyés par la base, une fois débloqués */
     @media (prefers-reduced-motion: reduce) { .sp { animation: none !important; } }
 
     .actions-joueur { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .8rem; }
@@ -1035,11 +1002,11 @@
               <div class="apercu"><span class="sp">{{ pseudo }}</span></div>
               <div class="nom-style">Classique</div>
             </button>
-            <button v-for="s in STYLES" :key="s.ordre" class="carte-style" :class="{ choisi: style === s.ordre }"
+            <button v-for="s in catalogue" :key="s.ordre" class="carte-style" :class="{ choisi: style === s.ordre }"
                     :disabled="!styleDebloque(s.ordre) || envoiStyle" @click="choisirStyle(s.ordre)">
               <template v-if="styleDebloque(s.ordre)">
                 <div class="apercu"><span :class="classeStyle(s.ordre)">{{ pseudo }}</span></div>
-                <div class="nom-style">{{ s.nom }}</div>
+                <div class="nom-style">{{ nomStyle(s.ordre) }}</div>
               </template>
               <template v-else>
                 <div class="apercu">🔒 Style secret</div>
@@ -1264,9 +1231,6 @@
     const TEINTES = ['t-rouge', 't-vert', 't-bleu', 't-or'];
     // Styles de pseudo : le n° correspond au rang du badge qui le débloque
     // (aucun nom de badge ici, pour ne rien dévoiler des badges secrets)
-    const STYLES = ['Givre', 'Bonbon', 'Aurore', 'Nuit étoilée', 'Turbo', 'Braise', 'Sapin doré', 'Velours',
-                    'Néon', 'Argent', 'Or massif', 'Sucre d\'orge', 'Partition', 'Glitch', 'Calligraphie',
-                    'Arc-en-ciel', 'Gyrophare', 'Brouillard', 'Couronne'].map((nom, i) => ({ ordre: i + 1, nom }));
 
     const BASE = () => SUPABASE_URL.replace(/\/$/, '');
 
@@ -1322,7 +1286,7 @@
           classement: null,
           style: null,           // style de pseudo choisi (n° du badge)
           envoiStyle: false,
-          STYLES,
+          stylesConnus: {},      // ordre -> { nom, css } : seulement les styles débloqués ou affichés
           modeAuth: 'inscription',
           formPseudo: '',
           formCode: '',
@@ -1456,6 +1420,7 @@
             this.musiques = Object.fromEntries((etat.musiques || []).map(m => [m.jour, m]));
             this.ouvertes = etat.ouvertes || [];
             this.indices = etat.indices || {};
+            this.ajouterStyles(etat.styles);
             this.jeu = etat.jeu || null;
             this.mesLikes = etat.mes_likes || [];
             this.likes = etat.likes || {};
@@ -1597,6 +1562,7 @@
           if (!gagnes || !gagnes.length) return;
           for (const b of gagnes) {
             if (!this.badges[b.code]) this.badges = { ...this.badges, [b.code]: new Date().toISOString() };
+            if (b.style) this.ajouterStyles({ [b.ordre]: b.style });
             const i = this.catalogue.findIndex(x => x.ordre === b.ordre);
             if (i >= 0) this.catalogue.splice(i, 1, b);
             this.fileAnnonces.push(b);
@@ -1626,12 +1592,23 @@
         },
         async chargerClassement() {
           this.classement = null;
-          try { this.classement = await api('classement', { p_visiteur: this.visiteur }); }
+          try { this.classement = await api('classement', { p_visiteur: this.visiteur }); this.ajouterStyles(this.classement.styles); }
           catch (e) { console.error(e); this.classement = { joueurs: 0, top: [], moi: null }; }
         },
         // ----- styles de pseudo -----
         classeStyle(n) { return n ? `sp sp-${n}` : 'sp'; },
-        nomStyle(n) { const s = STYLES.find(x => x.ordre === n); return s ? s.nom : ''; },
+        nomStyle(n) { const s = this.stylesConnus[n]; return s ? s.nom : ''; },
+        ajouterStyles(liste) {
+          if (!liste) return;
+          const neuf = { ...this.stylesConnus };
+          let change = false;
+          for (const [ordre, s] of Object.entries(liste)) if (s && !neuf[ordre]) { neuf[ordre] = s; change = true; }
+          if (!change) return;
+          this.stylesConnus = neuf;
+          let el = document.getElementById('styles-pseudo');
+          if (!el) { el = document.createElement('style'); el.id = 'styles-pseudo'; document.head.appendChild(el); }
+          el.textContent = Object.values(neuf).map(s => s.css).join('\n');
+        },
         styleDebloque(n) {
           const b = this.catalogue.find(x => x.ordre === n);
           return !!(b && b.code && this.badges[b.code]);
@@ -1886,6 +1863,7 @@
             const r = await api('qui_aime', { p_visiteur: this.visiteur, p_jour: jour });
             if (!this.fans || this.fans.jour !== jour) return;
             if (!r.autorise) { this.fans = null; this.afficherToast('♥ Aimez cette musique pour voir qui l\'aime aussi.'); return; }
+            this.ajouterStyles(r.styles);
             this.fans = { jour, chargement: false, liste: r.personnes };
             this.likes = { ...this.likes, [jour]: r.personnes.length + 1 };
           } catch (e) { console.error(e); this.fans = null; this.afficherToast('😕 La liste n\'a pas pu être chargée.'); }
