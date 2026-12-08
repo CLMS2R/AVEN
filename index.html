@@ -179,11 +179,36 @@
       content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
       background: linear-gradient(145deg, rgba(60,66,80,.55), rgba(15,20,30,.6));
     }
+    /* ---------- Case du jour mise en avant ---------- */
+    .case.aujourdhui { z-index: 2; }
+    .case.aujourdhui:not(.ouverte) { animation: appel 2.2s ease-in-out infinite; }
     .case.aujourdhui:not(.ouverte) .porte {
-      animation: pulse 1.8s ease-in-out infinite;
-      box-shadow: inset 0 0 0 3px var(--or), 0 0 22px rgba(255,209,102,.8);
+      box-shadow: inset 0 0 0 3px var(--or), 0 0 0 2px rgba(255,209,102,.35);
+      animation: halo-jour 2.2s ease-in-out infinite;
+      overflow: hidden;
     }
-    @keyframes pulse { 50% { filter: brightness(1.25); } }
+    .reflet-jour {          /* reflet qui balaie la porte du jour */
+      position: absolute; inset: -40% auto -40% -60%; width: 45%; pointer-events: none; z-index: 1;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
+      transform: skewX(-18deg); animation: reflet-jour 3.2s ease-in-out infinite;
+    }
+    .etiquette-jour {
+      position: absolute; top: -.55rem; left: 50%; transform: translateX(-50%); z-index: 3; pointer-events: none;
+      white-space: nowrap; font-size: .68rem; font-weight: 900; letter-spacing: .03em; line-height: 1;
+      padding: .28rem .55rem; border-radius: 999px; color: var(--rouge-fonce);
+      background: linear-gradient(180deg, #ffe7a3, var(--or)); box-shadow: 0 3px 10px rgba(0,0,0,.45);
+    }
+    .case.ouverte .etiquette-jour { opacity: .85; background: rgba(255,209,102,.85); }
+    .f-petit .etiquette-jour { font-size: .58rem; padding: .22rem .4rem; }
+    @keyframes appel { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+    @keyframes halo-jour {
+      0%, 100% { box-shadow: inset 0 0 0 3px var(--or), 0 0 10px 2px rgba(255,209,102,.45); }
+      50%      { box-shadow: inset 0 0 0 3px #fff3c4, 0 0 26px 8px rgba(255,209,102,.85); }
+    }
+    @keyframes reflet-jour { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+    @media (prefers-reduced-motion: reduce) {
+      .case.aujourdhui:not(.ouverte), .case.aujourdhui:not(.ouverte) .porte, .reflet-jour { display: none; }
+    }
     .secoue { animation: secoue .4s; }
     @keyframes secoue { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
 
@@ -376,7 +401,13 @@
 
     .coeurs { font-size: .7rem; font-weight: 900; color: var(--rouge-fonce); margin-top: .15rem; }
     .coeurs.moi { color: var(--rouge); }
-    .f-petit .coeurs { display: none; }
+    /* petites cases : le ♥ devient une pastille compacte dans le coin */
+    .f-petit .coeurs {
+      position: absolute; top: 4px; right: 4px; margin: 0; z-index: 2;
+      font-size: .58rem; line-height: 1.55; padding: 0 .35em; border-radius: 999px;
+      color: #fff; background: rgba(120,0,0,.85);
+    }
+    .f-petit .coeurs.moi { background: var(--rouge); }
     .chargement { text-align: center; opacity: .7; margin: 1rem 0; }
 
     .toast {
@@ -784,8 +815,10 @@
                   :style="placement(jour)"
                   :data-jour="jour"
                   :aria-label="'Case du ' + jour + ' décembre' + (estDisponible(jour) ? '' : ' (verrouillée)')"
-                  @click="cliquer(jour)">
+                  @click="cliquer(jour)" :aria-current="jour === jourServeur ? 'date' : null">
+            <span v-if="jour === jourServeur" class="etiquette-jour">{{ estOuverte(jour) ? "Aujourd'hui" : "🎁 Aujourd'hui" }}</span>
             <div class="porte">
+              <span v-if="jour === jourServeur && !estOuverte(jour)" class="reflet-jour" aria-hidden="true"></span>
               <span class="numero">{{ jour }}</span>
               <span v-if="!estDisponible(jour)" class="cadenas">🔒</span>
             </div>
@@ -1432,6 +1465,7 @@
             this.charge = true;
             this.celebrer(etat.nouveaux);
             this.chargerBonus();
+            this.montrerCaseDuJour();
           } catch (e) {
             console.error(e);
             this.probleme = '❄️ Impossible de joindre la base de données. Vérifiez la configuration Supabase, puis rechargez la page.';
@@ -1610,6 +1644,7 @@
           el.textContent = Object.values(neuf).map(s => s.css).join('\n');
         },
         styleDebloque(n) {
+          if (this.admin) return !!this.stylesConnus[n];          // un administrateur peut tout essayer
           const b = this.catalogue.find(x => x.ordre === n);
           return !!(b && b.code && this.badges[b.code]);
         },
@@ -1631,6 +1666,20 @@
         placement(jour) {
           const [c, r, w, h] = this.disposition.cases[jour];
           return { gridColumn: `${c} / span ${w}`, gridRow: `${r} / span ${h}` };
+        },
+        // Au premier chargement, amène la case du jour à l'écran si elle n'est pas encore ouverte
+        montrerCaseDuJour() {
+          if (this._caseMontree) return;
+          this._caseMontree = true;
+          const j = this.jourServeur;
+          if (!j || j > 24 || this.estOuverte(j)) return;
+          this.$nextTick(() => setTimeout(() => {
+            const el = document.querySelector(`[data-jour="${j}"]`);
+            if (!el || this.lecteurVisible) return;
+            const r = el.getBoundingClientRect();
+            if (r.top < 0 || r.bottom > window.innerHeight)
+              el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+          }, 600));
         },
         classesCase(jour) {
           const [, , w, h] = DISPOSITIONS.large.cases[jour];
