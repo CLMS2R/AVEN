@@ -175,7 +175,10 @@
     @keyframes barre { 0%,100% { height: 25%; } 50% { height: 100%; } }
 
     .case.verrouillee { cursor: not-allowed; }
-    .case.verrouillee .porte { filter: grayscale(.55) brightness(.7); }
+    .case.verrouillee .porte::after {     /* assombri par un voile, sans filter : le 🔒 reste visible sur iPhone */
+      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(145deg, rgba(60,66,80,.55), rgba(15,20,30,.6));
+    }
     .case.aujourdhui:not(.ouverte) .porte {
       animation: pulse 1.8s ease-in-out infinite;
       box-shadow: inset 0 0 0 3px var(--or), 0 0 22px rgba(255,209,102,.8);
@@ -443,12 +446,12 @@
       background: linear-gradient(160deg, rgba(255,209,102,.16), rgba(193,18,31,.12));
       border: 1px solid rgba(255,209,102,.45); box-shadow: 0 6px 16px rgba(0,0,0,.25);
     }
-    .badge .emoji { font-size: 2.3rem; line-height: 1; filter: drop-shadow(0 3px 8px rgba(255,209,102,.5)); }
+    .badge .emoji { font-size: 2.3rem; line-height: 1.15; text-shadow: 0 3px 10px rgba(255,209,102,.55); }   /* pas de filter sur un emoji : Safari iOS le fait disparaître */
     .badge .nom { font-weight: 900; margin-top: .4rem; font-size: .92rem; }
     .badge .description { font-size: .76rem; opacity: .75; margin-top: .2rem; line-height: 1.25; }
     .badge .date { font-size: .7rem; color: var(--or); margin-top: .35rem; font-weight: 700; }
     .badge.verrouille { background: rgba(255,255,255,.03); border: 1px dashed rgba(255,255,255,.18); box-shadow: none; }
-    .badge.verrouille .emoji { filter: grayscale(1) brightness(.6); opacity: .5; }
+    .badge.verrouille .emoji { color: transparent; text-shadow: 0 0 0 rgba(170,180,195,.45); }   /* silhouette grise, sans filter */
     .badge.verrouille .nom { opacity: .6; }
     .badge.ultime { grid-column: 1 / -1; }
     .badge.ultime:not(.verrouille) { background: linear-gradient(160deg, rgba(255,209,102,.4), rgba(193,18,31,.3)); }
@@ -503,7 +506,7 @@
       box-shadow: 0 4px 14px rgba(0,0,0,.4);
     }
     .bandeau-test button { margin-left: .6rem; background: #fff; color: #2d6a4f; border: none; border-radius: 999px; padding: .15rem .7rem; font: inherit; font-weight: 900; cursor: pointer; }
-    .badge.secret .emoji { filter: grayscale(1) brightness(.75); opacity: .55; }
+    .badge.secret .emoji { color: transparent; text-shadow: 0 0 0 rgba(190,200,215,.6); }
 
     /* ---------- Suivi des joueurs (administration) ---------- */
     .outils-admin { display: flex; gap: .5rem; margin-bottom: .9rem; }
@@ -644,8 +647,8 @@
     .sp-17 { color: #fff; text-shadow: 0 0 6px #ff3344, 0 0 14px #ff3344; animation: sp-gyro 1.6s ease-in-out infinite; }
     .sp-17::before { content: '🚨 '; }
     .sp-18 { background-image: linear-gradient(90deg, #b8860b, #fff3b0, #ffd166, #fff3b0, #b8860b); background-size: 200% 100%;
-             animation: sp-defile 2.4s linear infinite; filter: drop-shadow(0 0 8px rgba(255,209,102,.7)); }
-    .sp-18::before { content: '👑 '; -webkit-text-fill-color: initial; }
+             animation: sp-defile 2.4s linear infinite; }   /* pas de filter : il ferait disparaître la 👑 sur iPhone */
+    .sp-18::before { content: '👑 '; color: #ffd166; -webkit-text-fill-color: #ffd166; }
     @keyframes sp-gyro { 50% { text-shadow: 0 0 6px #3fa7ff, 0 0 14px #3fa7ff; } }
     @keyframes sp-braise { to { filter: drop-shadow(0 0 11px rgba(255,140,0,.95)); } }
     @keyframes sp-neon { 0%, 17%, 23%, 100% { opacity: 1; } 20% { opacity: .45; } }
