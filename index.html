@@ -1048,7 +1048,7 @@
           <div class="progression-badges"><div :style="{ width: (totalBadges ? nbBadges / totalBadges * 100 : 0) + '%' }"></div></div>
           <div class="vitrine">
             <div v-for="b in catalogue" :key="b.ordre" class="badge"
-                 :class="{ verrouille: !b.code || !badges[b.code], secret: b.secret, ultime: b.ordre === catalogue.length }">
+                 :class="{ verrouille: !b.code || !badges[b.code], secret: b.secret, ultime: b.ordre === ordreMax }">
               <template v-if="b.secret">
                 <div class="emoji">❔</div>
                 <div class="nom">Badge secret</div>
@@ -1422,10 +1422,14 @@
       computed: {
         disposition() { return this.etroit ? DISPOSITIONS.etroit : DISPOSITIONS.large; },
         nbBadges() {
-          const n = this.catalogue.filter(b => b.code && this.badges[b.code]).length;
-          return n - (this.paire.length === 2 && this.paire.every(c => this.badges[c]) ? 1 : 0);
+          const tenus = this.catalogue.filter(b => b.code && this.badges[b.code]);
+          return tenus.length - (tenus.filter(b => this.paire.includes(b.ordre)).length > 1 ? 1 : 0);
         },
-        totalBadges() { return Math.max(0, this.catalogue.length - 1); },
+        totalBadges() {
+          const doubles = this.catalogue.filter(b => this.paire.includes(b.ordre)).length;
+          return Math.max(0, this.catalogue.length - (doubles > 1 ? 1 : 0));
+        },
+        ordreMax() { return this.catalogue.reduce((m, b) => Math.max(m, b.ordre), 0); },
         collectionObtenue() { return this.collection.filter(b => b.obtenu_le); },
         voirCollection() { return !!this.textesCollection && (this.admin || this.collection.some(b => b.obtenu_le)); },
         nbProverbes() { return Object.values(this.musiques).filter(m => m.proverbe).length; },
@@ -1652,8 +1656,13 @@
             if (b.collection && b.textes && !this.textesCollection) this.textesCollection = b.textes;
             if (b.collection && !this.collection.some(x => x.code === b.code))
               this.collection = [...this.collection, { code: b.code, ordre: b.ordre, emoji: b.emoji, nom: b.nom, description: b.description, obtenu_le: new Date().toISOString() }];
-            const i = this.catalogue.findIndex(x => x.ordre === b.ordre);
-            if (i >= 0) this.catalogue.splice(i, 1, b);
+            let i = this.catalogue.findIndex(x => x.ordre === b.ordre);
+            // place partagée : la case inconnue commune devient le badge obtenu
+            if (i < 0 && this.paire.includes(b.ordre)) i = this.catalogue.findIndex(x => this.paire.includes(x.ordre) && !x.code);
+            if (i >= 0) {
+              this.catalogue.splice(i, 1, b);
+              this.catalogue.sort((x, y) => x.ordre - y.ordre);
+            }
             this.fileAnnonces.push(b);
           }
           if (!this.annonce) this.annonceSuivante();
