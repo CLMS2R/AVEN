@@ -484,6 +484,24 @@
       padding: .5rem; border-radius: 999px; cursor: pointer;
     }
     .onglets button.actif { background: var(--or); color: var(--rouge-fonce); }
+    .sous-onglets { display: flex; gap: .4rem; justify-content: center; margin: -.2rem 0 .8rem; }
+    .sous-onglets button {
+      font: inherit; font-size: .85rem; font-weight: 800; cursor: pointer; padding: .35rem .9rem; border-radius: 999px;
+      color: var(--creme); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    }
+    .sous-onglets button.actif { color: var(--rouge-fonce); background: var(--or); border-color: var(--or); }
+    .intro-secrets { grid-column: 1 / -1; text-align: center; font-size: .85rem; opacity: .85; margin-bottom: .2rem; }
+    .badge.secret-unique {
+      background: linear-gradient(160deg, rgba(60,20,90,.55), rgba(20,10,40,.75));
+      border-color: rgba(197,108,240,.55); box-shadow: 0 0 18px rgba(197,108,240,.25);
+    }
+    .porter-style {
+      margin-top: .5rem; display: flex; flex-direction: column; align-items: center; gap: .15rem; width: 100%;
+      font: inherit; cursor: pointer; padding: .45rem .5rem; border-radius: 12px; color: var(--creme);
+      background: rgba(255,255,255,.06); border: 1px dashed rgba(255,209,102,.5);
+    }
+    .porter-style.porte { border-style: solid; border-color: var(--or); background: rgba(255,209,102,.12); cursor: default; }
+    .porter-style small { font-size: .7rem; opacity: .85; }
     .progression-badges { height: 10px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; margin-bottom: 1rem; }
     .progression-badges div { height: 100%; background: linear-gradient(90deg, var(--rouge), var(--or)); border-radius: 999px; transition: width .6s; }
     .vitrine { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .7rem; }
@@ -772,7 +790,7 @@
         <p v-if="probleme" class="alerte" v-html="probleme"></p>
         <div v-if="pseudo" class="actions-joueur">
           <button class="joueur" @click="ouvrirVitrine('badges')" aria-label="Mes badges et mon style">
-            <span>🎅 <span :class="classeStyle(style)">{{ pseudo }}</span></span><span v-if="admin" class="etiquette-admin">🔧 admin</span><span class="compteur">🏅 {{ nbBadges }}/{{ catalogue.length }}</span>
+            <span><span :class="classeStyle(style)">{{ pseudo }}</span></span><span v-if="admin" class="etiquette-admin">🔧 admin</span><span class="compteur">🏅 {{ nbBadges }}/{{ totalBadges }}</span>
           </button>
           <button class="bouton-classement" @click="ouvrirVitrine('classement')">🏆 Classement</button>
           <div class="radio-zone">
@@ -1001,13 +1019,33 @@
           </button>
         </div>
         <div class="onglets">
-          <button :class="{ actif: onglet === 'badges' }" @click="onglet = 'badges'">Badges ({{ nbBadges }}/{{ catalogue.length }})</button>
+          <button :class="{ actif: onglet === 'badges' }" @click="onglet = 'badges'">Badges ({{ nbBadges }}/{{ totalBadges }})</button>
           <button :class="{ actif: onglet === 'styles' }" @click="onglet = 'styles'">Mon style</button>
           <button :class="{ actif: onglet === 'classement' }" @click="onglet = 'classement'; chargerClassement()">🏆 Classement</button>
         </div>
 
         <template v-if="onglet === 'badges'">
-          <div class="progression-badges"><div :style="{ width: (catalogue.length ? nbBadges / catalogue.length * 100 : 0) + '%' }"></div></div>
+          <div v-if="voirSecrets" class="sous-onglets" role="tablist">
+            <button :class="{ actif: sousOnglet === 'normaux' }" @click="sousOnglet = 'normaux'">Badges</button>
+            <button :class="{ actif: sousOnglet === 'secrets' }" @click="sousOnglet = 'secrets'">Secrets ({{ secretsObtenus.length }})</button>
+          </div>
+          <div v-if="voirSecrets && sousOnglet === 'secrets'" class="vitrine secrets">
+            <p class="intro-secrets">{{ admin ? 'Badges secrets uniques : chacun ne peut appartenir qu\'à une seule personne.' : 'Ces badges n\'existent qu\'en un seul exemplaire. Celui-ci est à toi, et à personne d\'autre.' }}</p>
+            <div v-for="b in secrets" :key="b.code" class="badge secret-unique" :class="{ verrouille: !b.obtenu_le }">
+              <div class="emoji">{{ b.emoji }}</div>
+              <div class="nom">{{ b.nom }}</div>
+              <div class="description">{{ b.description }}</div>
+              <div class="date" v-if="b.obtenu_le">Obtenu le {{ formaterDate(b.obtenu_le) }}<template v-if="admin && b.detenteur"> par {{ b.detenteur }}</template></div>
+              <div class="date" v-else>Pas encore revendiqué</div>
+              <button v-if="styleDebloque(b.ordre)" class="porter-style" :class="{ porte: style === b.ordre }"
+                      :disabled="envoiStyle || style === b.ordre" @click="choisirStyle(b.ordre)">
+                <span :class="classeStyle(b.ordre)">{{ pseudo }}</span>
+                <small>{{ style === b.ordre ? '✓ Style porté' : 'Porter le style « ' + nomStyle(b.ordre) + ' »' }}</small>
+              </button>
+            </div>
+          </div>
+          <template v-else>
+          <div class="progression-badges"><div :style="{ width: (totalBadges ? nbBadges / totalBadges * 100 : 0) + '%' }"></div></div>
           <div class="vitrine">
             <div v-for="b in catalogue" :key="b.ordre" class="badge"
                  :class="{ verrouille: !b.code || !badges[b.code], secret: b.secret, ultime: b.ordre === catalogue.length }">
@@ -1026,6 +1064,7 @@
               </template>
             </div>
           </div>
+          </template>
         </template>
 
         <template v-else-if="onglet === 'styles'">
@@ -1171,7 +1210,7 @@
                 </ul>
                 <p v-else class="rien">Aucune musique aimée pour l'instant.</p>
 
-                <h4>Badges ({{ j.nb_badges }}/{{ catalogue.length }})</h4>
+                <h4>Badges ({{ j.nb_badges }}/{{ totalBadges }})</h4>
                 <div v-if="j.badges.length" class="badges-mini">
                   <span v-for="b in j.badges" :key="b.nom" :title="'Obtenu le ' + formaterDateHeure(b.le)">{{ b.emoji }} {{ b.nom }}</span>
                 </div>
@@ -1238,7 +1277,7 @@
         <span v-for="e in etincelles" :key="e.id" class="etincelle"
               :style="{ left: e.x + '%', top: e.y + '%', background: e.c, '--dx': e.dx + 'px', '--dy': e.dy + 'px' }"></span>
         <span class="emoji">{{ annonce.emoji }}</span>
-        <span><small>Badge débloqué !</small><strong>{{ annonce.nom }}</strong><span class="desc">{{ annonce.description }}</span>
+        <span><small>{{ annonce.unique ? '🤫 Badge secret unique !' : 'Badge débloqué !' }}</small><strong>{{ annonce.nom }}</strong><span class="desc">{{ annonce.description }}</span>
           <span class="style-annonce">🎨 Nouveau style de pseudo : <span :class="classeStyle(annonce.ordre)">{{ pseudo }}</span></span></span>
       </div>
     </transition>
@@ -1313,6 +1352,9 @@
           // compte et badges
           pseudo: null,
           catalogue: [],
+          paire: [],             // deux badges exclusifs, comptés pour une seule place (fournis par la base)
+          secrets: [],           // badges secrets uniques possédés (tous pour un admin)
+          sousOnglet: 'normaux',
           badges: {},            // code -> date d'obtention
           vitrine: false,
           onglet: 'badges',
@@ -1378,7 +1420,13 @@
       },
       computed: {
         disposition() { return this.etroit ? DISPOSITIONS.etroit : DISPOSITIONS.large; },
-        nbBadges() { return Object.keys(this.badges).length; },
+        nbBadges() {   // deux badges exclusifs ne comptent que pour une place
+          const n = this.catalogue.filter(b => b.code && this.badges[b.code]).length;
+          return n - (this.paire.length === 2 && this.paire.every(c => this.badges[c]) ? 1 : 0);
+        },
+        totalBadges() { return Math.max(0, this.catalogue.length - 1); },
+        secretsObtenus() { return this.secrets.filter(b => b.obtenu_le); },   // pour un admin : ceux déjà revendiqués
+        voirSecrets() { return this.admin || this.secrets.some(b => b.obtenu_le); },
         nbProverbes() { return Object.values(this.musiques).filter(m => m.proverbe).length; },
         aujourdhuiISO() {
           const d = new Date();
@@ -1458,6 +1506,8 @@
             this.mesLikes = etat.mes_likes || [];
             this.likes = etat.likes || {};
             this.catalogue = etat.catalogue || [];
+            this.secrets = etat.secrets || [];
+            this.paire = etat.paire || [];
             this.badges = etat.badges || {};
             this.admin = !!etat.admin;
             this.modeTest = this.admin && !!etat.mode_test;     // mémorisé côté serveur
@@ -1597,6 +1647,8 @@
           for (const b of gagnes) {
             if (!this.badges[b.code]) this.badges = { ...this.badges, [b.code]: new Date().toISOString() };
             if (b.style) this.ajouterStyles({ [b.ordre]: b.style });
+            if (b.unique && !this.secrets.some(x => x.code === b.code))
+              this.secrets = [...this.secrets, { code: b.code, ordre: b.ordre, emoji: b.emoji, nom: b.nom, description: b.description, obtenu_le: new Date().toISOString() }];
             const i = this.catalogue.findIndex(x => x.ordre === b.ordre);
             if (i >= 0) this.catalogue.splice(i, 1, b);
             this.fileAnnonces.push(b);
@@ -1621,7 +1673,7 @@
           if (this.fileAnnonces.length) setTimeout(() => this.annonceSuivante(), 350);
         },
         ouvrirVitrine(onglet = 'badges') {
-          this.vitrine = true; this.onglet = onglet;
+          this.vitrine = true; this.onglet = onglet; this.sousOnglet = 'normaux';
           if (onglet === 'classement') this.chargerClassement();
         },
         async chargerClassement() {
@@ -1645,6 +1697,7 @@
         },
         styleDebloque(n) {
           if (this.admin) return !!this.stylesConnus[n];          // un administrateur peut tout essayer
+          if (this.secrets.some(b => b.ordre === n && b.obtenu_le)) return true;
           const b = this.catalogue.find(x => x.ordre === n);
           return !!(b && b.code && this.badges[b.code]);
         },
@@ -1654,7 +1707,7 @@
           try {
             const r = await api('choisir_style', { p_visiteur: this.visiteur, p_style: n });
             if (r.erreur) this.afficherToast('🔒 ' + r.erreur);
-            else { this.style = r.style; this.afficherToast(n ? `🎨 Style « ${this.nomStyle(n)} » appliqué` : '🎨 Style classique'); }
+            else { this.style = r.style; this.afficherToast(n ? `🎨 Style « ${this.nomStyle(n)} » appliqué` : '🎨 Style classique'); this.celebrer(r.nouveaux); }
           } catch (e) { console.error(e); this.afficherToast('😕 Style non enregistré.'); }
           finally { this.envoiStyle = false; }
         },
@@ -1922,7 +1975,7 @@
           this.ecoute = 0;
           if (!this.jourEnCours || (secondes < 3 && !complet)) return;
           api('ecouter', { p_visiteur: this.visiteur, p_jour: this.jourEnCours,
-                           p_secondes: Math.max(1, secondes), p_complet: complet }, quitter)
+                           p_secondes: Math.max(1, secondes), p_complet: complet, p_radio: !!this.radio }, quitter)
             .then(r => r && this.celebrer(r.nouveaux)).catch(console.error);
         },
         messageErreur(e) {
