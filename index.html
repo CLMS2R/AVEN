@@ -519,7 +519,7 @@
     .filtre-joueur select { font: inherit; padding: .35rem .6rem; border-radius: 999px; border: 1px solid rgba(255,95,162,.6); background: rgba(0,0,0,.35); color: inherit; max-width: 60vw; }
     .filtre-joueur .score-filtre { color: #ff8fc0; font-weight: 800; }
     .badge.possede { border: 2px solid #ff5fa2 !important; box-shadow: 0 0 0 2px rgba(255,95,162,.25), 0 0 16px rgba(255,95,162,.55) !important; }
-    .badge.obtenable { border: 2px solid #ff9f43 !important; box-shadow: 0 0 0 2px rgba(255,159,67,.2), 0 0 14px rgba(255,159,67,.45) !important; }
+    .badge.faisable { border: 2px solid #ff9f43 !important; box-shadow: 0 0 0 2px rgba(255,159,67,.2), 0 0 14px rgba(255,159,67,.45) !important; }
     .badge .encore { margin-top: .3rem; font-size: .75rem; color: #ffb366; font-weight: 700; }
     .legende-filtre { flex-basis: 100%; text-align: center; font-size: .75rem; opacity: .85; }
     .legende-filtre b.rose { color: #ff8fc0; } .legende-filtre b.orange { color: #ffb366; }
@@ -1046,18 +1046,18 @@
               <option v-for="j in joueursFiltrables" :key="j.pseudo" :value="j.pseudo">{{ j.pseudo }}</option>
             </select>
             <span v-if="joueurFiltre" class="score-filtre">{{ joueurFiltre.nb_badges }}/{{ totalBadges }}<template v-if="secretsFiltre"> · {{ secretsFiltre }} secret{{ secretsFiltre > 1 ? 's' : '' }}</template></span>
-            <span v-if="joueurFiltre" class="legende-filtre"><b class="rose">rose</b> : obtenu · <b class="orange">orange</b> : encore obtenable · gris : plus possible</span>
+            <span v-if="joueurFiltre" class="legende-filtre"><b class="rose">rose</b> : obtenu · <b class="orange">orange</b> : faisable aujourd'hui · gris : pas aujourd'hui</span>
           </div>
           <div v-if="voirCollection && sousOnglet === 'collection'" class="vitrine collection">
             <p class="intro-collection">{{ textesCollection.intro }}</p>
             <div v-for="b in collection" :key="b.code" class="badge piece-collection" :class="{ verrouille: filtreJoueur ? b.detenteur !== filtreJoueur : !b.obtenu_le, possede: filtreJoueur && b.detenteur === filtreJoueur,
-                     obtenable: filtreJoueur && b.detenteur !== filtreJoueur && obtenablesFiltre.includes(b.code) }">
+                     faisable: filtreJoueur && b.detenteur !== filtreJoueur && faisablesFiltre.includes(b.code) }">
               <div class="emoji">{{ b.emoji }}</div>
               <div class="nom">{{ b.nom }}</div>
               <div class="description">{{ b.description }}</div>
               <div class="date" v-if="b.obtenu_le">Obtenu le {{ formaterDate(b.obtenu_le) }}<template v-if="admin && b.detenteur"> par {{ b.detenteur }}</template></div>
               <div class="date" v-else>Pas encore revendiqué</div>
-              <div class="encore" v-if="filtreJoueur && b.detenteur !== filtreJoueur && obtenablesFiltre.includes(b.code)">⏳ Encore obtenable</div>
+              <div class="encore" v-if="filtreJoueur && b.detenteur !== filtreJoueur && faisablesFiltre.includes(b.code)">⚡ Faisable aujourd'hui</div>
               <button v-if="styleDebloque(b.ordre)" class="porter-style" :class="{ porte: style === b.ordre }"
                       :disabled="envoiStyle || style === b.ordre" @click="choisirStyle(b.ordre)">
                 <span :class="classeStyle(b.ordre)">{{ pseudo }}</span>
@@ -1070,7 +1070,7 @@
           <div class="vitrine">
             <div v-for="b in catalogue" :key="b.ordre" class="badge"
                  :class="{ verrouille: filtreJoueur ? !badgesFiltre[b.code] : (!b.code || !badges[b.code]), possede: filtreJoueur && badgesFiltre[b.code],
-                          obtenable: filtreJoueur && !badgesFiltre[b.code] && obtenablesFiltre.includes(b.code),
+                          faisable: filtreJoueur && !badgesFiltre[b.code] && faisablesFiltre.includes(b.code),
                           secret: b.secret, ultime: b.ordre === ordreMax }">
               <template v-if="b.secret">
                 <div class="emoji">❔</div>
@@ -1084,7 +1084,7 @@
                 <div class="description">{{ b.description }}</div>
                 <div class="date" v-if="badges[b.code]">Obtenu le {{ formaterDate(badges[b.code]) }}</div>
                 <div class="obtenu-par" v-if="filtreJoueur && badgesFiltre[b.code]">✓ {{ filtreJoueur }} · {{ formaterDate(badgesFiltre[b.code]) }}</div>
-                <div class="encore" v-else-if="filtreJoueur && obtenablesFiltre.includes(b.code)">⏳ Encore obtenable</div>
+                <div class="encore" v-else-if="filtreJoueur && faisablesFiltre.includes(b.code)">⚡ Faisable aujourd'hui</div>
                 <div class="style-gagne">🎨 Style « {{ nomStyle(b.ordre) }} »</div>
               </template>
             </div>
@@ -1464,7 +1464,7 @@
           if (this.joueurFiltre) for (const b of this.joueurFiltre.badges || []) if (b.code) r[b.code] = b.le;
           return r;
         },
-        obtenablesFiltre() { return (this.joueurFiltre && this.joueurFiltre.obtenables) || []; },
+        faisablesFiltre() { return (this.joueurFiltre && this.joueurFiltre.faisables) || []; },
         secretsFiltre() { return this.filtreJoueur ? this.collection.filter(b => b.detenteur === this.filtreJoueur).length : 0; },
         ordreMax() { return this.catalogue.reduce((m, b) => Math.max(m, b.ordre), 0); },
         collectionObtenue() { return this.collection.filter(b => b.obtenu_le); },
