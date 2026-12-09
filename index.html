@@ -514,6 +514,12 @@
     .badge .nom { font-weight: 900; margin-top: .4rem; font-size: .92rem; }
     .badge .description { font-size: .76rem; opacity: .75; margin-top: .2rem; line-height: 1.25; }
     .badge .date { font-size: .7rem; color: var(--or); margin-top: .35rem; font-weight: 700; }
+    /* admin : badges obtenus par le joueur choisi, entourés de rose */
+    .filtre-joueur { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; margin: 0 0 .8rem; font-size: .9rem; }
+    .filtre-joueur select { font: inherit; padding: .35rem .6rem; border-radius: 999px; border: 1px solid rgba(255,95,162,.6); background: rgba(0,0,0,.35); color: inherit; max-width: 60vw; }
+    .filtre-joueur .score-filtre { color: #ff8fc0; font-weight: 800; }
+    .badge.possede { border: 2px solid #ff5fa2 !important; box-shadow: 0 0 0 2px rgba(255,95,162,.25), 0 0 16px rgba(255,95,162,.55) !important; }
+    .badge .obtenu-par { margin-top: .3rem; font-size: .75rem; color: #ff8fc0; font-weight: 700; }
     .badge.verrouille { background: rgba(255,255,255,.03); border: 1px dashed rgba(255,255,255,.18); box-shadow: none; }
     .badge.verrouille .emoji { color: transparent; text-shadow: 0 0 0 rgba(170,180,195,.45); }   /* silhouette grise, sans filter */
     .badge.verrouille .nom { opacity: .6; }
@@ -1029,9 +1035,17 @@
             <button :class="{ actif: sousOnglet === 'normaux' }" @click="sousOnglet = 'normaux'">Badges</button>
             <button :class="{ actif: sousOnglet === 'collection' }" @click="sousOnglet = 'collection'">{{ textesCollection.onglet }} ({{ collectionObtenue.length }})</button>
           </div>
+          <div v-if="admin" class="filtre-joueur">
+            <label for="filtre-joueur">👤 Badges de</label>
+            <select id="filtre-joueur" v-model="filtreJoueur">
+              <option value="">— choisir un joueur —</option>
+              <option v-for="j in joueursFiltrables" :key="j.pseudo" :value="j.pseudo">{{ j.pseudo }}</option>
+            </select>
+            <span v-if="joueurFiltre" class="score-filtre">{{ joueurFiltre.nb_badges }}/{{ totalBadges }}<template v-if="secretsFiltre"> · {{ secretsFiltre }} secret{{ secretsFiltre > 1 ? 's' : '' }}</template></span>
+          </div>
           <div v-if="voirCollection && sousOnglet === 'collection'" class="vitrine collection">
             <p class="intro-collection">{{ textesCollection.intro }}</p>
-            <div v-for="b in collection" :key="b.code" class="badge piece-collection" :class="{ verrouille: !b.obtenu_le }">
+            <div v-for="b in collection" :key="b.code" class="badge piece-collection" :class="{ verrouille: filtreJoueur ? b.detenteur !== filtreJoueur : !b.obtenu_le, possede: filtreJoueur && b.detenteur === filtreJoueur }">
               <div class="emoji">{{ b.emoji }}</div>
               <div class="nom">{{ b.nom }}</div>
               <div class="description">{{ b.description }}</div>
@@ -1048,7 +1062,8 @@
           <div class="progression-badges"><div :style="{ width: (totalBadges ? nbBadges / totalBadges * 100 : 0) + '%' }"></div></div>
           <div class="vitrine">
             <div v-for="b in catalogue" :key="b.ordre" class="badge"
-                 :class="{ verrouille: !b.code || !badges[b.code], secret: b.secret, ultime: b.ordre === ordreMax }">
+                 :class="{ verrouille: filtreJoueur ? !badgesFiltre[b.code] : (!b.code || !badges[b.code]), possede: filtreJoueur && badgesFiltre[b.code],
+                          secret: b.secret, ultime: b.ordre === ordreMax }">
               <template v-if="b.secret">
                 <div class="emoji">❔</div>
                 <div class="nom">Badge secret</div>
@@ -1060,6 +1075,7 @@
                 <div class="nom">{{ b.nom }}</div>
                 <div class="description">{{ b.description }}</div>
                 <div class="date" v-if="badges[b.code]">Obtenu le {{ formaterDate(badges[b.code]) }}</div>
+                <div class="obtenu-par" v-if="filtreJoueur && badgesFiltre[b.code]">✓ {{ filtreJoueur }} · {{ formaterDate(badgesFiltre[b.code]) }}</div>
                 <div class="style-gagne">🎨 Style « {{ nomStyle(b.ordre) }} »</div>
               </template>
             </div>
@@ -1355,6 +1371,7 @@
           paire: [],             // ajustement du décompte (fourni par la base)
           collection: [],
           textesCollection: null,
+          filtreJoueur: '',      // admin : joueur dont on surligne les badges
           sousOnglet: 'normaux',
           badges: {},            // code -> date d'obtention
           vitrine: false,
@@ -1429,6 +1446,16 @@
           const doubles = this.catalogue.filter(b => this.paire.includes(b.ordre)).length;
           return Math.max(0, this.catalogue.length - (doubles > 1 ? 1 : 0));
         },
+        joueursFiltrables() {
+          return (this.joueurs || []).filter(j => !j.admin).slice().sort((a, b) => a.pseudo.localeCompare(b.pseudo, 'fr'));
+        },
+        joueurFiltre() { return this.filtreJoueur ? (this.joueurs || []).find(j => j.pseudo === this.filtreJoueur) || null : null; },
+        badgesFiltre() {
+          const r = {};
+          if (this.joueurFiltre) for (const b of this.joueurFiltre.badges || []) if (b.code) r[b.code] = b.le;
+          return r;
+        },
+        secretsFiltre() { return this.filtreJoueur ? this.collection.filter(b => b.detenteur === this.filtreJoueur).length : 0; },
         ordreMax() { return this.catalogue.reduce((m, b) => Math.max(m, b.ordre), 0); },
         collectionObtenue() { return this.collection.filter(b => b.obtenu_le); },
         voirCollection() { return !!this.textesCollection && (this.admin || this.collection.some(b => b.obtenu_le)); },
@@ -1687,6 +1714,7 @@
         ouvrirVitrine(onglet = 'badges') {
           this.vitrine = true; this.onglet = onglet; this.sousOnglet = 'normaux';
           if (onglet === 'classement') this.chargerClassement();
+          if (this.admin) this.chargerJoueurs(true);
         },
         async chargerClassement() {
           this.classement = null;
