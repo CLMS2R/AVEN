@@ -170,9 +170,9 @@
     .dedans.illustree .egaliseur i { background: var(--or); }
     .case.en-lecture .dedans.illustree { box-shadow: 0 0 0 3px var(--or), 0 0 20px rgba(255,209,102,.75); }
     .egaliseur { display: inline-flex; gap: 2px; align-items: flex-end; height: 1.1em; }
-    .egaliseur i { width: 4px; background: var(--rouge); animation: barre .8s ease-in-out infinite; }
+    .egaliseur i { width: 4px; height: 100%; background: var(--rouge); transform-origin: bottom; animation: barre .8s ease-in-out infinite; }
     .egaliseur i:nth-child(2) { animation-delay: .2s; } .egaliseur i:nth-child(3) { animation-delay: .4s; }
-    @keyframes barre { 0%,100% { height: 25%; } 50% { height: 100%; } }
+    @keyframes barre { 0%,100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
 
     .case.verrouillee { cursor: not-allowed; }
     .case.verrouillee .porte::after {     /* assombri par un voile, sans filter : le 🔒 reste visible sur iPhone */
@@ -183,14 +183,19 @@
     .case.aujourdhui { z-index: 2; }
     .case.aujourdhui:not(.ouverte) { animation: appel 2.2s ease-in-out infinite; }
     .case.aujourdhui:not(.ouverte) .porte {
-      box-shadow: inset 0 0 0 3px var(--or), 0 0 0 2px rgba(255,209,102,.35);
-      animation: halo-jour 2.2s ease-in-out infinite;
+      box-shadow: inset 0 0 0 3px var(--or), 0 0 10px 2px rgba(255,209,102,.45);
       overflow: hidden;
+    }
+    /* halo : la lueur forte est dessinée une fois, seule son opacité varie (géré sans redessiner) */
+    .case.aujourdhui:not(.ouverte)::after {
+      content: ''; position: absolute; inset: 0; border-radius: 10px; pointer-events: none; z-index: 2;
+      box-shadow: inset 0 0 0 3px #fff3c4, 0 0 26px 8px rgba(255,209,102,.85);
+      opacity: 0; animation: halo-jour 2.2s ease-in-out infinite;
     }
     .reflet-jour {          /* reflet qui balaie la porte du jour */
       position: absolute; inset: -40% auto -40% -60%; width: 45%; pointer-events: none; z-index: 1;
       background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
-      transform: skewX(-18deg); animation: reflet-jour 3.2s ease-in-out infinite;
+      transform: translateX(0) skewX(-18deg); animation: reflet-jour 3.2s ease-in-out infinite;
     }
     .etiquette-jour {
       position: absolute; top: -.55rem; left: 50%; transform: translateX(-50%); z-index: 3; pointer-events: none;
@@ -201,13 +206,12 @@
     .case.ouverte .etiquette-jour { opacity: .85; background: rgba(255,209,102,.85); }
     .f-petit .etiquette-jour { font-size: .58rem; padding: .22rem .4rem; }
     @keyframes appel { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
-    @keyframes halo-jour {
-      0%, 100% { box-shadow: inset 0 0 0 3px var(--or), 0 0 10px 2px rgba(255,209,102,.45); }
-      50%      { box-shadow: inset 0 0 0 3px #fff3c4, 0 0 26px 8px rgba(255,209,102,.85); }
-    }
-    @keyframes reflet-jour { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+    @keyframes halo-jour { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+    /* de -60 % à 130 % de la porte = 190 % de la porte, soit ≈ 422 % de la largeur du reflet (45 %) */
+    @keyframes reflet-jour { 0%, 55% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(422%) skewX(-18deg); } }
     @media (prefers-reduced-motion: reduce) {
-      .case.aujourdhui:not(.ouverte), .case.aujourdhui:not(.ouverte) .porte, .reflet-jour { display: none; }
+      .case.aujourdhui:not(.ouverte), .case.aujourdhui:not(.ouverte)::after { animation: none; }
+      .reflet-jour { display: none; }
     }
     .secoue { animation: secoue .4s; }
     @keyframes secoue { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
@@ -235,6 +239,23 @@
     }
     .lecteur > * { position: relative; }
     .lecteur .ambiance { position: absolute; }
+
+    /* ---------- Téléphone : économie de batterie ---------- */
+    /* fond d'ambiance : on floute une petite image puis on l'agrandit (≈ 16 fois moins de calcul, même rendu) */
+    html.tel .lecteur .ambiance {
+      inset: auto; left: 50%; top: 50%; width: 26%; height: 26%;
+      transform: translate(-50%, -50%) scale(4.6);
+      filter: blur(8px) saturate(1.5) brightness(.45);
+    }
+    /* voiles derrière les fenêtres : sombres mais sans flou d'arrière-plan */
+    html.tel .voile { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(5,10,20,.88); }
+    html.tel .voile-fenetre { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(5,10,20,.9); }
+    /* appli en arrière-plan, ou une minute sans toucher l'écran : tout s'arrête jusqu'au prochain geste */
+    html.tel.en-pause .neige *, html.tel.en-pause .app *, html.tel.en-pause .app *::before, html.tel.en-pause .app *::after,
+    html.tel.en-pause .lecteur *, html.tel.en-pause .lecteur *::before, html.tel.en-pause .lecteur *::after,
+    html.tel.arriere-plan *, html.tel.arriere-plan *::before, html.tel.arriere-plan *::after {
+      animation-play-state: paused !important;
+    }
 
     .barre-haut { grid-area: barre-haut; display: flex; align-items: center; gap: .5rem; }
     .pastille {
@@ -747,7 +768,7 @@
     .bouton-radio { background: linear-gradient(135deg, rgba(82,183,136,.3), rgba(58,90,155,.3)); border-color: rgba(82,224,143,.5); }
     .bouton-radio.active { background: var(--vert-clair); color: #0d1b2a; border-color: var(--vert-clair); }
     .bouton-radio .onde { display: inline-flex; gap: 2px; align-items: flex-end; height: .9em; }
-    .bouton-radio .onde i { width: 3px; background: currentColor; animation: barre .8s ease-in-out infinite; }
+    .bouton-radio .onde i { width: 3px; height: 100%; background: currentColor; transform-origin: bottom; animation: barre .8s ease-in-out infinite; }
     .bouton-radio .onde i:nth-child(2) { animation-delay: .2s; } .bouton-radio .onde i:nth-child(3) { animation-delay: .4s; }
     .pastille.radio { color: #7dffb5; border-color: rgba(82,224,143,.5); }
     .a-suivre { font-size: .8rem !important; opacity: .7 !important; margin-top: .3rem !important; font-weight: 400 !important; }
@@ -784,7 +805,7 @@
 </head>
 <body>
   <div id="app" v-cloak>
-    <div class="neige" aria-hidden="true">
+    <div class="neige" aria-hidden="true" v-show="!(telephone && lecteurVisible && !reduit)">
       <span v-for="f in flocons" :key="f.id" class="flocon"
             :style="{ left: f.x + '%', fontSize: f.taille + 'px', animationDuration: f.duree + 's', animationDelay: f.delai + 's' }">❄</span>
     </div>
@@ -864,7 +885,7 @@
 
       <footer>
         Fait avec Vue.js et beaucoup de vin chaud.<br />
-        <small style="opacity:.6">version du 8 décembre</small><br />
+        <small style="opacity:.6">version du 11 décembre</small><br />
         <button v-if="admin" class="lien-admin" @click="fenetreAdmin = true">🔧 Administration</button>
       </footer>
     </div>
@@ -1314,7 +1335,7 @@
     // La clé « publishable » (ou « anon ») est faite pour être publique :
     // la base n'autorise que ce que les fonctions SQL permettent.
     const SUPABASE_URL = 'https://afjsuteewelfwgbnwulf.supabase.co';   // ex. 'https://abcdefgh.supabase.co'
-    const SUPABASE_CLE = 'sb_publishable_7lRVkjpplLE1uOHksgG-Lg_RADgwyVS';   // ex. 'sb_publishable_…' ou la clé anon 'eyJ…'
+    const SUPABASE_CLE = '';   // ex. 'sb_publishable_…' ou la clé anon 'eyJ…'
     // =============================================================
 
     const { createApp } = Vue;
@@ -1351,6 +1372,31 @@
     // ----- Modules complémentaires servis par la base
     // seulement une fois le jour arrivé (rien n'est écrit ici à l'avance)
     const bus = new EventTarget();
+
+    // ----- Téléphone : économie de batterie
+    // Sur téléphone, les animations s'arrêtent quand l'appli passe en arrière-plan, ou après une minute
+    // sans toucher l'écran (sauf pendant la lecture d'une musique). Elles repartent au premier geste.
+    const TELEPHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 820;
+    if (TELEPHONE) {
+      const racine = document.documentElement;
+      racine.classList.add('tel');
+      let minuterie = null;
+      const veiller = () => {
+        clearTimeout(minuterie);
+        minuterie = setTimeout(() => {
+          if (audio.paused) racine.classList.add('en-pause');
+          else veiller();                       // une musique joue : on attend qu'elle s'arrête
+        }, 60000);
+      };
+      const reveiller = () => { racine.classList.remove('en-pause'); veiller(); };
+      for (const evt of ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'])
+        addEventListener(evt, reveiller, { passive: true, capture: true });
+      document.addEventListener('visibilitychange', () => {
+        racine.classList.toggle('arriere-plan', document.hidden);
+        if (!document.hidden) reveiller();
+      });
+      veiller();
+    }
     const modulesInstalles = new Set();
 
     // Identifiant secret du joueur sur cet appareil (remplacé à la connexion)
@@ -1439,7 +1485,8 @@
           attente: false,
           fini: false,
           ecoute: 0,             // secondes écoutées sur le morceau en cours, pas encore envoyées
-          flocons: Array.from({ length: 45 }, (_, id) => ({
+          telephone: TELEPHONE,
+          flocons: Array.from({ length: TELEPHONE ? 16 : 45 }, (_, id) => ({
             id, x: Math.random() * 100, taille: 8 + Math.random() * 14,
             duree: 8 + Math.random() * 12, delai: -Math.random() * 20
           }))
