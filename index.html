@@ -1293,30 +1293,30 @@
               <li v-for="j in classement.top.filter(j => !j.admin)" :key="j.pseudo" :class="{ moi: j.moi, top1: j.rang === 1, top2: j.rang === 2, top3: j.rang === 3 }">
                 <span class="rang" :class="['or', 'argent', 'bronze'][j.rang - 1]">{{ j.rang }}</span>
                 <span class="qui"><span :class="classeStyle(j.style)">{{ j.pseudo }}</span></span>
+                <span class="score"><picto n="medaille"></picto>{{ j.badges }}</span>
                 <button type="button" class="cases pastille-cases" :class="etatCases(j)"
                         :data-info="j.cases + ' case' + (j.cases > 1 ? 's' : '') + ' ouverte' + (j.cases > 1 ? 's' : '') + ' sur ' + jourCourant"
                         :aria-label="j.cases + ' case' + (j.cases > 1 ? 's' : '') + ' ouverte' + (j.cases > 1 ? 's' : '') + ' sur ' + jourCourant"></button>
-                <span class="score"><picto n="medaille"></picto>{{ j.badges }}</span>
               </li>
               <template v-if="classement.moi && !classement.moi.admin && !classement.top.some(j => j.moi)">
                 <li class="separateur">⋯</li>
                 <li class="moi">
                   <span class="rang">{{ classement.moi.rang }}</span>
                   <span class="qui"><span :class="classeStyle(classement.moi.style)">{{ classement.moi.pseudo }}</span></span>
+                  <span class="score"><picto n="medaille"></picto>{{ classement.moi.badges }}</span>
                   <button type="button" class="cases pastille-cases" :class="etatCases(classement.moi)"
                         :data-info="classement.moi.cases + ' case' + (classement.moi.cases > 1 ? 's' : '') + ' ouverte' + (classement.moi.cases > 1 ? 's' : '') + ' sur ' + jourCourant"
                         :aria-label="classement.moi.cases + ' case' + (classement.moi.cases > 1 ? 's' : '') + ' ouverte' + (classement.moi.cases > 1 ? 's' : '') + ' sur ' + jourCourant"></button>
-                  <span class="score"><picto n="medaille"></picto>{{ classement.moi.badges }}</span>
                 </li>
               </template>
               <!-- administrateurs : hors compétition, tout en bas, grisés -->
               <li v-for="j in classement.top.filter(j => j.admin)" :key="'a-' + j.pseudo" class="admin" :class="{ moi: j.moi }">
                 <span class="rang">–</span>
                 <span class="qui">{{ j.pseudo }} <span class="etiquette-admin">Admin</span></span>
+                <span class="score"><picto n="medaille"></picto>0</span>
                 <button type="button" class="cases pastille-cases" :class="'neutre'"
                         :data-info="j.cases + ' case' + (j.cases > 1 ? 's' : '') + ' ouverte' + (j.cases > 1 ? 's' : '') + ' sur ' + jourCourant"
                         :aria-label="j.cases + ' case' + (j.cases > 1 ? 's' : '') + ' ouverte' + (j.cases > 1 ? 's' : '') + ' sur ' + jourCourant"></button>
-                <span class="score"><picto n="medaille"></picto>0</span>
               </li>
             </ol>
           </template>
