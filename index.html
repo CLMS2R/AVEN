@@ -768,6 +768,28 @@
 
     .actions-joueur { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .8rem; }
     .actions-joueur .joueur { margin-top: 0; }
+    /* notifications */
+    .bouton-cloche { position: relative; padding: .4rem .75rem; }
+    .bouton-cloche.sonne > span:first-child { display: inline-block; animation: cloche 2.4s ease-in-out infinite; transform-origin: 50% 0; }
+    @keyframes cloche { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(16deg); } 82% { transform: rotate(-14deg); } 89% { transform: rotate(8deg); } }
+    .pastille-non-lue { position: absolute; top: -.35rem; right: -.35rem; min-width: 1.2rem; height: 1.2rem; padding: 0 .3rem; border-radius: 999px;
+      background: var(--rouge); color: #fff; font-size: .7rem; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 0 2px #10192a; }
+    .liste-notifs { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+    .liste-notifs li { padding: .7rem .85rem; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+    .liste-notifs li.nouvelle { border-color: var(--or); background: rgba(255,209,102,.1); }
+    .liste-notifs li.secret { border-left: 4px solid #b388ff; }
+    .liste-notifs .notif-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .7rem; }
+    .liste-notifs .notif-tete strong { flex: 1; min-width: 50%; }
+    .liste-notifs time { font-size: .75rem; opacity: .6; }
+    .liste-notifs p { margin: .35rem 0 0; font-size: .9rem; white-space: pre-line; }
+    .liste-notifs .lien { font: inherit; font-size: .78rem; background: none; border: none; color: var(--rouge-clair, #ff6b6b); text-decoration: underline; cursor: pointer; padding: 0; }
+    .nouvelle-annonce { display: grid; gap: .5rem; margin-bottom: 1.2rem; }
+    .nouvelle-annonce h4 { margin: 0; }
+    .nouvelle-annonce input, .nouvelle-annonce textarea { font: inherit; padding: .55rem .75rem; border-radius: 12px; border: 1px solid rgba(255,255,255,.2);
+      background: rgba(0,0,0,.3); color: inherit; resize: vertical; }
+    .pied-annonce { display: flex; justify-content: space-between; align-items: center; }
+    .pied-annonce .bouton-or { width: auto; padding: .5rem 1.4rem; margin: 0; }
+    @media (prefers-reduced-motion: reduce) { .bouton-cloche.sonne > span:first-child { animation: none; } }
     .bouton-classement {
       display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; font: inherit; font-weight: 900; font-size: .95rem;
       background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.25); color: var(--creme);
@@ -857,6 +879,10 @@
             <span><span :class="classeStyle(style)">{{ pseudo }}</span></span><span v-if="admin" class="etiquette-admin">🔧 admin</span><span class="compteur">🏅 {{ nbBadges }}/{{ totalBadges }}</span>
           </button>
           <button class="bouton-classement" @click="ouvrirVitrine('classement')">🏆 Classement</button>
+          <button class="bouton-classement bouton-cloche" :class="{ sonne: nonLues }" @click="ouvrirNotifs"
+                  :aria-label="nonLues ? nonLues + ' notification' + (nonLues > 1 ? 's' : '') + ' non lue' + (nonLues > 1 ? 's' : '') : 'Notifications'">
+            <span aria-hidden="true">🔔</span><span v-if="nonLues" class="pastille-non-lue">{{ nonLues > 9 ? '9+' : nonLues }}</span>
+          </button>
           <div class="radio-zone">
             <button class="bouton-classement bouton-radio" :class="{ active: radio }" @click="menuRadio = !menuRadio"
                     :aria-expanded="menuRadio" aria-haspopup="menu">
@@ -1072,6 +1098,27 @@
       </section>
     </template>
 
+    <!-- Notifications -->
+    <template v-if="fenetreNotifs">
+      <div class="voile-fenetre" @click="fenetreNotifs = false"></div>
+      <section class="fenetre" role="dialog" aria-modal="true" aria-labelledby="titre-notifs">
+        <div class="entete-fenetre">
+          <h2 id="titre-notifs">🔔 Notifications</h2>
+          <button class="icone" @click="fenetreNotifs = false" aria-label="Fermer">
+            <svg viewBox="0 0 24 24"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
+          </button>
+        </div>
+        <p v-if="!notifs" class="vide">⏳ Chargement…</p>
+        <p v-else-if="!notifs.length" class="vide">Rien de neuf pour l'instant.</p>
+        <ul v-else class="liste-notifs">
+          <li v-for="n in notifs" :key="n.id" :class="[n.type, { nouvelle: n.nouvelle }]">
+            <div class="notif-tete"><strong>{{ n.titre }}</strong><time>{{ formaterDateHeure(n.le) }}</time></div>
+            <p v-if="n.texte">{{ n.texte }}</p>
+          </li>
+        </ul>
+      </section>
+    </template>
+
     <!-- Vitrine : badges, styles de pseudo, classement -->
     <template v-if="vitrine">
       <div class="voile-fenetre" @click="vitrine = false"></div>
@@ -1252,6 +1299,7 @@
           <button :class="{ actif: ongletAdmin === 'joueurs' }" @click="ongletAdmin = 'joueurs'; chargerJoueurs(); evolution || chargerEvolution()">Joueurs</button>
           <button :class="{ actif: ongletAdmin === 'musiques' }" @click="ongletAdmin = 'musiques'; chargerJoueurs()">Musiques aimées</button>
           <button :class="{ actif: ongletAdmin === 'proverbes' }" @click="ouvrirProverbes">Proverbes</button>
+          <button :class="{ actif: ongletAdmin === 'notifs' }" @click="ongletAdmin = 'notifs'; chargerNotifs()">Notifications</button>
         </div>
 
         <template v-if="admin && ongletAdmin === 'test'">
@@ -1271,6 +1319,28 @@
         </template>
 
         <!-- Suivi des joueurs -->
+        <template v-if="admin && ongletAdmin === 'notifs'">
+          <form class="nouvelle-annonce" @submit.prevent="envoyerAnnonce">
+            <h4>Envoyer une annonce à tous les joueurs</h4>
+            <input v-model="annonceTitre" maxlength="80" placeholder="Titre (ex. 🎁 Nouveauté !)" required />
+            <textarea v-model="annonceTexte" maxlength="600" rows="4" placeholder="Message (facultatif)"></textarea>
+            <div class="pied-annonce">
+              <small>{{ annonceTexte.length }}/600</small>
+              <button class="bouton-or" type="submit" :disabled="envoiAnnonce || !annonceTitre.trim()">{{ envoiAnnonce ? 'Envoi…' : 'Envoyer' }}</button>
+            </div>
+          </form>
+          <h4>Déjà envoyées</h4>
+          <p v-if="!notifs" class="vide">⏳ Chargement…</p>
+          <p v-else-if="!notifs.length" class="vide">Aucune notification pour l'instant.</p>
+          <ul v-else class="liste-notifs">
+            <li v-for="n in notifs" :key="n.id" :class="n.type">
+              <div class="notif-tete"><strong>{{ n.titre }}</strong><time>{{ formaterDateHeure(n.le) }}</time>
+                <button class="lien" @click="supprimerNotif(n)">Supprimer</button></div>
+              <p v-if="n.texte">{{ n.texte }}</p>
+            </li>
+          </ul>
+        </template>
+
         <template v-if="admin && ongletAdmin === 'joueurs'">
           <p v-if="!joueurs" class="vide">⏳ Chargement des joueurs…</p>
           <template v-else>
@@ -1529,6 +1599,10 @@
           admin: false,
           modeTest: false,
           fenetreAdmin: false,
+          fenetreNotifs: false,
+          notifs: null,          // liste des notifications (chargée à l'ouverture)
+          nonLues: 0,
+          annonceTitre: '', annonceTexte: '', envoiAnnonce: false,
           ongletAdmin: 'test',
           evolution: null,       // rangs de chaque joueur, soir après soir
           voirEvolution: false,
@@ -1722,6 +1796,7 @@
             this.collection = etat.collection || [];
             this.textesCollection = etat.textes_collection || null;
             this.paire = etat.paire || [];
+            this.verifierNotifs();
             this.badges = etat.badges || {};
             this.admin = !!etat.admin;
             this.modeTest = this.admin && !!etat.mode_test;     // mémorisé côté serveur
@@ -1762,7 +1837,8 @@
           Object.assign(this, { pseudo: null, musiques: {}, ouvertes: [], mesLikes: [], badges: {},
                                 formPseudo: '', formCode: '', modeAuth: 'connexion', charge: false });
           for (const k in liensAudio) delete liensAudio[k];
-          Object.assign(this, { admin: false, modeTest: false, fenetreAdmin: false, joueurs: null, joueurOuvert: null, ongletAdmin: 'test', brouillons: {},
+          this._notifsVues = false;
+          Object.assign(this, { nonLues: 0, notifs: null, fenetreNotifs: false, admin: false, modeTest: false, fenetreAdmin: false, joueurs: null, joueurOuvert: null, ongletAdmin: 'test', brouillons: {},
                                 style: null, classement: null });
           this.charger();
         },
@@ -1825,6 +1901,38 @@
             if (e) e.couleur = r.couleur;   // le graphique suit tout de suite
             this.afficherToast(r.couleur ? '🎨 Couleur enregistrée' : '🎨 Couleur automatique rétablie');
           } catch (e) { console.error(e); this.afficherToast('😕 Impossible d\'enregistrer la couleur.'); }
+        },
+        async verifierNotifs() {
+          if (!this.visiteur || !this.pseudo) return;
+          try {
+            const n = await api('notifs_non_lues', { p_visiteur: this.visiteur });
+            if (n > this.nonLues && this.nonLues !== null && this._notifsVues) this.afficherToast('🔔 Nouvelle notification');
+            this.nonLues = n; this._notifsVues = true;
+          } catch (e) { /* silencieux : on réessaiera */ }
+        },
+        async chargerNotifs() {
+          this.notifs = null;
+          try { this.notifs = await api('lire_notifications', { p_visiteur: this.visiteur }); this.nonLues = 0; }
+          catch (e) { console.error(e); this.notifs = []; this.afficherToast('😕 Impossible de charger les notifications.'); }
+        },
+        ouvrirNotifs() { this.fenetreNotifs = true; this.chargerNotifs(); },
+        async envoyerAnnonce() {
+          if (!this.annonceTitre.trim()) return;
+          if (!confirm('Envoyer cette annonce à tous les joueurs ?')) return;
+          this.envoiAnnonce = true;
+          try {
+            const r = await api('admin_notifier', { p_visiteur: this.visiteur, p_titre: this.annonceTitre, p_texte: this.annonceTexte });
+            if (r.erreur) return this.afficherToast('😕 ' + r.erreur);
+            this.annonceTitre = ''; this.annonceTexte = '';
+            this.afficherToast('🔔 Annonce envoyée');
+            this.chargerNotifs();
+          } catch (e) { console.error(e); this.afficherToast('😕 Envoi impossible.'); }
+          finally { this.envoiAnnonce = false; }
+        },
+        async supprimerNotif(n) {
+          if (!confirm('Supprimer « ' + n.titre + ' » pour tout le monde ?')) return;
+          try { await api('admin_supprimer_notification', { p_visiteur: this.visiteur, p_id: n.id }); this.notifs = this.notifs.filter(x => x.id !== n.id); }
+          catch (e) { console.error(e); this.afficherToast('😕 Suppression impossible.'); }
         },
         async chargerEvolution() {
           this.evolution = null;
@@ -2264,11 +2372,15 @@
         ecranEtroit.addEventListener('change', e => (this.etroit = e.matches));
         window.addEventListener('keydown', e => {
           if (e.key === 'Escape' && this.menuRadio) { this.menuRadio = false; return; }
+          if (e.key === 'Escape' && this.fenetreNotifs) { this.fenetreNotifs = false; return; }
           if (e.key === 'Escape' && this.fenetreAdmin) { this.fenetreAdmin = false; return; }
           if (e.key === 'Escape' && this.vitrine) { this.vitrine = false; return; }
           if (e.key === 'Escape' && this.lecteurVisible) this.reduit = true;
           if (e.key === ' ' && this.lecteurVisible && e.target === document.body) { e.preventDefault(); this.basculerLecture(); }
         });
+        // notifications : petit coup d'œil toutes les 3 minutes quand la page est visible, et au retour sur la page
+        setInterval(() => { if (!document.hidden) this.verifierNotifs(); }, 180000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) this.verifierNotifs(); });
         // l'écoute en cours est envoyée si on quitte la page
         window.addEventListener('pagehide', () => this.envoyerEcoute(true));
         // lecteur MP3
