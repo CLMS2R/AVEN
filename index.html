@@ -826,6 +826,13 @@
     .liste-notifs .notif-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .7rem; }
     .liste-notifs .notif-tete strong { flex: 1; min-width: 50%; }
     .liste-notifs time { font-size: .75rem; opacity: .6; }
+    .liste-notifs li:has(.effacer-notif) { position: relative; padding-right: 2.4rem; }
+    .effacer-notif { position: absolute; top: .45rem; right: .45rem; width: 1.6rem; height: 1.6rem; padding: .3rem; border: none; border-radius: 50%;
+      background: none; color: inherit; opacity: .45; cursor: pointer; display: grid; place-items: center; }
+    .effacer-notif:hover, .effacer-notif:focus-visible { opacity: 1; background: rgba(255,255,255,.1); }
+    .effacer-notif svg { width: 100%; height: 100%; fill: currentColor; }
+    .pied-notifs { text-align: center; margin-top: .8rem; }
+    .pied-notifs .lien { font: inherit; font-size: .85rem; background: none; border: none; color: var(--or); text-decoration: underline; cursor: pointer; }
     .liste-notifs p { margin: .35rem 0 0; font-size: .9rem; white-space: pre-line; }
     .liste-notifs .lien { font: inherit; font-size: .78rem; background: none; border: none; color: var(--rouge-clair, #ff6b6b); text-decoration: underline; cursor: pointer; padding: 0; }
     .nouvelle-annonce { display: grid; gap: .5rem; margin-bottom: 1.2rem; }
@@ -1160,12 +1167,18 @@
         </div>
         <p v-if="!notifs" class="vide">⏳ Chargement…</p>
         <p v-else-if="!notifs.length" class="vide">Rien de neuf pour l'instant.</p>
-        <ul v-else class="liste-notifs">
-          <li v-for="n in notifs" :key="n.id" :class="[n.type, { nouvelle: n.nouvelle }]">
-            <div class="notif-tete"><strong>{{ n.titre }}</strong><time>{{ formaterDateHeure(n.le) }}</time></div>
-            <p v-if="n.texte">{{ n.texte }}</p>
-          </li>
-        </ul>
+        <template v-else>
+          <ul class="liste-notifs">
+            <li v-for="n in notifs" :key="n.id" :class="[n.type, { nouvelle: n.nouvelle }]">
+              <div class="notif-tete"><strong>{{ n.titre }}</strong><time>{{ formaterDateHeure(n.le) }}</time>
+                <button class="effacer-notif" @click="masquerNotif(n)" aria-label="Supprimer cette notification" title="Supprimer">
+                  <svg viewBox="0 0 24 24"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
+                </button></div>
+              <p v-if="n.texte">{{ n.texte }}</p>
+            </li>
+          </ul>
+          <div class="pied-notifs"><button class="lien" @click="masquerNotif(null)">Tout effacer</button></div>
+        </template>
       </section>
     </template>
 
@@ -2039,6 +2052,14 @@
           catch (e) { console.error(e); this.notifs = []; this.afficherToast('😕 Impossible de charger les notifications.'); }
         },
         ouvrirNotifs() { this.fenetreNotifs = true; this.chargerNotifs(); },
+        // le joueur retire de sa liste une notification lue (ou toutes) ; les autres joueurs la gardent
+        async masquerNotif(n) {
+          if (!n && !confirm('Effacer toutes ces notifications de ta liste ?')) return;
+          const avant = this.notifs;
+          this.notifs = n ? this.notifs.filter(x => x.id !== n.id) : [];
+          try { await api('masquer_notifications', { p_visiteur: this.visiteur, p_id: n ? n.id : null }); }
+          catch (e) { console.error(e); this.notifs = avant; this.afficherToast('😕 Suppression impossible.'); }
+        },
         async envoyerAnnonce() {
           if (!this.annonceTitre.trim()) return;
           if (!confirm('Envoyer cette annonce à tous les joueurs ?')) return;
