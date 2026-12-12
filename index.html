@@ -793,8 +793,9 @@
     /* pictogrammes au trait */
     .picto { width: 1.1em; height: 1.1em; flex: none; vertical-align: -.18em; fill: none; stroke: currentColor;
              stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .bouton-classement .picto, .compteur .picto, .score .picto, .chiffre .picto, .bascule-evolution .picto, .onglets .picto { margin-right: .35em; }
+    .bouton-classement .picto, .compteur .picto, .chiffre .picto, .bascule-evolution .picto, .onglets .picto { margin-right: .35em; }
     .compteur, .score, .chiffre { display: inline-flex; align-items: center; }
+    .score .picto { margin-left: .3em; }   /* classement : le nombre, puis la médaille */
     .menu-radio .ico .picto { width: 1.25rem; height: 1.25rem; }
     h2 .picto { width: .95em; height: .95em; vertical-align: -.1em; color: var(--or); }
     /* notifications */
@@ -1293,7 +1294,7 @@
               <li v-for="j in classement.top.filter(j => !j.admin)" :key="j.pseudo" :class="{ moi: j.moi, top1: j.rang === 1, top2: j.rang === 2, top3: j.rang === 3 }">
                 <span class="rang" :class="['or', 'argent', 'bronze'][j.rang - 1]">{{ j.rang }}</span>
                 <span class="qui"><span :class="classeStyle(j.style)">{{ j.pseudo }}</span></span>
-                <span class="score"><picto n="medaille"></picto>{{ j.badges }}</span>
+                <span class="score">{{ j.badges }}<picto n="medaille"></picto></span>
                 <button type="button" class="cases pastille-cases" :class="etatCases(j)"
                         :data-info="j.cases + ' case' + (j.cases > 1 ? 's' : '') + ' ouverte' + (j.cases > 1 ? 's' : '') + ' sur ' + jourCourant"
                         :aria-label="j.cases + ' case' + (j.cases > 1 ? 's' : '') + ' ouverte' + (j.cases > 1 ? 's' : '') + ' sur ' + jourCourant"></button>
@@ -1303,7 +1304,7 @@
                 <li class="moi">
                   <span class="rang">{{ classement.moi.rang }}</span>
                   <span class="qui"><span :class="classeStyle(classement.moi.style)">{{ classement.moi.pseudo }}</span></span>
-                  <span class="score"><picto n="medaille"></picto>{{ classement.moi.badges }}</span>
+                  <span class="score">{{ classement.moi.badges }}<picto n="medaille"></picto></span>
                   <button type="button" class="cases pastille-cases" :class="etatCases(classement.moi)"
                         :data-info="classement.moi.cases + ' case' + (classement.moi.cases > 1 ? 's' : '') + ' ouverte' + (classement.moi.cases > 1 ? 's' : '') + ' sur ' + jourCourant"
                         :aria-label="classement.moi.cases + ' case' + (classement.moi.cases > 1 ? 's' : '') + ' ouverte' + (classement.moi.cases > 1 ? 's' : '') + ' sur ' + jourCourant"></button>
