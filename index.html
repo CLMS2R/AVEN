@@ -768,9 +768,17 @@
 
     .actions-joueur { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .8rem; }
     .actions-joueur .joueur { margin-top: 0; }
+    /* pictogrammes au trait */
+    .picto { width: 1.1em; height: 1.1em; flex: none; vertical-align: -.18em; fill: none; stroke: currentColor;
+             stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .bouton-classement .picto, .compteur .picto, .score .picto, .chiffre .picto, .bascule-evolution .picto, .onglets .picto { margin-right: .35em; }
+    .compteur, .score, .chiffre { display: inline-flex; align-items: center; }
+    .menu-radio .ico .picto { width: 1.25rem; height: 1.25rem; }
+    h2 .picto { width: .95em; height: .95em; vertical-align: -.1em; color: var(--or); }
     /* notifications */
     .bouton-cloche { position: relative; padding: .4rem .75rem; }
-    .bouton-cloche.sonne > span:first-child { display: inline-block; animation: cloche 2.4s ease-in-out infinite; transform-origin: 50% 0; }
+    .bouton-cloche .cloche-ico { display: inline-flex; }
+    .bouton-cloche.sonne > .cloche-ico { display: inline-block; animation: cloche 2.4s ease-in-out infinite; transform-origin: 50% 0; }
     @keyframes cloche { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(16deg); } 82% { transform: rotate(-14deg); } 89% { transform: rotate(8deg); } }
     .pastille-non-lue { position: absolute; top: -.35rem; right: -.35rem; min-width: 1.2rem; height: 1.2rem; padding: 0 .3rem; border-radius: 999px;
       background: var(--rouge); color: #fff; font-size: .7rem; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 0 2px #10192a; }
@@ -789,7 +797,7 @@
       background: rgba(0,0,0,.3); color: inherit; resize: vertical; }
     .pied-annonce { display: flex; justify-content: space-between; align-items: center; }
     .pied-annonce .bouton-or { width: auto; padding: .5rem 1.4rem; margin: 0; }
-    @media (prefers-reduced-motion: reduce) { .bouton-cloche.sonne > span:first-child { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .bouton-cloche.sonne > .cloche-ico { animation: none; } }
     .bouton-classement {
       display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; font: inherit; font-weight: 900; font-size: .95rem;
       background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.25); color: var(--creme);
@@ -845,7 +853,7 @@
     }
     .menu-radio button:hover:not(:disabled) { background: rgba(255,255,255,.08); }
     .menu-radio button:disabled { opacity: .45; cursor: default; }
-    .menu-radio .ico { font-size: 1.35rem; width: 1.6rem; text-align: center; }
+    .menu-radio .ico { font-size: 1.35rem; width: 1.6rem; flex: none; display: inline-flex; justify-content: center; }
     .menu-radio strong { display: block; font-size: .92rem; }
     .menu-radio small { display: block; font-size: .75rem; opacity: .7; }
     .menu-radio button.courant { background: rgba(82,224,143,.15); }
@@ -876,17 +884,17 @@
         <p v-if="probleme" class="alerte" v-html="probleme"></p>
         <div v-if="pseudo" class="actions-joueur">
           <button class="joueur" @click="ouvrirVitrine('badges')" aria-label="Mes badges et mon style">
-            <span><span :class="classeStyle(style)">{{ pseudo }}</span></span><span v-if="admin" class="etiquette-admin">🔧 admin</span><span class="compteur">🏅 {{ nbBadges }}/{{ totalBadges }}</span>
+            <span><span :class="classeStyle(style)">{{ pseudo }}</span></span><span v-if="admin" class="etiquette-admin">admin</span><span class="compteur"><picto n="medaille"></picto>{{ nbBadges }}/{{ totalBadges }}</span>
           </button>
-          <button class="bouton-classement" @click="ouvrirVitrine('classement')">🏆 Classement</button>
+          <button class="bouton-classement" @click="ouvrirVitrine('classement')"><picto n="trophee"></picto>Classement</button>
           <button class="bouton-classement bouton-cloche" :class="{ sonne: nonLues }" @click="ouvrirNotifs"
                   :aria-label="nonLues ? nonLues + ' notification' + (nonLues > 1 ? 's' : '') + ' non lue' + (nonLues > 1 ? 's' : '') : 'Notifications'">
-            <span aria-hidden="true">🔔</span><span v-if="nonLues" class="pastille-non-lue">{{ nonLues > 9 ? '9+' : nonLues }}</span>
+            <span class="cloche-ico"><picto n="cloche"></picto></span><span v-if="nonLues" class="pastille-non-lue">{{ nonLues > 9 ? '9+' : nonLues }}</span>
           </button>
           <div class="radio-zone">
             <button class="bouton-classement bouton-radio" :class="{ active: radio }" @click="menuRadio = !menuRadio"
                     :aria-expanded="menuRadio" aria-haspopup="menu">
-              <span v-if="radio && enLecture" class="onde" aria-hidden="true"><i></i><i></i><i></i></span><span v-else>📻</span>
+              <span v-if="radio && enLecture" class="onde" aria-hidden="true"><i></i><i></i><i></i></span><picto v-else n="radio"></picto>
               Radio 2 l'Avent <span aria-hidden="true">▾</span>
             </button>
             <template v-if="menuRadio">
@@ -894,19 +902,19 @@
               <div class="menu-radio" role="menu">
                 <button role="menuitem" :class="{ courant: radio && filtreRadio === 'tout' }" :disabled="!nbDecouvertes"
                         @click="demarrerRadio('tout')">
-                  <span class="ico">🎲</span>
+                  <span class="ico"><picto n="melange"></picto></span>
                   <span><strong>Toutes mes découvertes</strong>
                     <small>{{ nbDecouvertes }} musique{{ nbDecouvertes > 1 ? 's' : '' }} au hasard</small></span>
                 </button>
                 <button role="menuitem" :class="{ courant: radio && filtreRadio === 'aimes' }" :disabled="!nbAimesRadio"
                         @click="demarrerRadio('aimes')">
-                  <span class="ico">♥</span>
+                  <span class="ico"><picto n="coeur"></picto></span>
                   <span><strong>Mes coups de cœur</strong>
                     <small>{{ nbAimesRadio ? nbAimesRadio + ' musique' + (nbAimesRadio > 1 ? 's aimées' : ' aimée') : 'Aime des musiques avec ♥ pour la remplir' }}</small></span>
                 </button>
                 <template v-if="radio">
                   <hr />
-                  <button role="menuitem" @click="menuRadio = false; reduit = false"><span class="ico">🎧</span>
+                  <button role="menuitem" @click="menuRadio = false; reduit = false"><span class="ico"><picto n="casque"></picto></span>
                     <span><strong>Afficher le lecteur</strong></span></button>
                 </template>
               </div>
@@ -945,7 +953,7 @@
       <footer>
         Fait avec Vue.js et beaucoup de vin chaud.<br />
         <small style="opacity:.6">version du 12 décembre</small><br />
-        <button v-if="admin" class="lien-admin" @click="fenetreAdmin = true">🔧 Administration</button>
+        <button v-if="admin" class="lien-admin" @click="fenetreAdmin = true">Administration</button>
       </footer>
     </div>
 
@@ -1103,7 +1111,7 @@
       <div class="voile-fenetre" @click="fenetreNotifs = false"></div>
       <section class="fenetre" role="dialog" aria-modal="true" aria-labelledby="titre-notifs">
         <div class="entete-fenetre">
-          <h2 id="titre-notifs">🔔 Notifications</h2>
+          <h2 id="titre-notifs"><picto n="cloche"></picto> Notifications</h2>
           <button class="icone" @click="fenetreNotifs = false" aria-label="Fermer">
             <svg viewBox="0 0 24 24"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
           </button>
@@ -1124,7 +1132,7 @@
       <div class="voile-fenetre" @click="vitrine = false"></div>
       <section class="fenetre large" role="dialog" aria-modal="true" aria-label="Badges, styles et classement">
         <div class="entete-fenetre">
-          <h2>🏅 <span :class="classeStyle(style)">{{ pseudo }}</span></h2>
+          <h2><picto n="medaille"></picto> <span :class="classeStyle(style)">{{ pseudo }}</span></h2>
           <button class="icone" @click="vitrine = false" aria-label="Fermer">
             <svg viewBox="0 0 24 24"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
           </button>
@@ -1132,7 +1140,7 @@
         <div class="onglets">
           <button :class="{ actif: onglet === 'badges' }" @click="onglet = 'badges'">Badges ({{ nbBadges }}/{{ totalBadges }})</button>
           <button :class="{ actif: onglet === 'styles' }" @click="onglet = 'styles'">Mon style</button>
-          <button :class="{ actif: onglet === 'classement' }" @click="onglet = 'classement'; voirEvolution = false; chargerClassement()">🏆 Classement</button>
+          <button :class="{ actif: onglet === 'classement' }" @click="onglet = 'classement'; voirEvolution = false; chargerClassement()"><picto n="trophee"></picto>Classement</button>
         </div>
 
         <template v-if="onglet === 'badges'">
@@ -1216,7 +1224,7 @@
 
         <template v-else>
           <div class="bascule-evolution">
-            <button @click="basculerEvolution">{{ voirEvolution ? '🏆 Voir le classement' : "Voir l'évolution" }}</button>
+            <button @click="basculerEvolution"><picto :n="voirEvolution ? 'liste' : 'courbe'"></picto>{{ voirEvolution ? 'Voir le classement' : "Voir l'évolution" }}</button>
           </div>
           <template v-if="voirEvolution">
             <p v-if="!evolution" class="vide">⏳ Chargement de l'évolution…</p>
@@ -1259,7 +1267,7 @@
                 <span class="rang">{{ ['🥇','🥈','🥉'][j.rang - 1] || j.rang }}</span>
                 <span class="qui"><span :class="classeStyle(j.style)">{{ j.pseudo }}</span></span>
                 <span class="cases">{{ j.cases }} case{{ j.cases > 1 ? 's' : '' }}</span>
-                <span class="score">🏅 {{ j.badges }}</span>
+                <span class="score"><picto n="medaille"></picto>{{ j.badges }}</span>
               </li>
               <template v-if="classement.moi && !classement.moi.admin && !classement.top.some(j => j.moi)">
                 <li class="separateur">⋯</li>
@@ -1267,7 +1275,7 @@
                   <span class="rang">{{ classement.moi.rang }}</span>
                   <span class="qui"><span :class="classeStyle(classement.moi.style)">{{ classement.moi.pseudo }}</span></span>
                   <span class="cases">{{ classement.moi.cases }} case{{ classement.moi.cases > 1 ? 's' : '' }}</span>
-                  <span class="score">🏅 {{ classement.moi.badges }}</span>
+                  <span class="score"><picto n="medaille"></picto>{{ classement.moi.badges }}</span>
                 </li>
               </template>
               <!-- administrateurs : hors compétition, tout en bas, grisés -->
@@ -1275,7 +1283,7 @@
                 <span class="rang">–</span>
                 <span class="qui">{{ j.pseudo }} <span class="etiquette-admin">Admin</span></span>
                 <span class="cases">{{ j.cases }} case{{ j.cases > 1 ? 's' : '' }}</span>
-                <span class="score">🏅 0</span>
+                <span class="score"><picto n="medaille"></picto>0</span>
               </li>
             </ol>
           </template>
@@ -1289,7 +1297,7 @@
       <div class="voile-fenetre" @click="fenetreAdmin = false"></div>
       <section class="fenetre large" role="dialog" aria-modal="true" aria-labelledby="titre-admin">
         <div class="entete-fenetre">
-          <h2 id="titre-admin">🔧 Administration</h2>
+          <h2 id="titre-admin"><picto n="reglages"></picto> Administration</h2>
           <button class="icone" @click="fenetreAdmin = false" aria-label="Fermer">
             <svg viewBox="0 0 24 24"><path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
           </button>
@@ -1362,9 +1370,9 @@
                       :aria-expanded="joueurOuvert === j.pseudo">
                 <span class="qui"><span :class="classeStyle(j.style)">{{ j.pseudo }}</span> <span v-if="j.admin" class="etiquette-admin">admin</span></span>
                 <span class="mini-barre"><div :style="{ width: (j.cases / 24 * 100) + '%' }"></div></span>
-                <span class="chiffre" title="Cases ouvertes">📦 {{ j.cases }}/24</span>
-                <span class="chiffre" title="Musiques aimées">♥ {{ j.likes.length }}</span>
-                <span class="chiffre" title="Badges">🏅 {{ j.nb_badges }}</span>
+                <span class="chiffre" title="Cases ouvertes"><picto n="cases"></picto>{{ j.cases }}/24</span>
+                <span class="chiffre" title="Musiques aimées"><picto n="coeur"></picto>{{ j.likes.length }}</span>
+                <span class="chiffre" title="Badges"><picto n="medaille"></picto>{{ j.nb_badges }}</span>
                 <span class="fleche">▾</span>
               </button>
               <div v-if="joueurOuvert === j.pseudo" class="fiche-corps">
@@ -1523,6 +1531,20 @@
     // ----- Modules complémentaires servis par la base
     // seulement une fois le jour arrivé (rien n'est écrit ici à l'avance)
     const bus = new EventTarget();
+    // pictogrammes au trait (remplacent les emojis des boutons de navigation)
+    const PICTOS = {
+      "trophee": "<path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4.5a2.5 2.5 0 0 0 2.6 4M17 6h2.5a2.5 2.5 0 0 1-2.6 4\"/>",
+      "medaille": "<circle cx=\"12\" cy=\"14.5\" r=\"6.5\"/><path d=\"M8 2.5l3.2 5.6M16 2.5l-3.2 5.6\"/><path d=\"M12 11.6l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z\" fill=\"currentColor\" stroke=\"none\"/>",
+      "cloche": "<path d=\"M6 16v-5a6 6 0 0 1 12 0v5l1.8 2H4.2L6 16zM10 21a2 2 0 0 0 4 0\"/>",
+      "radio": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"12\" rx=\"2.5\"/><path d=\"M7 8l10-5M6.5 12.5h4M6.5 15.5h4\"/><circle cx=\"15.5\" cy=\"14\" r=\"2.6\"/>",
+      "melange": "<path d=\"M3 7h3.5c2.2 0 3.4 1 4.7 3l1.6 2.6c1.3 2 2.5 3.4 4.7 3.4H21M3 17h3.5c1.5 0 2.5-.6 3.4-1.7M14.6 8.7C15.4 7.6 16.3 7 17.5 7H21M18.5 4.5 21 7l-2.5 2.5M18.5 13.5 21 16l-2.5 2.5\"/>",
+      "coeur": "<path d=\"M12 20s-7.5-4.6-9.3-9C1.4 7.6 3.6 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.4 0 5.6 3.1 4.3 6.5C19.5 15.4 12 20 12 20z\"/>",
+      "casque": "<path d=\"M4 15v-3a8 8 0 0 1 16 0v3\"/><rect x=\"3\" y=\"14\" width=\"4.5\" height=\"6.5\" rx=\"1.6\"/><rect x=\"16.5\" y=\"14\" width=\"4.5\" height=\"6.5\" rx=\"1.6\"/>",
+      "reglages": "<circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1\"/>",
+      "courbe": "<path d=\"M3 3v18h18\"/><path d=\"M7 15l4-4.5 3 3L19.5 7\"/>",
+      "liste": "<path d=\"M9 6h11M9 12h11M9 18h11\"/><circle cx=\"4.5\" cy=\"6\" r=\"1.2\"/><circle cx=\"4.5\" cy=\"12\" r=\"1.2\"/><circle cx=\"4.5\" cy=\"18\" r=\"1.2\"/>",
+      "cases": "<rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\"/>"
+    };
     // couleurs bien distinctes pour les courbes de l'évolution du classement
     const PALETTE = [{ hex: '#ffd166', nom: 'Or' }, { hex: '#ef476f', nom: 'Framboise' }, { hex: '#06d6a0', nom: 'Menthe' }, { hex: '#4cc9f0', nom: 'Ciel' }, { hex: '#f78c6b', nom: 'Corail' }, { hex: '#b388ff', nom: 'Lavande' }, { hex: '#9be15d', nom: 'Pomme' }, { hex: '#ff8fc0', nom: 'Rose' }, { hex: '#2ec4b6', nom: 'Turquoise' }, { hex: '#ffb4a2', nom: 'Pêche' }, { hex: '#a0c4ff', nom: 'Pervenche' }, { hex: '#e9c46a', nom: 'Sable' }];
     const PALETTE_EVO = PALETTE.map(c => c.hex);
@@ -2409,6 +2431,11 @@
         // temps d'écoute
         setInterval(() => { if (!audio.paused) this.ecoute += 0.5; }, 500);
       }
+    })
+    .component('picto', {
+      props: { n: String },
+      data: () => ({ PICTOS }),
+      template: '<svg class="picto" viewBox="0 0 24 24" aria-hidden="true" focusable="false" v-html="PICTOS[n] || \'\'"></svg>'
     })
     .mount('#app');
   </script>
