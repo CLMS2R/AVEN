@@ -647,6 +647,9 @@
     .pastille-couleur.prise::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: .8rem; font-weight: 900; color: #10192a; }
     .couleur-joueur .auto { opacity: .65; font-style: italic; }
     .couleur-joueur .lien { font: inherit; font-size: .8rem; background: none; border: none; color: var(--or); text-decoration: underline; cursor: pointer; padding: 0; }
+    /* évolution : choix de sa couleur */
+    .ma-couleur { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; margin: 0 0 .8rem; font-size: .85rem; font-weight: 700; }
+    .ma-couleur .auto { opacity: .6; font-weight: 400; font-style: italic; }
     /* évolution du classement */
     .bascule-evolution { display: flex; justify-content: center; margin: 0 0 .8rem; }
     .bascule-evolution button { font: inherit; font-weight: 800; font-size: .88rem; cursor: pointer; padding: .45rem 1rem; border-radius: 999px;
@@ -1265,6 +1268,17 @@
             <p v-else-if="!evolution.joueurs.length" class="vide">Aucun joueur pour l'instant.</p>
             <div v-else class="evolution">
             <p class="intro-evolution">Rang de chaque joueur, chaque soir à 23 h 59 (aujourd'hui : en ce moment). Ta courbe est mise en avant ; touche un pseudo pour suivre quelqu'un d'autre.</p>
+            <div v-if="!admin && maSerie" class="ma-couleur">
+              <span>Ma couleur</span>
+              <div class="palette">
+                <button v-for="c in PALETTE" :key="c.hex" class="pastille-couleur" :style="{ '--c': c.hex }"
+                        :class="{ choisie: maCouleurChoisie === c.hex, prise: !!prisePar(c.hex) }"
+                        :disabled="!!prisePar(c.hex) || envoiCouleur"
+                        :title="prisePar(c.hex) ? c.nom + ' — déjà prise par ' + prisePar(c.hex) : (maCouleurChoisie === c.hex ? c.nom + ' — touche pour la retirer' : c.nom)"
+                        :aria-label="c.nom" @click="choisirMaCouleur(maCouleurChoisie === c.hex ? null : c.hex)"></button>
+              </div>
+              <small v-if="!maCouleurChoisie" class="auto">automatique pour l'instant</small>
+            </div>
             <div class="legende-evolution">
               <button v-for="s in seriesEvolution" :key="s.pseudo" :class="{ actif: suiviEvolution === s.pseudo, eteint: suiviEvolution && suiviEvolution !== s.pseudo }"
                       :style="{ '--c': s.couleur }" @click="suiviEvolution = suiviEvolution === s.pseudo ? '' : s.pseudo">
@@ -1664,6 +1678,7 @@
           ongletAdmin: 'test',
           evolution: null,       // rangs de chaque joueur, soir après soir
           voirEvolution: false,
+          envoiCouleur: false,
           suiviEvolution: '',
           joueurs: null,          // suivi des joueurs (administrateurs seulement)
           rechercheJoueur: '',
@@ -1743,6 +1758,8 @@
                      fin: points[points.length - 1], rangActuel: (points[points.length - 1] || {}).rang || '–' };
           });
         },
+        maSerie() { return this.evolution && this.evolution.joueurs.find(j => j.pseudo === this.pseudo); },
+        maCouleurChoisie() { return this.maSerie ? this.maSerie.couleur : null; },
         seriesOrdonnees() {   // la courbe suivie est dessinée en dernier, donc par-dessus les autres
           return this.seriesEvolution.slice().sort((a, b) => (a.pseudo === this.suiviEvolution) - (b.pseudo === this.suiviEvolution));
         },
@@ -1949,6 +1966,22 @@
         couleurAuto(pseudo) {   // couleur attribuée d'office dans le graphique (selon le rang actuel)
           const s = this.seriesEvolution.find(x => x.pseudo === pseudo);
           return s ? s.couleur : '#ffffff';
+        },
+        // couleur déjà choisie par un autre joueur (le graphique connaît les couleurs de tous)
+        prisePar(hex) {
+          const j = this.evolution && this.evolution.joueurs.find(x => x.couleur === hex && x.pseudo !== this.pseudo);
+          return j ? j.pseudo : '';
+        },
+        async choisirMaCouleur(hex) {
+          this.envoiCouleur = true;
+          try {
+            const r = await api('choisir_couleur', { p_visiteur: this.visiteur, p_couleur: hex });
+            if (r.erreur) { this.afficherToast('😕 ' + r.erreur); return this.chargerEvolution(); }
+            if (this.maSerie) this.maSerie.couleur = r.couleur;
+            this.suiviEvolution = this.pseudo;
+            this.afficherToast(r.couleur ? '🎨 Couleur choisie' : '🎨 Couleur automatique');
+          } catch (e) { console.error(e); this.afficherToast('😕 Impossible d\'enregistrer la couleur.'); }
+          finally { this.envoiCouleur = false; }
         },
         async changerCouleur(j, couleur) {
           try {
