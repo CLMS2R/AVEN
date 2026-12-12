@@ -2464,7 +2464,8 @@
           this.ecoute = 0;
           if (!this.jourEnCours || (secondes < 3 && !complet)) return;
           api('ecouter', { p_visiteur: this.visiteur, p_jour: this.jourEnCours,
-                           p_secondes: Math.max(1, secondes), p_complet: complet, p_radio: !!this.radio }, quitter)
+                           p_secondes: Math.max(1, secondes), p_complet: complet, p_radio: !!this.radio,
+                           p_radio_seul: !!this.radio && this.sourceRadio().length === 1 }, quitter)
             .then(r => r && this.celebrer(r.nouveaux)).catch(console.error);
         },
         messageErreur(e) {
