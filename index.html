@@ -610,6 +610,11 @@
       background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.2); outline: none;
     }
     .recherche:focus { border-color: var(--or); }
+    /* admin : couleur d'un joueur dans l'évolution */
+    .couleur-joueur { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .2rem 0 .8rem; font-size: .85rem; }
+    .couleur-joueur input[type=color] { width: 2.4rem; height: 1.8rem; padding: 0; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; background: none; cursor: pointer; }
+    .couleur-joueur .auto { opacity: .65; font-style: italic; }
+    .couleur-joueur .lien { font: inherit; font-size: .8rem; background: none; border: none; color: var(--or); text-decoration: underline; cursor: pointer; padding: 0; }
     /* évolution du classement */
     .bascule-evolution { display: flex; justify-content: center; margin: 0 0 .8rem; }
     .bascule-evolution button { font: inherit; font-weight: 800; font-size: .88rem; cursor: pointer; padding: .45rem 1rem; border-radius: 999px;
@@ -1238,7 +1243,7 @@
         </div>
         <div class="onglets" v-if="admin">
           <button :class="{ actif: ongletAdmin === 'test' }" @click="ongletAdmin = 'test'">Mode test</button>
-          <button :class="{ actif: ongletAdmin === 'joueurs' }" @click="ongletAdmin = 'joueurs'; chargerJoueurs()">Joueurs</button>
+          <button :class="{ actif: ongletAdmin === 'joueurs' }" @click="ongletAdmin = 'joueurs'; chargerJoueurs(); evolution || chargerEvolution()">Joueurs</button>
           <button :class="{ actif: ongletAdmin === 'musiques' }" @click="ongletAdmin = 'musiques'; chargerJoueurs()">Musiques aimées</button>
           <button :class="{ actif: ongletAdmin === 'proverbes' }" @click="ouvrirProverbes">Proverbes</button>
         </div>
@@ -1292,6 +1297,12 @@
                   {{ j.visites }} visite{{ j.visites > 1 ? 's' : '' }} · {{ j.minutes }} min d'écoute ·
                   {{ j.ecoutes_completes }} musique{{ j.ecoutes_completes > 1 ? 's' : '' }} écoutée{{ j.ecoutes_completes > 1 ? 's' : '' }} en entier
                 </p>
+                <div v-if="!j.admin" class="couleur-joueur">
+                  <label :for="'couleur-' + j.pseudo">Couleur dans l'évolution du classement</label>
+                  <input type="color" :id="'couleur-' + j.pseudo" :value="j.couleur || couleurAuto(j.pseudo)" @change="changerCouleur(j, $event.target.value)" />
+                  <span v-if="!j.couleur" class="auto">automatique</span>
+                  <button v-else class="lien" @click="changerCouleur(j, null)">Revenir à l'automatique</button>
+                </div>
 
                 <h4>Progression · {{ j.cases }}/24 dont {{ j.a_l_heure }} le jour même</h4>
                 <div class="mini-grille">
@@ -1580,7 +1591,7 @@
               chemin += (leve ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
               leve = false;
             });
-            return { pseudo: j.pseudo, couleur: couleurEvolution(k), points, chemin,
+            return { pseudo: j.pseudo, couleur: j.couleur || couleurEvolution(k), points, chemin,
                      fin: points[points.length - 1], rangActuel: (points[points.length - 1] || {}).rang || '–' };
           });
         },
@@ -1783,6 +1794,20 @@
         basculerEvolution() {
           this.voirEvolution = !this.voirEvolution;
           if (this.voirEvolution) this.chargerEvolution(); else this.chargerClassement();
+        },
+        couleurAuto(pseudo) {   // couleur attribuée d'office dans le graphique (selon le rang actuel)
+          const s = this.seriesEvolution.find(x => x.pseudo === pseudo);
+          return s ? s.couleur : '#ffffff';
+        },
+        async changerCouleur(j, couleur) {
+          try {
+            const r = await api('admin_couleur', { p_visiteur: this.visiteur, p_pseudo: j.pseudo, p_couleur: couleur });
+            if (r.erreur) return this.afficherToast('😕 ' + r.erreur);
+            j.couleur = r.couleur;
+            const e = this.evolution && this.evolution.joueurs.find(x => x.pseudo === j.pseudo);
+            if (e) e.couleur = r.couleur;   // le graphique suit tout de suite
+            this.afficherToast(r.couleur ? '🎨 Couleur enregistrée' : '🎨 Couleur automatique rétablie');
+          } catch (e) { console.error(e); this.afficherToast('😕 Impossible d\'enregistrer la couleur.'); }
         },
         async chargerEvolution() {
           this.evolution = null;
