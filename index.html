@@ -318,7 +318,7 @@
       transform-origin: 70% 9%; transition: transform .8s cubic-bezier(.3,.1,.3,1), filter .5s;
       filter: drop-shadow(0 4px 5px rgba(0,0,0,.55));
     }
-    .bras.leve { filter: drop-shadow(0 16px 12px rgba(0,0,0,.45)); }   /* en pause : tête soulevée */
+    .bras.leve { filter: drop-shadow(0 16px 12px rgba(0,0,0,.45)); }   /* en pause : tête soulevee */
     .erreur-audio {
       position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); z-index: 3;
       width: max-content; max-width: 92%; text-align: center; font-size: .85rem;
@@ -610,6 +610,28 @@
       background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.2); outline: none;
     }
     .recherche:focus { border-color: var(--or); }
+    /* évolution du classement */
+    .bascule-evolution { display: flex; justify-content: center; margin: 0 0 .8rem; }
+    .bascule-evolution button { font: inherit; font-weight: 800; font-size: .88rem; cursor: pointer; padding: .45rem 1rem; border-radius: 999px;
+      border: 1px solid rgba(255,209,102,.55); background: rgba(255,209,102,.12); color: var(--or); }
+    .evolution .intro-evolution { font-size: .85rem; opacity: .8; margin: 0 0 .6rem; }
+    .legende-evolution { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .7rem; }
+    .legende-evolution button { display: inline-flex; align-items: center; gap: .35rem; font: inherit; font-size: .78rem; cursor: pointer;
+      padding: .25rem .6rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: inherit; }
+    .legende-evolution button i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--c); }
+    .legende-evolution button.actif { border-color: var(--c); background: rgba(255,255,255,.14); font-weight: 800; }
+    .legende-evolution button.eteint { opacity: .45; }
+    .graphe-evolution { overflow-x: auto; border-radius: 14px; background: rgba(0,0,0,.25); padding: .4rem; }
+    .graphe-evolution svg { display: block; width: 100%; min-width: 520px; height: auto; }
+    .graphe-evolution .grille line { stroke: rgba(255,255,255,.08); }
+    .graphe-evolution .grille text { fill: rgba(255,255,255,.55); font-size: 11px; }
+    .graphe-evolution .serie { cursor: pointer; }
+    .graphe-evolution .serie path { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+    .graphe-evolution .serie circle { fill: var(--c); stroke: #10192a; stroke-width: 1.5; }
+    .graphe-evolution .serie text { fill: var(--c); font-size: 12px; font-weight: 700; }
+    .graphe-evolution .serie.eteint { opacity: .15; }
+    .graphe-evolution .serie.actif path { stroke-width: 4.5; }
+    .graphe-evolution .serie.actif circle { r: 5.5; }
     .resume-admin { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-bottom: 1rem; }
     .resume-admin div { background: rgba(255,255,255,.05); border-radius: 12px; padding: .6rem; text-align: center; }
     .resume-admin strong { display: block; font-size: 1.3rem; color: var(--or); }
@@ -885,7 +907,7 @@
 
       <footer>
         Fait avec Vue.js et beaucoup de vin chaud.<br />
-        <small style="opacity:.6">version du 11 décembre</small><br />
+        <small style="opacity:.6">version du 12 décembre</small><br />
         <button v-if="admin" class="lien-admin" @click="fenetreAdmin = true">🔧 Administration</button>
       </footer>
     </div>
@@ -1052,7 +1074,7 @@
         <div class="onglets">
           <button :class="{ actif: onglet === 'badges' }" @click="onglet = 'badges'">Badges ({{ nbBadges }}/{{ totalBadges }})</button>
           <button :class="{ actif: onglet === 'styles' }" @click="onglet = 'styles'">Mon style</button>
-          <button :class="{ actif: onglet === 'classement' }" @click="onglet = 'classement'; chargerClassement()">🏆 Classement</button>
+          <button :class="{ actif: onglet === 'classement' }" @click="onglet = 'classement'; voirEvolution = false; chargerClassement()">🏆 Classement</button>
         </div>
 
         <template v-if="onglet === 'badges'">
@@ -1135,7 +1157,43 @@
         </template>
 
         <template v-else>
-          <p v-if="!classement" class="vide">⏳ Chargement du classement…</p>
+          <div class="bascule-evolution">
+            <button @click="basculerEvolution">{{ voirEvolution ? '🏆 Voir le classement' : "Voir l'évolution" }}</button>
+          </div>
+          <template v-if="voirEvolution">
+            <p v-if="!evolution" class="vide">⏳ Chargement de l'évolution…</p>
+            <p v-else-if="!evolution.joueurs.length" class="vide">Aucun joueur pour l'instant.</p>
+            <div v-else class="evolution">
+            <p class="intro-evolution">Rang de chaque joueur, chaque soir à 23 h 59 (aujourd'hui : en ce moment). Ta courbe est mise en avant ; touche un pseudo pour suivre quelqu'un d'autre.</p>
+            <div class="legende-evolution">
+              <button v-for="s in seriesEvolution" :key="s.pseudo" :class="{ actif: suiviEvolution === s.pseudo, eteint: suiviEvolution && suiviEvolution !== s.pseudo }"
+                      :style="{ '--c': s.couleur }" @click="suiviEvolution = suiviEvolution === s.pseudo ? '' : s.pseudo">
+                <i></i>{{ s.rangActuel }}. {{ s.pseudo }}
+              </button>
+            </div>
+            <div class="graphe-evolution">
+              <svg v-bind="{ viewBox: `0 0 ${grapheEvo.l} ${grapheEvo.h}` }" role="img" aria-label="Évolution du classement">
+                <g class="grille">
+                  <template v-for="r in grapheEvo.nb" :key="'r' + r">
+                    <line :x1="grapheEvo.g" :x2="grapheEvo.l - grapheEvo.d" :y1="grapheEvo.y(r)" :y2="grapheEvo.y(r)" />
+                    <text :x="grapheEvo.g - 8" :y="grapheEvo.y(r) + 4" text-anchor="end">{{ r }}</text>
+                  </template>
+                  <text v-for="(d, i) in evolution.jours" :key="'j' + d" :x="grapheEvo.x(i)" :y="grapheEvo.h - 8" text-anchor="middle">{{ d }}</text>
+                </g>
+                <g v-for="s in seriesOrdonnees" :key="s.pseudo" class="serie"
+                   :class="{ actif: suiviEvolution === s.pseudo, eteint: suiviEvolution && suiviEvolution !== s.pseudo }"
+                   :style="{ '--c': s.couleur }" @click="suiviEvolution = suiviEvolution === s.pseudo ? '' : s.pseudo">
+                  <path :d="s.chemin" />
+                  <circle v-for="pt in s.points" :key="pt.i" :cx="pt.x" :cy="pt.y" r="4">
+                    <title>{{ s.pseudo }} — {{ evolution.jours[pt.i] }} déc. : {{ pt.rang }}{{ pt.rang === 1 ? 'er' : 'e' }} ({{ pt.badges }} badge{{ pt.badges > 1 ? 's' : '' }})</title>
+                  </circle>
+                  <text v-if="s.fin" :x="s.fin.x + 9" :y="s.fin.y + 4">{{ s.pseudo }}</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+          </template>
+          <p v-else-if="!classement" class="vide">⏳ Chargement du classement…</p>
           <template v-else>
             <p class="entete-classement">{{ classement.joueurs }} joueur{{ classement.joueurs > 1 ? 's' : '' }} · classés par nombre de badges</p>
             <ol class="podium">
@@ -1372,6 +1430,10 @@
     // ----- Modules complémentaires servis par la base
     // seulement une fois le jour arrivé (rien n'est écrit ici à l'avance)
     const bus = new EventTarget();
+    // couleurs bien distinctes pour les courbes de l'évolution du classement
+    const PALETTE_EVO = ['#ffd166', '#ef476f', '#06d6a0', '#4cc9f0', '#f78c6b', '#b388ff', '#9be15d', '#ff8fc0',
+                         '#2ec4b6', '#ffb4a2', '#a0c4ff', '#e9c46a'];
+    const couleurEvolution = k => k < PALETTE_EVO.length ? PALETTE_EVO[k] : `hsl(${(k * 137.5) % 360} 75% 65%)`;
 
     // ----- Téléphone : économie de batterie
     // Sur téléphone, les animations s'arrêtent quand l'appli passe en arrière-plan, ou après une minute
@@ -1446,6 +1508,9 @@
           modeTest: false,
           fenetreAdmin: false,
           ongletAdmin: 'test',
+          evolution: null,       // rangs de chaque joueur, soir après soir
+          voirEvolution: false,
+          suiviEvolution: '',
           joueurs: null,          // suivi des joueurs (administrateurs seulement)
           rechercheJoueur: '',
           joueurOuvert: null,
@@ -1501,6 +1566,38 @@
         totalBadges() {
           const doubles = this.catalogue.filter(b => this.paire.includes(b.ordre)).length;
           return Math.max(0, this.catalogue.length - (doubles > 1 ? 1 : 0));
+        },
+        seriesEvolution() {
+          if (!this.evolution) return [];
+          const g = this.grapheEvo;
+          return this.evolution.joueurs.map((j, k) => {
+            const points = [];
+            let chemin = '', leve = true;
+            j.rangs.forEach((rang, i) => {
+              if (rang == null) { leve = true; return; }
+              const x = g.x(i), y = g.y(rang);
+              points.push({ i, x, y, rang, badges: j.badges[i] });
+              chemin += (leve ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+              leve = false;
+            });
+            return { pseudo: j.pseudo, couleur: couleurEvolution(k), points, chemin,
+                     fin: points[points.length - 1], rangActuel: (points[points.length - 1] || {}).rang || '–' };
+          });
+        },
+        seriesOrdonnees() {   // la courbe suivie est dessinée en dernier, donc par-dessus les autres
+          return this.seriesEvolution.slice().sort((a, b) => (a.pseudo === this.suiviEvolution) - (b.pseudo === this.suiviEvolution));
+        },
+        grapheEvo() {
+          const ev = this.evolution || { jours: [], joueurs: [] };
+          const nb = Math.max(1, ...ev.joueurs.flatMap(j => j.rangs.filter(r => r != null)));
+          const longueur = Math.max(...ev.joueurs.map(j => j.pseudo.length), 4);
+          const g = 34, d = Math.min(170, 20 + longueur * 7.5), haut = 14, ligne = 26;
+          const l = Math.max(560, g + d + (ev.jours.length - 1) * 44);
+          const h = haut + nb * ligne + 30;
+          const pas = ev.jours.length > 1 ? (l - g - d) / (ev.jours.length - 1) : 0;
+          return { l, h, g, d, nb,
+                   x: i => (ev.jours.length > 1 ? g + i * pas : (g + l - d) / 2),
+                   y: r => haut + (r - 1) * ligne + ligne / 2 };
         },
         joueursFiltrables() {
           return (this.joueurs || []).filter(j => !j.admin).slice().sort((a, b) => a.pseudo.localeCompare(b.pseudo, 'fr'));
@@ -1683,6 +1780,20 @@
           return new Date(a, m - 1, j).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
         },
 
+        basculerEvolution() {
+          this.voirEvolution = !this.voirEvolution;
+          if (this.voirEvolution) this.chargerEvolution(); else this.chargerClassement();
+        },
+        async chargerEvolution() {
+          this.evolution = null;
+          try {
+            this.evolution = await api('evolution_classement', { p_visiteur: this.visiteur });
+            if (!this.suiviEvolution && this.evolution.joueurs.some(j => j.pseudo === this.pseudo)) this.suiviEvolution = this.pseudo;
+            // sur un écran étroit, on montre d'abord les jours les plus récents (et les pseudos)
+            this.$nextTick(() => { const g = document.querySelector('.graphe-evolution'); if (g) g.scrollLeft = g.scrollWidth; });
+          }
+          catch (e) { console.error(e); this.evolution = { jours: [], joueurs: [] }; this.afficherToast('😕 Impossible de charger l\'évolution.'); }
+        },
         async chargerJoueurs(forcer = false) {
           if (this.joueurs && !forcer) return;
           if (forcer) this.joueurs = null;
@@ -1770,6 +1881,7 @@
         },
         ouvrirVitrine(onglet = 'badges') {
           this.vitrine = true; this.onglet = onglet; this.sousOnglet = 'normaux';
+          this.voirEvolution = false; this.suiviEvolution = '';
           if (onglet === 'classement') this.chargerClassement();
           if (this.admin) this.chargerJoueurs(true);
         },
