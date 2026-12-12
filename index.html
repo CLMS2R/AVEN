@@ -560,11 +560,11 @@
     .podium li { position: relative; isolation: isolate; }
     .podium li > :not(.rang) { position: relative; z-index: 1; }
     .podium .rang { width: 2.2rem; flex: none; text-align: center; z-index: 0; pointer-events: none; user-select: none;
-      font-size: 2.4rem; font-weight: 900; line-height: .8; letter-spacing: -.04em; font-variant-numeric: tabular-nums;
+      font-family: 'Mountains of Christmas', cursive; font-size: 2.2rem; font-weight: 700; line-height: .8; font-variant-numeric: tabular-nums;
       color: var(--creme); opacity: .16; }
-    .podium .rang.or     { font-size: 3.1rem; color: #ffcf40; opacity: .42; }
-    .podium .rang.argent { font-size: 2.85rem; color: #dfe6ee; opacity: .36; }
-    .podium .rang.bronze { font-size: 2.6rem; color: #e0955a; opacity: .4; }
+    .podium .rang.or     { font-size: 2.85rem; color: #ffcf40; opacity: .42; }
+    .podium .rang.argent { font-size: 2.6rem; color: #dfe6ee; opacity: .36; }
+    .podium .rang.bronze { font-size: 2.4rem; color: #e0955a; opacity: .4; }
     .podium .qui { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
                    padding: .3em .55em; margin: -.3em -.55em; }   /* marge intérieure : les styles qui grossissent ou brillent ne sont pas coupés */
     /* top 3 : pseudo plus grand, à l'image du rang */
@@ -800,6 +800,8 @@
     .bouton-classement .picto, .compteur .picto, .chiffre .picto, .bascule-evolution .picto, .onglets .picto { margin-right: .35em; }
     .compteur, .score, .chiffre { display: inline-flex; align-items: center; }
     .score .picto { margin-left: .3em; }   /* classement : le nombre, puis la médaille */
+    .podium .score { font-family: 'Mountains of Christmas', cursive; font-weight: 700; font-size: 1.3rem; line-height: 1; }
+    .podium .score .picto { font-size: .85em; }
     .menu-radio .ico .picto { width: 1.25rem; height: 1.25rem; }
     h2 .picto { width: .95em; height: .95em; vertical-align: -.1em; color: var(--or); }
     /* notifications */
