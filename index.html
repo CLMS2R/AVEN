@@ -648,6 +648,11 @@
     .couleur-joueur .auto { opacity: .65; font-style: italic; }
     .couleur-joueur .lien { font: inherit; font-size: .8rem; background: none; border: none; color: var(--or); text-decoration: underline; cursor: pointer; padding: 0; }
     /* évolution : choix de sa couleur */
+    .choix-couleur { text-align: center; padding: 1.2rem .8rem; border-radius: 16px; background: rgba(255,209,102,.08); border: 1px solid rgba(255,209,102,.35); }
+    .choix-couleur h3 { margin: 0 0 .4rem; font-family: 'Mountains of Christmas', cursive; font-size: 1.7rem; color: var(--or); }
+    .choix-couleur p { margin: 0 0 1rem; font-size: .9rem; opacity: .85; }
+    .choix-couleur .palette { justify-content: center; gap: .55rem; }
+    .choix-couleur .pastille-couleur { width: 2.3rem; height: 2.3rem; }
     .ma-couleur { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; margin: 0 0 .8rem; font-size: .85rem; font-weight: 700; }
     .ma-couleur .auto { opacity: .6; font-weight: 400; font-style: italic; }
     /* évolution du classement */
@@ -1267,17 +1272,28 @@
             <p v-if="!evolution" class="vide">⏳ Chargement de l'évolution…</p>
             <p v-else-if="!evolution.joueurs.length" class="vide">Aucun joueur pour l'instant.</p>
             <div v-else class="evolution">
+            <div v-if="doitChoisirCouleur" class="choix-couleur">
+              <h3>Choisis ta couleur</h3>
+              <p>Elle te représentera dans le graphique d'évolution du classement. Les couleurs grisées sont déjà prises.</p>
+              <div class="palette">
+                <button v-for="c in PALETTE" :key="c.hex" class="pastille-couleur" :style="{ '--c': c.hex }"
+                        :class="{ choisie: maCouleurChoisie === c.hex, prise: !!prisePar(c.hex) }"
+                        :disabled="!!prisePar(c.hex) || envoiCouleur || maCouleurChoisie === c.hex"
+                        :title="prisePar(c.hex) ? c.nom + ' — déjà prise par ' + prisePar(c.hex) : c.nom"
+                        :aria-label="c.nom" @click="choisirMaCouleur(c.hex)"></button>
+              </div>
+            </div>
+            <template v-else>
             <p class="intro-evolution">Rang de chaque joueur, chaque soir à 23 h 59 (aujourd'hui : en ce moment). Ta courbe est mise en avant ; touche un pseudo pour suivre quelqu'un d'autre.</p>
-            <div v-if="!admin && maSerie" class="ma-couleur">
+            <div v-if="!admin && maSerie && maCouleurChoisie" class="ma-couleur">
               <span>Ma couleur</span>
               <div class="palette">
                 <button v-for="c in PALETTE" :key="c.hex" class="pastille-couleur" :style="{ '--c': c.hex }"
                         :class="{ choisie: maCouleurChoisie === c.hex, prise: !!prisePar(c.hex) }"
-                        :disabled="!!prisePar(c.hex) || envoiCouleur"
-                        :title="prisePar(c.hex) ? c.nom + ' — déjà prise par ' + prisePar(c.hex) : (maCouleurChoisie === c.hex ? c.nom + ' — touche pour la retirer' : c.nom)"
-                        :aria-label="c.nom" @click="choisirMaCouleur(maCouleurChoisie === c.hex ? null : c.hex)"></button>
+                        :disabled="!!prisePar(c.hex) || envoiCouleur || maCouleurChoisie === c.hex"
+                        :title="prisePar(c.hex) ? c.nom + ' — déjà prise par ' + prisePar(c.hex) : c.nom"
+                        :aria-label="c.nom" @click="choisirMaCouleur(c.hex)"></button>
               </div>
-              <small v-if="!maCouleurChoisie" class="auto">automatique pour l'instant</small>
             </div>
             <div class="legende-evolution">
               <button v-for="s in seriesEvolution" :key="s.pseudo" :class="{ actif: suiviEvolution === s.pseudo, eteint: suiviEvolution && suiviEvolution !== s.pseudo }"
@@ -1305,6 +1321,7 @@
                 </g>
               </svg>
             </div>
+            </template>
           </div>
           </template>
           <p v-else-if="!classement" class="vide">⏳ Chargement du classement…</p>
@@ -1679,6 +1696,7 @@
           evolution: null,       // rangs de chaque joueur, soir après soir
           voirEvolution: false,
           envoiCouleur: false,
+          couleursAuto: {},      // couleurs tirées au hasard pour les joueurs qui n'en ont pas choisi
           suiviEvolution: '',
           joueurs: null,          // suivi des joueurs (administrateurs seulement)
           rechercheJoueur: '',
@@ -1740,11 +1758,8 @@
         seriesEvolution() {
           if (!this.evolution) return [];
           const g = this.grapheEvo;
-          const prises = new Set(this.evolution.joueurs.map(j => j.couleur).filter(Boolean));
-          const libres = PALETTE_EVO.filter(c => !prises.has(c));
-          let auto = 0;
           return this.evolution.joueurs.map((j, k) => {
-            const couleur = j.couleur || (auto < libres.length ? libres[auto++] : `hsl(${(k * 137.5) % 360} 75% 65%)`);
+            const couleur = j.couleur || this.couleursAuto[j.pseudo] || `hsl(${(k * 137.5) % 360} 75% 65%)`;
             const points = [];
             let chemin = '', leve = true;
             j.rangs.forEach((rang, i) => {
@@ -1759,6 +1774,10 @@
           });
         },
         maSerie() { return this.evolution && this.evolution.joueurs.find(j => j.pseudo === this.pseudo); },
+        // un joueur sans couleur doit en choisir une avant de voir le graphique (s'il en reste de libres)
+        doitChoisirCouleur() {
+          return !this.admin && !!this.maSerie && !this.maSerie.couleur && PALETTE_EVO.some(c => !this.prisePar(c));
+        },
         maCouleurChoisie() { return this.maSerie ? this.maSerie.couleur : null; },
         seriesOrdonnees() {   // la courbe suivie est dessinée en dernier, donc par-dessus les autres
           return this.seriesEvolution.slice().sort((a, b) => (a.pseudo === this.suiviEvolution) - (b.pseudo === this.suiviEvolution));
@@ -1972,14 +1991,26 @@
           const j = this.evolution && this.evolution.joueurs.find(x => x.couleur === hex && x.pseudo !== this.pseudo);
           return j ? j.pseudo : '';
         },
+        // joueurs sans couleur choisie : une couleur libre tirée au hasard (une fois par chargement)
+        repartirCouleurs() {
+          const ev = this.evolution; const r = {};
+          if (ev) {
+            const prises = new Set(ev.joueurs.map(j => j.couleur).filter(Boolean));
+            const libres = PALETTE_EVO.filter(c => !prises.has(c));
+            for (let i = libres.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [libres[i], libres[k]] = [libres[k], libres[i]]; }
+            ev.joueurs.filter(j => !j.couleur).forEach((j, i) => { if (i < libres.length) r[j.pseudo] = libres[i]; });
+          }
+          this.couleursAuto = r;
+        },
         async choisirMaCouleur(hex) {
           this.envoiCouleur = true;
           try {
             const r = await api('choisir_couleur', { p_visiteur: this.visiteur, p_couleur: hex });
             if (r.erreur) { this.afficherToast('😕 ' + r.erreur); return this.chargerEvolution(); }
             if (this.maSerie) this.maSerie.couleur = r.couleur;
+            this.repartirCouleurs();
             this.suiviEvolution = this.pseudo;
-            this.afficherToast(r.couleur ? '🎨 Couleur choisie' : '🎨 Couleur automatique');
+            this.afficherToast('🎨 Couleur choisie');
           } catch (e) { console.error(e); this.afficherToast('😕 Impossible d\'enregistrer la couleur.'); }
           finally { this.envoiCouleur = false; }
         },
@@ -1990,6 +2021,7 @@
             j.couleur = r.couleur;
             const e = this.evolution && this.evolution.joueurs.find(x => x.pseudo === j.pseudo);
             if (e) e.couleur = r.couleur;   // le graphique suit tout de suite
+            this.repartirCouleurs();
             this.afficherToast(r.couleur ? '🎨 Couleur enregistrée' : '🎨 Couleur automatique rétablie');
           } catch (e) { console.error(e); this.afficherToast('😕 Impossible d\'enregistrer la couleur.'); }
         },
@@ -2035,6 +2067,7 @@
           this.evolution = null;
           try {
             this.evolution = await api('evolution_classement', { p_visiteur: this.visiteur });
+            this.repartirCouleurs();
             if (!this.suiviEvolution && this.evolution.joueurs.some(j => j.pseudo === this.pseudo)) this.suiviEvolution = this.pseudo;
             // sur un écran étroit, on montre d'abord les jours les plus récents (et les pseudos)
             this.$nextTick(() => { const g = document.querySelector('.graphe-evolution'); if (g) g.scrollLeft = g.scrollWidth; });
