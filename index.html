@@ -501,10 +501,12 @@
 
     .entete-fenetre { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
     .entete-fenetre h2 { flex: 1; text-align: left; }
-    .onglets { display: flex; gap: .4rem; background: rgba(0,0,0,.25); padding: .3rem; border-radius: 999px; margin-bottom: 1.1rem; }
+    .onglets { display: flex; gap: .4rem; background: rgba(0,0,0,.25); padding: .3rem; border-radius: 999px; margin-bottom: 1.1rem;
+               overflow-x: auto; scrollbar-width: none; }   /* trop d'onglets pour la largeur : la barre défile, pas la fenêtre */
+    .onglets::-webkit-scrollbar { display: none; }
     .onglets button {
-      flex: 1; border: none; background: none; color: var(--creme); font: inherit; font-weight: 700;
-      padding: .5rem; border-radius: 999px; cursor: pointer;
+      flex: 1 0 auto; border: none; background: none; color: var(--creme); font: inherit; font-weight: 700;
+      padding: .5rem .7rem; border-radius: 999px; cursor: pointer; white-space: nowrap;
     }
     .onglets button.actif { background: var(--or); color: var(--rouge-fonce); }
     .sous-onglets { display: flex; gap: .4rem; justify-content: center; margin: -.2rem 0 .8rem; }
@@ -649,6 +651,18 @@
     .pastille-couleur.prise::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; font-size: .8rem; font-weight: 900; color: #10192a; }
     .couleur-joueur .auto { opacity: .65; font-style: italic; }
     .couleur-joueur .lien { font: inherit; font-size: .8rem; background: none; border: none; color: var(--or); text-decoration: underline; cursor: pointer; padding: 0; }
+    /* admin : historique des connexions */
+    .intro-connexions { font-size: .82rem; opacity: .7; margin: 0 0 .7rem; }
+    .liste-connexions { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+    .liste-connexions li { display: flex; align-items: center; gap: .7rem; padding: .5rem .75rem; border-radius: 10px;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); font-size: .9rem; }
+    .liste-connexions .qui { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700;
+      padding: .2em .4em; margin: -.2em -.4em; }
+    .liste-connexions time { font-size: .78rem; opacity: .65; white-space: nowrap; }
+    .type-connexion { flex: none; width: 6.2rem; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+      padding: .2rem .5rem; border-radius: 999px; text-align: center; background: rgba(255,255,255,.08); }
+    .liste-connexions li.connexion .type-connexion { background: rgba(76,201,240,.18); color: #8fdcf5; }
+    .liste-connexions li.inscription .type-connexion { background: rgba(255,209,102,.18); color: var(--or); }
     /* évolution : choix de sa couleur */
     .choix-couleur { text-align: center; padding: 1.2rem .8rem; border-radius: 16px; background: rgba(255,209,102,.08); border: 1px solid rgba(255,209,102,.35); }
     .choix-couleur h3 { margin: 0 0 .4rem; font-family: 'Mountains of Christmas', cursive; font-size: 1.7rem; color: var(--or); }
@@ -793,7 +807,7 @@
     .etat-proverbe.ko { color: #ff8a8a; }
     .signature-apercu { opacity: .7; font-size: .8rem; margin-left: auto; }
     @media (max-width: 640px) {
-      .onglets button { font-size: .8rem; padding: .45rem .2rem; }
+      .onglets button { font-size: .8rem; padding: .45rem .65rem; }
       .signature-apercu { margin-left: 0; width: 100%; }
     }
 
@@ -1390,6 +1404,7 @@
           <button :class="{ actif: ongletAdmin === 'musiques' }" @click="ongletAdmin = 'musiques'; chargerJoueurs()">Musiques aimées</button>
           <button :class="{ actif: ongletAdmin === 'proverbes' }" @click="ouvrirProverbes">Proverbes</button>
           <button :class="{ actif: ongletAdmin === 'notifs' }" @click="ongletAdmin = 'notifs'; chargerNotifs()">Notifications</button>
+          <button :class="{ actif: ongletAdmin === 'connexions' }" @click="ongletAdmin = 'connexions'; chargerConnexions()">Connexions</button>
         </div>
 
         <template v-if="admin && ongletAdmin === 'test'">
@@ -1409,6 +1424,26 @@
         </template>
 
         <!-- Suivi des joueurs -->
+        <template v-if="admin && ongletAdmin === 'connexions'">
+          <div class="outils-admin">
+            <input class="recherche" v-model="rechercheConnexion" placeholder="🔎 Filtrer par pseudo…" />
+            <button class="icone" @click="chargerConnexions" aria-label="Actualiser" title="Actualiser">
+              <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4a8 8 0 108 8h-2a6 6 0 11-1.76-4.24L13 11h7V4l-2.35 2.35z"/></svg>
+            </button>
+          </div>
+          <p class="intro-connexions">Les 200 dernières connexions des joueurs, les plus récentes en premier (admins exclus).
+            Une « visite » est comptée au plus une fois toutes les 30 minutes.</p>
+          <p v-if="!connexions" class="vide">⏳ Chargement…</p>
+          <p v-else-if="!connexionsFiltrees.length" class="vide">Aucune connexion.</p>
+          <ul v-else class="liste-connexions">
+            <li v-for="(c, i) in connexionsFiltrees" :key="i" :class="c.type">
+              <span class="type-connexion">{{ { visite: 'Visite', connexion: 'Connexion', inscription: 'Inscription' }[c.type] }}</span>
+              <span class="qui"><span :class="classeStyle(c.style)">{{ c.pseudo }}</span></span>
+              <time :title="formaterDateHeure(c.le)">{{ ilYA(c.le) }}</time>
+            </li>
+          </ul>
+        </template>
+
         <template v-if="admin && ongletAdmin === 'notifs'">
           <form class="nouvelle-annonce" @submit.prevent="envoyerAnnonce">
             <h4>Envoyer une annonce à tous les joueurs</h4>
@@ -1711,6 +1746,8 @@
           evolution: null,       // rangs de chaque joueur, soir après soir
           voirEvolution: false,
           envoiCouleur: false,
+          connexions: null,      // admin : historique des connexions
+          rechercheConnexion: '',
           couleursAuto: {},      // couleurs tirées au hasard pour les joueurs qui n'en ont pas choisi
           suiviEvolution: '',
           joueurs: null,          // suivi des joueurs (administrateurs seulement)
@@ -1787,6 +1824,10 @@
             return { pseudo: j.pseudo, couleur, points, chemin,
                      fin: points[points.length - 1], rangActuel: (points[points.length - 1] || {}).rang || '–' };
           });
+        },
+        connexionsFiltrees() {
+          const t = this.rechercheConnexion.trim().toLowerCase();
+          return (this.connexions || []).filter(c => !t || c.pseudo.toLowerCase().includes(t));
         },
         maSerie() { return this.evolution && this.evolution.joueurs.find(j => j.pseudo === this.pseudo); },
         // un joueur sans couleur doit en choisir une avant de voir le graphique (s'il en reste de libres)
@@ -2085,6 +2126,19 @@
           if (j.cases >= this.jourCourant) return 'a-jour';
           if (this.jourServeur >= 1 && this.jourServeur <= 24 && j.cases === this.jourCourant - 1 && !j.du_jour) return 'du-jour';
           return 'en-retard';
+        },
+        async chargerConnexions() {
+          this.connexions = null;
+          try { this.connexions = await api('admin_connexions', { p_visiteur: this.visiteur, p_limite: 200 }); }
+          catch (e) { console.error(e); this.connexions = []; this.afficherToast('😕 Impossible de charger les connexions.'); }
+        },
+        // « il y a 5 min », « il y a 3 h », puis la date
+        ilYA(d) {
+          const s = (Date.now() - new Date(d)) / 1000;
+          if (s < 60) return "à l'instant";
+          if (s < 3600) return 'il y a ' + Math.floor(s / 60) + ' min';
+          if (s < 86400) return 'il y a ' + Math.floor(s / 3600) + ' h';
+          return this.formaterDateHeure(d);
         },
         async chargerEvolution() {
           this.evolution = null;
@@ -2523,7 +2577,13 @@
       },
       watch: {
         onglet() { this.$nextTick(() => document.querySelectorAll('.fenetre.large').forEach(f => (f.scrollTop = 0))); },
-        ongletAdmin() { this.$nextTick(() => document.querySelectorAll('.fenetre.large').forEach(f => (f.scrollTop = 0))); },
+        ongletAdmin() {
+          this.$nextTick(() => {
+            document.querySelectorAll('.fenetre.large').forEach(f => (f.scrollTop = 0));
+            const a = document.querySelector('.onglets button.actif');   // l'onglet choisi reste visible dans la barre
+            if (a) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          });
+        },
         voirEvolution() { this.$nextTick(() => document.querySelectorAll('.fenetre.large').forEach(f => (f.scrollTop = 0))); }
       },
       mounted() {
