@@ -476,7 +476,9 @@
       background: radial-gradient(ellipse at top, #22324d, #10192a 70%);
       box-shadow: 0 0 0 1px rgba(255,209,102,.4), 0 30px 80px rgba(0,0,0,.65);
     }
-    .fenetre.large { width: min(760px, 94vw); }
+    /* hauteur fixe : la fenêtre ne change plus de taille d'un onglet à l'autre, ni pendant les chargements */
+    .fenetre.large { width: min(760px, 94vw); height: min(820px, 88vh); height: min(820px, 88dvh); }
+    .fenetre.notifs { min-height: min(420px, 70vh); min-height: min(420px, 70dvh); }
     .fenetre h2 { font-family: 'Mountains of Christmas', cursive; color: var(--or); font-size: 2.1rem; line-height: 1.1; text-align: center; }
     .fenetre .intro { text-align: center; opacity: .85; margin: .5rem 0 1.2rem; }
     .champ { display: block; margin-bottom: .9rem; }
@@ -1158,7 +1160,7 @@
     <!-- Notifications -->
     <template v-if="fenetreNotifs">
       <div class="voile-fenetre" @click="fenetreNotifs = false"></div>
-      <section class="fenetre" role="dialog" aria-modal="true" aria-labelledby="titre-notifs">
+      <section class="fenetre notifs" role="dialog" aria-modal="true" aria-labelledby="titre-notifs">
         <div class="entete-fenetre">
           <h2 id="titre-notifs"><picto n="cloche"></picto> Notifications</h2>
           <button class="icone" @click="fenetreNotifs = false" aria-label="Fermer">
@@ -2518,6 +2520,11 @@
           clearTimeout(this._t);
           this._t = setTimeout(() => (this.toast = ''), 2200);
         }
+      },
+      watch: {
+        onglet() { this.$nextTick(() => document.querySelectorAll('.fenetre.large').forEach(f => (f.scrollTop = 0))); },
+        ongletAdmin() { this.$nextTick(() => document.querySelectorAll('.fenetre.large').forEach(f => (f.scrollTop = 0))); },
+        voirEvolution() { this.$nextTick(() => document.querySelectorAll('.fenetre.large').forEach(f => (f.scrollTop = 0))); }
       },
       mounted() {
         this.charger();
