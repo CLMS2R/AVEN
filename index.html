@@ -1750,8 +1750,8 @@
           evolution: null,       // rangs de chaque joueur, soir après soir
           voirEvolution: false,
           envoiCouleur: false,
-          avanceBloquee: false,  // réglage posé par un module : la position dans le morceau ne peut pas être changée
-          lecteurVerrouille: false, // réglage posé par un module : impossible de changer de morceau, de mettre en pause ou d'ouvrir une case
+          avanceBloquee: false,  // réglage posé par un module
+          lecteurVerrouille: false, // réglage posé par un module
           connexions: null,      // admin : historique des connexions
           rechercheConnexion: '',
           couleursAuto: {},      // couleurs tirées au hasard pour les joueurs qui n'en ont pas choisi
@@ -2498,7 +2498,7 @@
         basculerLecture() {
           this.emettre('geste');
           if (!audio.getAttribute('src')) { if (this.jourEnCours) this.lancer(this.jourEnCours); return; }
-          if (this.lecteurVerrouille && !audio.paused) return;   // pas de pause possible
+          if (this.lecteurVerrouille && !audio.paused) return;
           audio.paused ? audio.play().catch(console.error) : audio.pause();
         },
         chercher(v) { if (this.avanceBloquee) return; if (isFinite(audio.duration)) { audio.currentTime = Number(v); this.temps = Number(v); } },
@@ -2621,10 +2621,10 @@
         window.addEventListener('pagehide', () => this.envoyerEcoute(true));
         // lecteur MP3
         audio.addEventListener('timeupdate', () => { this.temps = audio.currentTime || 0; if (!audio.seeking) posSure = audio.currentTime || 0; });
-        // position verrouillée (réglage posé par un module) : aucun saut, même depuis l'écran verrouillé du téléphone
+        // position verrouillée (réglage posé par un module)
         let posSure = 0;
         audio.addEventListener('loadstart', () => { posSure = 0; });
-        audio.addEventListener('ended', () => { posSure = 0; });   // fin naturelle : repartir du début reste permis
+        audio.addEventListener('ended', () => { posSure = 0; });
         audio.addEventListener('seeking', () => {
           if (this.avanceBloquee && Math.abs(audio.currentTime - posSure) > 1.5) audio.currentTime = posSure;
         });
@@ -2646,7 +2646,7 @@
           const ms = navigator.mediaSession;
           ms.setActionHandler('play', () => audio.play());
           ms.setActionHandler('pause', () => { if (!this.lecteurVerrouille) audio.pause(); });
-          ms.setActionHandler('previoustrack', () => this.precedent());   // bloqués aussi par le verrou
+          ms.setActionHandler('previoustrack', () => this.precedent());
           ms.setActionHandler('nexttrack', () => this.suivant());
         }
         // temps d'écoute
