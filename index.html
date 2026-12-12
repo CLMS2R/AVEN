@@ -556,11 +556,15 @@
       background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
     }
     .podium li.moi { border-color: var(--or); background: rgba(255,209,102,.12); }
-    .podium .rang { width: 2.2rem; flex: none; text-align: center; font-size: 1.2rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
-    /* podium : le chiffre prend la couleur de la médaille, et grossit avec le rang */
-    .podium .rang.or     { font-size: 2.1rem; color: #ffcf40; text-shadow: 0 0 12px rgba(255,207,64,.55), 0 2px 0 #9a6b00; }
-    .podium .rang.argent { font-size: 1.75rem; color: #dfe6ee; text-shadow: 0 0 10px rgba(223,230,238,.4), 0 2px 0 #6f7c8a; }
-    .podium .rang.bronze { font-size: 1.45rem; color: #e0955a; text-shadow: 0 0 8px rgba(224,149,90,.4), 0 2px 0 #7a4522; }
+    /* rang incrusté dans le fond de la ligne : grand chiffre translucide, à la même place qu'avant */
+    .podium li { position: relative; isolation: isolate; }
+    .podium li > :not(.rang) { position: relative; z-index: 1; }
+    .podium .rang { width: 2.2rem; flex: none; text-align: center; z-index: 0; pointer-events: none; user-select: none;
+      font-size: 2.4rem; font-weight: 900; line-height: .8; letter-spacing: -.04em; font-variant-numeric: tabular-nums;
+      color: var(--creme); opacity: .16; }
+    .podium .rang.or     { font-size: 3.1rem; color: #ffcf40; opacity: .42; }
+    .podium .rang.argent { font-size: 2.85rem; color: #dfe6ee; opacity: .36; }
+    .podium .rang.bronze { font-size: 2.6rem; color: #e0955a; opacity: .4; }
     .podium .qui { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
                    padding: .3em .55em; margin: -.3em -.55em; }   /* marge intérieure : les styles qui grossissent ou brillent ne sont pas coupés */
     /* top 3 : pseudo plus grand, à l'image du rang */
