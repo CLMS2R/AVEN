@@ -556,7 +556,11 @@
       background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
     }
     .podium li.moi { border-color: var(--or); background: rgba(255,209,102,.12); }
-    .podium .rang { width: 2rem; text-align: center; font-size: 1.2rem; font-weight: 900; }
+    .podium .rang { width: 2.2rem; flex: none; text-align: center; font-size: 1.2rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+    /* podium : le chiffre prend la couleur de la médaille, et grossit avec le rang */
+    .podium .rang.or     { font-size: 2.1rem; color: #ffcf40; text-shadow: 0 0 12px rgba(255,207,64,.55), 0 2px 0 #9a6b00; }
+    .podium .rang.argent { font-size: 1.75rem; color: #dfe6ee; text-shadow: 0 0 10px rgba(223,230,238,.4), 0 2px 0 #6f7c8a; }
+    .podium .rang.bronze { font-size: 1.45rem; color: #e0955a; text-shadow: 0 0 8px rgba(224,149,90,.4), 0 2px 0 #7a4522; }
     .podium .qui { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .podium .score { font-weight: 900; color: var(--or); white-space: nowrap; }
     .podium .cases { opacity: .6; font-size: .85rem; white-space: nowrap; }
@@ -1264,7 +1268,7 @@
             <p class="entete-classement">{{ classement.joueurs }} joueur{{ classement.joueurs > 1 ? 's' : '' }} · classés par nombre de badges</p>
             <ol class="podium">
               <li v-for="j in classement.top.filter(j => !j.admin)" :key="j.pseudo" :class="{ moi: j.moi, top1: j.rang === 1 }">
-                <span class="rang">{{ ['🥇','🥈','🥉'][j.rang - 1] || j.rang }}</span>
+                <span class="rang" :class="['or', 'argent', 'bronze'][j.rang - 1]">{{ j.rang }}</span>
                 <span class="qui"><span :class="classeStyle(j.style)">{{ j.pseudo }}</span></span>
                 <span class="cases">{{ j.cases }} case{{ j.cases > 1 ? 's' : '' }}</span>
                 <span class="score"><picto n="medaille"></picto>{{ j.badges }}</span>
