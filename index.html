@@ -561,7 +561,12 @@
     .podium .rang.or     { font-size: 2.1rem; color: #ffcf40; text-shadow: 0 0 12px rgba(255,207,64,.55), 0 2px 0 #9a6b00; }
     .podium .rang.argent { font-size: 1.75rem; color: #dfe6ee; text-shadow: 0 0 10px rgba(223,230,238,.4), 0 2px 0 #6f7c8a; }
     .podium .rang.bronze { font-size: 1.45rem; color: #e0955a; text-shadow: 0 0 8px rgba(224,149,90,.4), 0 2px 0 #7a4522; }
-    .podium .qui { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .podium .qui { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+                   padding: .3em .55em; margin: -.3em -.55em; }   /* marge intérieure : les styles qui grossissent ou brillent ne sont pas coupés */
+    /* top 3 : pseudo plus grand, à l'image du rang */
+    .podium li.top1 .qui { font-size: 1.4rem; }
+    .podium li.top2 .qui { font-size: 1.25rem; }
+    .podium li.top3 .qui { font-size: 1.12rem; }
     .podium .score { font-weight: 900; color: var(--or); white-space: nowrap; }
     .podium .cases { opacity: .6; font-size: .85rem; white-space: nowrap; }
     .vide { text-align: center; opacity: .7; padding: 1rem; }
@@ -658,7 +663,7 @@
       padding: .7rem .9rem; background: none; border: none; color: var(--creme); font: inherit; cursor: pointer; text-align: left;
     }
     .fiche-tete:hover { background: rgba(255,255,255,.04); }
-    .fiche-tete .qui { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fiche-tete .qui { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: .3em .55em; margin: -.3em -.55em; }
     .fiche-tete .chiffre { font-size: .85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .fiche-tete .fleche { opacity: .6; transition: transform .2s; }
     .fiche.ouverte .fleche { transform: rotate(180deg); }
@@ -823,7 +828,10 @@
     .carte-style:disabled .apercu { opacity: .45; font-size: .9rem; }
     .intro-styles { font-size: .88rem; opacity: .85; margin-bottom: .9rem; }
     .entete-classement { text-align: center; font-size: .88rem; opacity: .8; margin-bottom: .8rem; }
-    .podium .qui .sp { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+    .podium .qui .sp { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom;
+                       padding: .2em .3em; margin: -.2em -.3em; }   /* la lueur des styles reste visible */
+    /* dans les listes, « Pulsation » grossit vers la droite (le texte est aligné à gauche) au lieu de déborder à gauche */
+    .podium .sp-16, .fiche-tete .sp-16, .fans .sp-16 { transform-origin: left center; }
     .podium .separateur { justify-content: center; background: none; border: none; opacity: .5; padding: 0; }
     .podium li.admin { opacity: .45; background: rgba(255,255,255,.03); border-style: dashed; }   /* grisé, sans filter */
     .podium li.admin .score { color: var(--creme); }
@@ -1267,7 +1275,7 @@
           <template v-else>
             <p class="entete-classement">{{ classement.joueurs }} joueur{{ classement.joueurs > 1 ? 's' : '' }} · classés par nombre de badges</p>
             <ol class="podium">
-              <li v-for="j in classement.top.filter(j => !j.admin)" :key="j.pseudo" :class="{ moi: j.moi, top1: j.rang === 1 }">
+              <li v-for="j in classement.top.filter(j => !j.admin)" :key="j.pseudo" :class="{ moi: j.moi, top1: j.rang === 1, top2: j.rang === 2, top3: j.rang === 3 }">
                 <span class="rang" :class="['or', 'argent', 'bronze'][j.rang - 1]">{{ j.rang }}</span>
                 <span class="qui"><span :class="classeStyle(j.style)">{{ j.pseudo }}</span></span>
                 <span class="cases">{{ j.cases }} case{{ j.cases > 1 ? 's' : '' }}</span>
