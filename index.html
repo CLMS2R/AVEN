@@ -504,6 +504,9 @@
     .onglets { display: flex; gap: .4rem; background: rgba(0,0,0,.25); padding: .3rem; border-radius: 999px; margin-bottom: 1.1rem;
                overflow-x: auto; scrollbar-width: none; }   /* trop d'onglets pour la largeur : la barre défile, pas la fenêtre */
     .onglets::-webkit-scrollbar { display: none; }
+    .glissiere.bloquee { cursor: not-allowed; opacity: .75; }
+    html.lecteur-verrouille .case { cursor: not-allowed; }
+    html.lecteur-verrouille .commandes .saut, html.lecteur-verrouille .bouton-radio { opacity: .45; cursor: not-allowed; }
     .onglets button {
       flex: 1 0 auto; border: none; background: none; color: var(--creme); font: inherit; font-weight: 700;
       padding: .5rem .7rem; border-radius: 999px; cursor: pointer; white-space: nowrap;
@@ -566,9 +569,9 @@
     .podium .rang { width: 2.2rem; flex: none; text-align: center; z-index: 0; pointer-events: none; user-select: none;
       font-family: 'Mountains of Christmas', cursive; font-size: 2.2rem; font-weight: 700; line-height: .8; font-variant-numeric: tabular-nums;
       color: var(--creme); opacity: .16; }
-    .podium .rang.or     { font-size: 2.85rem; color: #ffcf40; opacity: .42; }
-    .podium .rang.argent { font-size: 2.6rem; color: #dfe6ee; opacity: .36; }
-    .podium .rang.bronze { font-size: 2.4rem; color: #e0955a; opacity: .4; }
+    .podium .rang.rang-1 { font-size: 2.85rem; color: #ffcf40; opacity: .42; }
+    .podium .rang.rang-2 { font-size: 2.6rem; color: #dfe6ee; opacity: .36; }
+    .podium .rang.rang-3 { font-size: 2.4rem; color: #e0955a; opacity: .4; }
     .podium .qui { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
                    padding: .3em .55em; margin: -.3em -.55em; }   /* marge intérieure : les styles qui grossissent ou brillent ne sont pas coupés */
     /* top 3 : pseudo plus grand, à l'image du rang */
@@ -881,7 +884,7 @@
     .entete-classement { text-align: center; font-size: .88rem; opacity: .8; margin-bottom: .8rem; }
     .podium .qui .sp { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom;
                        padding: .2em .3em; margin: -.2em -.3em; }   /* la lueur des styles reste visible */
-    /* dans les listes, « Pulsation » grossit vers la droite (le texte est aligné à gauche) au lieu de déborder à gauche */
+    /* dans les listes, un style qui grossit le fait vers la droite (le texte est aligné à gauche) au lieu de déborder à gauche */
     .podium .sp-16, .fiche-tete .sp-16, .fans .sp-16 { transform-origin: left center; }
     .podium .separateur { justify-content: center; background: none; border: none; opacity: .5; padding: 0; }
     .podium li.admin { opacity: .45; background: rgba(255,255,255,.03); border-style: dashed; }   /* grisé, sans filter */
@@ -1103,8 +1106,8 @@
       </div>
 
       <div class="progression">
-        <input class="glissiere" type="range" min="0" :max="duree || 1" step="1" :value="temps"
-               @input="chercher($event.target.value)" aria-label="Position dans le morceau" />
+        <input class="glissiere" type="range" min="0" :max="duree || 1" step="1" :value="temps" :disabled="avanceBloquee"
+               :class="{ bloquee: avanceBloquee }" @input="chercher($event.target.value)" aria-label="Position dans le morceau" />
         <div class="temps"><span>{{ formater(temps) }}</span><span>{{ formater(duree) }}</span></div>
       </div>
 
@@ -1230,14 +1233,15 @@
           </div>
           <div v-if="voirCollection && sousOnglet === 'collection'" class="vitrine collection">
             <p class="intro-collection">{{ textesCollection.intro }}</p>
-            <div v-for="b in collection" :key="b.code" class="badge piece-collection" :class="{ verrouille: filtreJoueur ? b.detenteur !== filtreJoueur : !b.obtenu_le, possede: filtreJoueur && b.detenteur === filtreJoueur,
-                     faisable: filtreJoueur && b.detenteur !== filtreJoueur && faisablesFiltre.includes(b.code) }">
+            <div v-for="b in collection" :key="b.code" class="badge piece-collection"
+                 :class="{ verrouille: filtreJoueur ? !aSecret(b, filtreJoueur) : !b.obtenu_le, possede: filtreJoueur && aSecret(b, filtreJoueur),
+                           faisable: filtreJoueur && !aSecret(b, filtreJoueur) && faisablesFiltre.includes(b.code) }">
               <div class="emoji">{{ b.emoji }}</div>
               <div class="nom">{{ b.nom }}</div>
               <div class="description">{{ b.description }}</div>
-              <div class="date" v-if="b.obtenu_le">Obtenu le {{ formaterDate(b.obtenu_le) }}<template v-if="admin && b.detenteur"> par {{ b.detenteur }}</template></div>
+              <div class="date" v-if="b.obtenu_le">Obtenu le {{ formaterDate(b.obtenu_le) }}<template v-if="admin && b.detenteurs && b.detenteurs.length"> par {{ b.detenteurs.join(', ') }}</template></div>
               <div class="date" v-else>Pas encore revendiqué</div>
-              <div class="encore" v-if="filtreJoueur && b.detenteur !== filtreJoueur && faisablesFiltre.includes(b.code)">⚡ Faisable aujourd'hui</div>
+              <div class="encore" v-if="filtreJoueur && !aSecret(b, filtreJoueur) && faisablesFiltre.includes(b.code)">⚡ Faisable aujourd'hui</div>
               <button v-if="styleDebloque(b.ordre)" class="porter-style" :class="{ porte: style === b.ordre }"
                       :disabled="envoiStyle || style === b.ordre" @click="choisirStyle(b.ordre)">
                 <span :class="classeStyle(b.ordre)">{{ pseudo }}</span>
@@ -1358,7 +1362,7 @@
             <p class="entete-classement">{{ classement.joueurs }} joueur{{ classement.joueurs > 1 ? 's' : '' }} · classés par nombre de badges</p>
             <ol class="podium">
               <li v-for="j in classement.top.filter(j => !j.admin)" :key="j.pseudo" :class="{ moi: j.moi, top1: j.rang === 1, top2: j.rang === 2, top3: j.rang === 3 }">
-                <span class="rang" :class="['or', 'argent', 'bronze'][j.rang - 1]">{{ j.rang }}</span>
+                <span class="rang" :class="['rang-1', 'rang-2', 'rang-3'][j.rang - 1]">{{ j.rang }}</span>
                 <span class="qui"><span :class="classeStyle(j.style)">{{ j.pseudo }}</span></span>
                 <span class="score">{{ j.badges }}<picto n="medaille"></picto></span>
                 <button type="button" class="cases pastille-cases" :class="etatCases(j)"
@@ -1746,6 +1750,8 @@
           evolution: null,       // rangs de chaque joueur, soir après soir
           voirEvolution: false,
           envoiCouleur: false,
+          avanceBloquee: false,  // réglage posé par un module : la position dans le morceau ne peut pas être changée
+          lecteurVerrouille: false, // réglage posé par un module : impossible de changer de morceau, de mettre en pause ou d'ouvrir une case
           connexions: null,      // admin : historique des connexions
           rechercheConnexion: '',
           couleursAuto: {},      // couleurs tirées au hasard pour les joueurs qui n'en ont pas choisi
@@ -1860,7 +1866,7 @@
           return r;
         },
         faisablesFiltre() { return (this.joueurFiltre && this.joueurFiltre.faisables) || []; },
-        secretsFiltre() { return this.filtreJoueur ? this.collection.filter(b => b.detenteur === this.filtreJoueur).length : 0; },
+        secretsFiltre() { return this.filtreJoueur ? this.collection.filter(b => this.aSecret(b, this.filtreJoueur)).length : 0; },
         ordreMax() { return this.catalogue.reduce((m, b) => Math.max(m, b.ordre), 0); },
         collectionObtenue() { return this.collection.filter(b => b.obtenu_le); },
         voirCollection() { return !!this.textesCollection && (this.admin || this.collection.some(b => b.obtenu_le)); },
@@ -2038,6 +2044,7 @@
           if (this.voirEvolution) this.chargerEvolution(); else this.chargerClassement();
         },
         proprioCouleur(hex) { const j = (this.joueurs || []).find(x => x.couleur === hex); return j ? j.pseudo : ''; },
+        aSecret(b, pseudo) { return (b.detenteurs || []).includes(pseudo); },
         couleurAuto(pseudo) {   // couleur attribuée d'office dans le graphique (selon le rang actuel)
           const s = this.seriesEvolution.find(x => x.pseudo === pseudo);
           return s ? s.couleur : '#ffffff';
@@ -2322,6 +2329,10 @@
         },
         estOuverte(jour) { return this.ouvertes.includes(jour); },
         cliquer(jour) {
+          if (this.lecteurVerrouille) {
+            this.caseSecouee = jour; setTimeout(() => (this.caseSecouee = null), 400);
+            return this.afficherToast('🔒 Les cases sont bloquées pour l\'instant…');
+          }
           if (!this.estDisponible(jour)) {
             this.caseSecouee = jour;
             setTimeout(() => (this.caseSecouee = null), 400);
@@ -2357,6 +2368,7 @@
         },
         demarrerRadio(filtre = 'tout') {
           this.menuRadio = false;
+          if (this.lecteurVerrouille) return this.afficherToast('🔒 Impossible pour l\'instant…');
           const liste = this.sourceRadio(filtre);
           if (!liste.length) {
             this.afficherToast(filtre === 'aimes' ? '♥ Aime d\'abord des musiques pour remplir tes coups de cœur !'
@@ -2406,11 +2418,13 @@
           this.afficherToast('🔀 Radio remélangée');
         },
         precedent() {
+          if (this.lecteurVerrouille) return;
           if (this.radio) { if (this.indexRadio > 0) this.jouerRadio(this.indexRadio - 1); }
           else this.lancer(this.jourPrecedent);
         },
         suivant() {
           this.emettre('geste');
+          if (this.lecteurVerrouille) return;
           if (this.radio) this.radioSuivante();
           else this.lancer(this.jourSuivant);
         },
@@ -2484,14 +2498,16 @@
         basculerLecture() {
           this.emettre('geste');
           if (!audio.getAttribute('src')) { if (this.jourEnCours) this.lancer(this.jourEnCours); return; }
+          if (this.lecteurVerrouille && !audio.paused) return;   // pas de pause possible
           audio.paused ? audio.play().catch(console.error) : audio.pause();
         },
-        chercher(v) { if (isFinite(audio.duration)) { audio.currentTime = Number(v); this.temps = Number(v); } },
+        chercher(v) { if (this.avanceBloquee) return; if (isFinite(audio.duration)) { audio.currentTime = Number(v); this.temps = Number(v); } },
         changerVolume(v) {
           this.volume = Number(v);
           audio.volume = this.volume / 100;
         },
         fermerLecteur() {
+          if (this.lecteurVerrouille) return;
           this.envoyerEcoute();
           audio.pause();
           this.radio = false;
@@ -2584,6 +2600,7 @@
             if (a) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
           });
         },
+        lecteurVerrouille(v) { document.documentElement.classList.toggle('lecteur-verrouille', v); },
         voirEvolution() { this.$nextTick(() => document.querySelectorAll('.fenetre.large').forEach(f => (f.scrollTop = 0))); }
       },
       mounted() {
@@ -2603,7 +2620,14 @@
         // l'écoute en cours est envoyée si on quitte la page
         window.addEventListener('pagehide', () => this.envoyerEcoute(true));
         // lecteur MP3
-        audio.addEventListener('timeupdate', () => { this.temps = audio.currentTime || 0; });
+        audio.addEventListener('timeupdate', () => { this.temps = audio.currentTime || 0; if (!audio.seeking) posSure = audio.currentTime || 0; });
+        // position verrouillée (réglage posé par un module) : aucun saut, même depuis l'écran verrouillé du téléphone
+        let posSure = 0;
+        audio.addEventListener('loadstart', () => { posSure = 0; });
+        audio.addEventListener('ended', () => { posSure = 0; });   // fin naturelle : repartir du début reste permis
+        audio.addEventListener('seeking', () => {
+          if (this.avanceBloquee && Math.abs(audio.currentTime - posSure) > 1.5) audio.currentTime = posSure;
+        });
         audio.addEventListener('durationchange', () => (this.duree = isFinite(audio.duration) ? audio.duration : 0));
         audio.addEventListener('playing', () => { this.fini = false; this.enLecture = true; this.attente = false; this.erreur = ''; });
         audio.addEventListener('pause', () => (this.enLecture = false));
@@ -2621,8 +2645,8 @@
         if ('mediaSession' in navigator) {
           const ms = navigator.mediaSession;
           ms.setActionHandler('play', () => audio.play());
-          ms.setActionHandler('pause', () => audio.pause());
-          ms.setActionHandler('previoustrack', () => this.precedent());
+          ms.setActionHandler('pause', () => { if (!this.lecteurVerrouille) audio.pause(); });
+          ms.setActionHandler('previoustrack', () => this.precedent());   // bloqués aussi par le verrou
           ms.setActionHandler('nexttrack', () => this.suivant());
         }
         // temps d'écoute
